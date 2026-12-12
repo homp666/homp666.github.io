@@ -4,14 +4,16 @@ cd /d "%~dp0" || exit /b 1
 set "PATH=%ProgramFiles%\Git\cmd;%ProgramFiles%\GitHub CLI;%PATH%"
 set "GH_HOST=github.com"
 set "GH_PAGER=cat"
-set "repo=homp666/homp-portfolio"
-set "site=https://homp666.github.io/homp-portfolio/"
+set "repo=homp666/homp666.github.io"
+set "site=https://homp666.github.io/"
 echo Publishing main to https://github.com/%repo%
 git rev-parse --verify main >nul || goto failed
 gh auth status --hostname github.com >nul 2>&1
 if errorlevel 1 (
   if /i "%~1"=="--signed-in" goto failed
-  gh auth login --hostname github.com --git-protocol https --web || goto failed
+  echo Sign in as homp666 at https://github.com/login/device using the code below.
+  echo Click Continue, then Authorize GitHub CLI. Keep this window open.
+  gh auth login --hostname github.com --git-protocol https --web --clipboard=false <nul || goto failed
 )
 gh api user --jq .login | findstr /x /i "homp666" >nul
 if errorlevel 1 (
@@ -34,7 +36,17 @@ gh api "repos/%repo%/pages" --silent 2>nul
 if errorlevel 1 (
   gh api -X POST "repos/%repo%/pages" -f "source[branch]=main" -f "source[path]=/" --silent || goto failed
 )
-echo GitHub Pages is configured. The first build can take a few minutes.
+echo GitHub Pages is configured. Waiting for the portfolio to go live...
+for /l %%i in (1,1,20) do (
+  curl.exe -fsSL --max-time 8 "%site%" 2>nul | findstr /l /c:"github.com/homp666" >nul
+  if not errorlevel 1 goto live
+  timeout /t 6 /nobreak >nul
+)
+echo Site not verified yet. Check https://github.com/%repo%/settings/pages
+goto failed
+
+:live
+echo Your public portfolio is live:
 echo %site%
 if /i not "%~1"=="--signed-in" pause
 exit /b 0
