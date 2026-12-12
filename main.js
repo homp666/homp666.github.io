@@ -46,15 +46,15 @@
     document.querySelectorAll('.letter').forEach((letter, i) => {
       play(letter, { transform: 'translateY(110%) skewY(9deg)' }, 1250, 280 + i * 110);
     });
-    play(document.querySelector('.zero'), {
+    const spin = play(document.querySelector('.zero'), {
       transform: 'perspective(850px) translate(55%, 72%) rotateY(-120deg) rotate(-110deg) scale(.28)',
       opacity: 0
     }, 1450, 310);
     document.querySelectorAll('.roles li').forEach((role, i) => {
       play(role, { transform: 'translateY(100%)', opacity: 0 }, 740, 660 + 65 * i);
     });
-    play(document.querySelector('nav'), { transform: 'translateY(-60%)', opacity: 0 }, 850, 660);
-    const spin = play(document.querySelector('.mark'), { transform: 'rotate(-150deg)' }, 1100, 660);
+    const edge = matchMedia('(max-width: 720px) and (orientation: portrait)').matches ? 75 : -75;
+    play(document.querySelector('.dock'), { transform: `translateY(${edge}%) scale(.78)`, opacity: 0 }, 970, 660);
     play(document.querySelector('.actions'), { transform: 'translateY(60%)', opacity: 0 }, 780, 830);
     spin.onfinish = stop;
   }
@@ -80,6 +80,127 @@
 
   const pointer = document.querySelector('.pointer');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const nav = document.querySelector('nav');
+  const selection = nav.querySelector('.selection');
+  const [home, lab] = nav.querySelectorAll('a');
+  const playground = document.querySelector('#playground');
+  let active, hovered, swipe;
+
+  function moveLens(link) {
+    selection.style.translate = link.offsetLeft + 'px 0';
+    selection.style.width = link.offsetWidth + 'px';
+  }
+  function updateSection() {
+    const current = playground.getBoundingClientRect().top <= innerHeight * .48 ? lab : home;
+    if (current === active) return;
+    active = current;
+    for (const link of [home, lab]) {
+      if (link === active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+    moveLens(active);
+  }
+  updateSection();
+  window.addEventListener('scroll', updateSection, { passive: true });
+  for (const link of nav.querySelectorAll('a')) {
+    link.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse' || swipe) return;
+      hovered = link;
+      moveLens(link);
+    });
+    link.addEventListener('focus', () => {
+      if (link.matches(':focus-visible')) moveLens(link);
+    });
+    link.addEventListener('blur', () => moveLens(active));
+    link.addEventListener('click', () => moveLens(link === home || link === lab ? link : active));
+  }
+  nav.addEventListener('pointerleave', () => {
+    hovered = null;
+    if (!swipe?.dragging) moveLens(active);
+  });
+  // Let taps remain native links. Horizontal swipes only switch local sections.
+  nav.addEventListener('pointerdown', event => {
+    const link = event.target.closest('a');
+    if (!event.isPrimary || event.button !== 0 || ![home, lab].includes(link)) return;
+    swipe = { id: event.pointerId, start: event.clientX, link };
+    link.setPointerCapture(event.pointerId);
+  });
+  nav.addEventListener('pointermove', event => {
+    if (event.pointerId !== swipe?.id) return;
+    const dx = event.clientX - swipe.start;
+    if (!swipe.dragging && Math.abs(dx) < 7) return;
+    swipe.dragging = true;
+    nav.classList.add('dragging');
+    const distance = lab.offsetLeft - home.offsetLeft;
+    const t = Math.min(1, Math.max(0, (swipe.link === home ? 0 : 1) + dx / distance));
+    selection.style.translate = `${home.offsetLeft + t * distance}px 0`;
+    selection.style.width = `${home.offsetWidth + t * (lab.offsetWidth - home.offsetWidth)}px`;
+    swipe.destination = t < .5 ? home : lab;
+  });
+  function finishSwipe(event) {
+    if (swipe?.id !== event.pointerId) return;
+    const { destination, dragging } = swipe;
+    swipe = null;
+    nav.classList.remove('dragging');
+    if (dragging && event.type === 'pointerup') {
+      moveLens(destination);
+      destination.click();
+      // Suppress the browser click on the tab where the drag started.
+      const cancel = e => {
+        if (e.detail) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+      };
+      nav.addEventListener('click', cancel, { capture: true, once: true });
+      setTimeout(() => nav.removeEventListener('click', cancel, true), 200);
+    } else {
+      moveLens(active);
+    }
+  }
+  nav.addEventListener('pointerup', finishSwipe);
+  nav.addEventListener('lostpointercapture', finishSwipe);
+  for (const surface of document.querySelectorAll('.glass')) {
+    surface.addEventListener('pointermove', event => {
+      if (reduced.matches) return;
+      const { left, width } = surface.getBoundingClientRect();
+      surface.style.setProperty('--light', (event.clientX - left) / width * 100 + '%');
+    }, { passive: true });
+  }
+
+  // The red and green channels describe offsets toward the capsule's
+  // centerline. Only the rounded rim bends the scene behind the dock.
+  function buildRefraction() {
+    if (!CSS.supports('backdrop-filter', 'url(#refraction)')) return;
+    const map = document.createElement('canvas');
+    const w = map.width = nav.offsetWidth;
+    const h = map.height = nav.offsetHeight;
+    const r = h / 2;
+    const ctx = map.getContext('2d');
+    const pixels = ctx.createImageData(w,h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const dx = x + .5 - Math.max(r, Math.min(w-r, x+.5));
+        const dy = y + .5 - r;
+        const distance = Math.hypot(dx, dy);
+        const strength = 115 * Math.pow(Math.max(0, 1 - (r-distance)/13), 2) / Math.max(distance,1);
+        const i = 4 * (y*w+x);
+        pixels.data[i] = 128 - strength*dx;
+        pixels.data[i+1] = 128 - strength*dy;
+        pixels.data[i+3] = 255;
+      }
+    }
+    ctx.putImageData(pixels,0,0);
+    document.querySelector('#refraction feImage').setAttribute('href', map.toDataURL());
+    nav.classList.add('refracting');
+  }
+  new ResizeObserver(() => {
+    nav.classList.remove('measured');
+    updateSection();
+    moveLens(hovered || active);
+    buildRefraction();
+    requestAnimationFrame(() => nav.classList.add('measured'));
+  }).observe(nav);
   const footer = document.querySelector('.creative');
   const glyphs = footer.querySelectorAll(':scope > path, :scope > use, :scope > g > path');
   function resetWave() {
@@ -103,7 +224,7 @@
     pointer.classList.toggle('over', !!event.target.closest('a,button,canvas,.creative'));
   }, { passive: true });
   document.addEventListener('pointerleave', () => { pointer.hidden = true; });
-  for (const link of document.querySelectorAll('nav a,.actions > *, .lab-head a')) {
+  for (const link of document.querySelectorAll('.actions > *, .lab-head a')) {
     link.addEventListener('pointermove', event => {
       if (reduced.matches || !fine.matches) return;
       const box = link.getBoundingClientRect();
