@@ -34,10 +34,17 @@ if /i not "%destination%"=="https://github.com/%repo%.git" if /i not "%destinati
 )
 git -c credential.helper= -c "credential.helper=!gh auth git-credential" push -u origin main || goto failed
 
-gh api "repos/%repo%/pages" --silent 2>nul
-if errorlevel 1 (
-  gh api -X POST "repos/%repo%/pages" -f "source[branch]=main" -f "source[path]=/" --silent || goto failed
+rem GitHub automatically enables Pages for a public username.github.io repository.
+rem Allow time for the Pages endpoint to become available after the first push.
+for /l %%i in (1,1,6) do (
+  gh api "repos/%repo%/pages" --silent 2>nul
+  if not errorlevel 1 goto configured
+  powershell.exe -NoProfile -Command "Start-Sleep -Seconds 3"
 )
+gh api -X POST "repos/%repo%/pages" -f "source[branch]=main" -f "source[path]=/" --silent
+if errorlevel 1 gh api "repos/%repo%/pages" --silent || goto failed
+
+:configured
 echo GitHub Pages is configured. Waiting for the portfolio to go live...
 for /l %%i in (1,1,20) do (
   curl.exe -fsSL --max-time 8 "%site%" 2>nul | findstr /l /c:"github.com/homp666" >nul
