@@ -1,0 +1,164 @@
+// A rippled elliptical tube lit by a virtual studio.
+(() => {
+  const canvas = document.querySelector('.zero canvas');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const gl = canvas.getContext('webgl', { alpha: true, antialias: true });
+  if (!gl) return;
+
+  const vertex = `
+    attribute vec2 angle;
+    uniform float time;
+    uniform vec2 mouse;
+    varying vec3 normal;
+    varying vec3 position;
+    varying float inner;
+
+    mat2 turn(float t) {
+      return mat2(cos(t), sin(t), -sin(t), cos(t));
+    }
+
+    vec3 tube(float u, float v) {
+      vec2 dir = vec2(cos(u), sin(u));
+      float a = 3.0*u + time;
+      float r = 0.249 + 0.019*sin(a + 0.6)
+        + 0.018*sin(2.0*u - 3.0*v - time)
+        + 0.011*cos(5.0*u + 2.0*v + time)
+        + 0.006*sin(8.0*u - v + 0.5*time);
+      vec2 center = dir*vec2(0.433, 0.604);
+      vec2 outward = normalize(dir*vec2(0.604, 0.433));
+      vec3 p = vec3(center + outward*r*cos(v), r*sin(v) + 0.075*cos(a));
+      p.yz = turn(0.12*mouse.y + 0.06*sin(time))*p.yz;
+      p.xz = turn(0.24*mouse.x + 0.12*cos(time))*p.xz;
+      p.xy = turn(-0.26 + 0.04*sin(time) - mouse.x*0.05)*p.xy;
+      p.x *= 0.93;
+      return p;
+    }
+
+    void main() {
+      float u = angle.x;
+      float v = angle.y;
+      position = tube(u, v);
+      vec3 du = tube(u+0.002,v) - tube(u-0.002,v);
+      vec3 dv = tube(u,v+0.002) - tube(u,v-0.002);
+      normal = normalize(cross(du,dv));
+      inner = cos(v);
+      gl_Position = vec4(position.xy, -position.z, 1.0);
+    }
+  `;
+  const fragment = `
+    precision highp float;
+    varying vec3 normal;
+    varying vec3 position;
+    varying float inner;
+    uniform vec2 mouse;
+
+    float strip(float x, float center, float width, float blur) {
+      return 1.0 - smoothstep(width, width + blur, abs(x-center));
+    }
+
+    void main() {
+      vec3 n = normalize(normal);
+      vec3 r = reflect(normalize(vec3(position.xy * 0.22, -1.0)), n);
+      float x = r.x + mouse.x*0.15;
+      float y = r.y + mouse.y*0.12;
+      float z = r.z;
+      float h = y + 0.32*x - 0.24*z;
+      float light = 0.025 + 0.12 * (1.0 - z*z);
+      // Ceiling softbox and diagonal flags reflected in the metal.
+      light += smoothstep(0.01, 0.06, h) * (0.93 - 0.78*smoothstep(0.08, 0.8, h));
+      light += 0.85*strip(h, 0.94, 0.035, 0.2);
+      light += 0.7*strip(h, -0.16, 0.008, 0.025);
+      light += 0.75*strip(h, -0.72, 0.048, 0.21);
+      light *= 1.0 - 0.93*strip(x - 0.35*y, 0.53, 0.11, 0.05);
+      light *= 1.0 - 0.97*strip(x + 0.25*z, -0.73, 0.12, 0.12);
+      light += strip(x + 0.25*z, -0.9, 0.018, 0.04);
+      light += strip(x - 0.25*y, 0.92, 0.03, 0.055);
+      light += 0.7*strip(y + x*0.48, -0.48, 0.02, 0.05)*smoothstep(0.25, 0.6, z);
+      light *= 0.54 + 0.46*smoothstep(-1.0, -0.16, inner);
+      light += 0.85*pow(1.0-clamp(n.z,0.0,1.0), 4.0);
+      vec3 silver = vec3(light) * vec3(0.95, 0.975, 1.02);
+      gl_FragColor = vec4(silver, 1.0);
+    }
+  `;
+
+  const program = gl.createProgram();
+  function attach(type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    gl.deleteShader(shader);
+  }
+  attach(gl.VERTEX_SHADER, vertex);
+  attach(gl.FRAGMENT_SHADER, fragment);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+  gl.useProgram(program);
+
+  // One shared grid, with angles wrapping at both seams.
+  const rows = 192, cols = 96;
+  const points = [], indices = [];
+  for (let i = 0; i < rows; i++) {
+    for (let j = 0; j < cols; j++) {
+      points.push(i * 2 * Math.PI / rows, j * 2 * Math.PI / cols);
+      const a = i * cols + j, b = (i + 1) % rows * cols + j;
+      const next = (j + 1) % cols - j;
+      indices.push(a, b, a + next, a + next, b, b + next);
+    }
+  }
+  function buffer(target, data) {
+    gl.bindBuffer(target, gl.createBuffer());
+    gl.bufferData(target, data, gl.STATIC_DRAW);
+  }
+  buffer(gl.ARRAY_BUFFER, new Float32Array(points));
+  buffer(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices));
+  const angles = gl.getAttribLocation(program, 'angle');
+  gl.enableVertexAttribArray(angles);
+  gl.vertexAttribPointer(angles, 2, gl.FLOAT, false, 0, 0);
+  gl.enable(gl.DEPTH_TEST);
+  const time = gl.getUniformLocation(program, 'time');
+  const mouse = gl.getUniformLocation(program, 'mouse');
+  let x = 0, y = 0, destX = 0, destY = 0;
+  let visible = false, frame, previous = 0, phase = 0;
+  function draw(now) {
+    const dt = Math.min(now - previous, 50);
+    previous = now;
+    phase += dt * 0.00042;
+    const ease = 1 - Math.exp(-dt / 175);
+    x += (destX - x) * ease;
+    y += (destY - y) * ease;
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform1f(time, phase);
+    gl.uniform2f(mouse, x, y);
+    gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+    canvas.parentNode.classList.add('live');
+    frame = requestAnimationFrame(draw);
+  }
+  function resize() {
+    const size = Math.min(1200, Math.round(canvas.clientWidth * Math.max(1.5, devicePixelRatio)));
+    canvas.width = canvas.height = size;
+    gl.viewport(0, 0, size, size);
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    if (visible && !document.hidden && !motion.matches && !gl.isContextLost()) frame = requestAnimationFrame(draw);
+    else canvas.parentNode.classList.remove('live');
+  }
+  canvas.addEventListener('webglcontextlost', () => {
+    cancelAnimationFrame(frame);
+    canvas.parentNode.classList.remove('live');
+  });
+  window.addEventListener('pointermove', event => {
+    destX = event.clientX / innerWidth * 2 - 1;
+    destY = 1 - event.clientY / innerHeight * 2;
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => { destX = destY = 0; });
+  window.addEventListener('resize', resize);
+  resize();
+  motion.addEventListener('change', sync);
+  document.addEventListener('visibilitychange', sync);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(canvas);
+})();
