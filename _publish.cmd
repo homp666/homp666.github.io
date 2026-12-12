@@ -15,8 +15,9 @@ if errorlevel 1 (
   echo Click Continue, then Authorize GitHub CLI. Keep this window open.
   gh auth login --hostname github.com --git-protocol https --web --clipboard=false <nul || goto failed
 )
-gh api user --jq .login | findstr /x /i "homp666" >nul
-if errorlevel 1 (
+set "account="
+for /f "delims=" %%A in ('gh api user --jq .login') do set "account=%%A"
+if /i not "%account%"=="homp666" (
   echo Please sign in to GitHub CLI as homp666 and try again.
   goto failed
 )
@@ -25,8 +26,9 @@ git remote get-url origin >nul 2>&1
 if errorlevel 1 (
   gh repo create "%repo%" --public --source=. --remote=origin || goto failed
 )
-git remote get-url --push origin | findstr /i /x /l /c:"https://github.com/%repo%.git" /c:"https://github.com/%repo%" >nul
-if errorlevel 1 (
+set "destination="
+for /f "delims=" %%R in ('git remote get-url --push origin') do set "destination=%%R"
+if /i not "%destination%"=="https://github.com/%repo%.git" if /i not "%destination%"=="https://github.com/%repo%" (
   echo Unexpected origin. Expected https://github.com/%repo%.git
   goto failed
 )
@@ -40,7 +42,7 @@ echo GitHub Pages is configured. Waiting for the portfolio to go live...
 for /l %%i in (1,1,20) do (
   curl.exe -fsSL --max-time 8 "%site%" 2>nul | findstr /l /c:"github.com/homp666" >nul
   if not errorlevel 1 goto live
-  timeout /t 6 /nobreak >nul
+  powershell.exe -NoProfile -Command "Start-Sleep -Seconds 6"
 )
 echo Site not verified yet. Check https://github.com/%repo%/settings/pages
 goto failed
