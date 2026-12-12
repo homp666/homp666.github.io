@@ -12,8 +12,14 @@
   <script>if (!location.hash) document.documentElement.classList.add('starting');</script>
   <script src="./main.js" defer></script>
   <script src="./chrome.js" defer></script>
+  <script src="./sound.js" defer></script>
 </head>
 <body id="top">
+  <audio src="./dusk.mp3" loop preload="metadata"></audio>
+  <button type="button" class="wave" aria-label="Background music" aria-pressed="false" hidden>
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </button>
+  <div class="pointer" aria-hidden="true"></div>
   <div class="intro" aria-hidden="true" hidden>
     <div class="meter"><span>00</span></div>
     <div class="track"></div>
@@ -22,6 +28,7 @@
     <section class="hero" aria-label="Introduction">
       <nav aria-label="Main">
         <img class="mark" src="./mark.svg" width="48" height="48" alt="">
+        <a class="lab-link" href="#playground">Playground</a>
         <a class="github" href="https://github.com/homp666" target="_blank" rel="noopener noreferrer">
           GitHub
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg>
@@ -46,7 +53,7 @@
         </ul>
       </div>
       <div class="actions">
-        <a href="#creative" class="scroll">
+        <a href="#playground" class="scroll">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-8-8 8 8 8-8"/></svg>
           <span>Scroll down</span>
         </a>
@@ -56,20 +63,40 @@
         </button>
       </div>
     </section>
+    <section id="playground" aria-labelledby="lab-heading">
+      <div class="lab-head">
+        <h2 id="lab-heading">Playground</h2>
+        <a href="https://github.com/homp666/homp666.github.io" target="_blank" rel="noopener noreferrer">
+          Source code <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg>
+        </a>
+      </div>
+      <div class="exhibit">
+        <div class="studies" role="group" aria-label="Choose a sculpture">
+          <button aria-pressed="true"><sup>01</sup>Knot</button>
+          <button aria-pressed="false"><sup>02</sup>Bloom</button>
+          <button aria-pressed="false"><sup>03</sup>Pulse</button>
+        </div>
+        <div class="sculpture">
+          <canvas width="800" height="800" tabindex="0" aria-label="Knot. Drag or use the arrow keys to rotate."></canvas>
+          <span class="hint">Drag to rotate</span>
+        </div>
+      </div>
+    </section>
   </main>
   <footer id="creative">
     <h2 aria-label="Creative">
-      <svg viewBox="0 0 1343 266" aria-hidden="true" fill-rule="evenodd">
+      <svg class="creative" viewBox="0 0 1343 266" aria-hidden="true" fill-rule="evenodd">
         <path d="M239 95h-65c-4-23-24-37-49-37-37 0-58 27-58 72s21 72 58 72c27 0 46-15 50-41h65c-6 61-50 99-116 99C50 260 0 208 0 130S50 0 124 0c65 0 110 37 115 95Z"/>
         <path d="M248 254V67h59v36c10-27 31-41 60-39v58c-36-5-57 12-57 48v84Z"/>
-        <path id="e" transform="translate(6)" d="M557 177H426c3 26 17 39 40 39 16 0 27-5 33-17h56c-9 39-44 60-90 60-62 0-102-38-102-98 0-58 40-99 99-99 65 0 99 45 95 115ZM426 141h71c-2-21-15-35-35-35s-33 13-36 35Z"/>
+        <defs><path id="e" d="M557 177H426c3 26 17 39 40 39 16 0 27-5 33-17h56c-9 39-44 60-90 60-62 0-102-38-102-98 0-58 40-99 99-99 65 0 99 45 95 115ZM426 141h71c-2-21-15-35-35-35s-33 13-36 35Z"/></defs>
+        <use href="#e" x="6"/>
         <g transform="translate(13)">
         <path d="M563 125c3-43 37-63 92-63 57 0 87 20 87 67v83c0 16 1 32 5 42h-61c-2-5-3-12-4-19-12 16-33 24-59 24-40 0-65-22-65-56 0-39 26-55 78-62 35-5 45-8 45-19s-9-17-28-17c-18 0-28 7-30 20ZM682 168c-8 4-18 7-33 9-19 3-29 9-29 21s9 19 24 19c23 0 38-13 38-34Z"/>
         <path d="M774 20h62v58h35v45h-35v75c0 16 6 21 22 21h13v45c-10 1-22 2-34 2-44 0-63-15-63-58v-85h-27V78h27Z"/>
         <path d="M880 4h62v49h-62Zm0 63h62v187h-62Z"/>
         <path d="M948 67h65l36 126 36-126h63l-65 187h-70Z"/>
         </g>
-        <use href="#e" x="780"/>
+        <use href="#e" x="786"/>
       </svg>
     </h2>
     <div class="credits">

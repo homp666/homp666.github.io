@@ -1,14 +1,49 @@
 // A rippled elliptical tube lit by a virtual studio.
-(() => {
-  const canvas = document.querySelector('.zero canvas');
+function createChrome(canvas, isStudy) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const buttons = document.querySelectorAll('.studies button');
+  let mode = 0, tilt = 0, yaw = 0;
+  let frame, visible = false, previous = 0, phase = 0;
+  let pointerId, px, py, changing;
+  const container = canvas.parentNode;
+  if (isStudy) {
+    buttons.forEach((button, index) => {
+      button.addEventListener('click', () => {
+        if (mode === index) return;
+        mode = index;
+        buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        container.dataset.mode = mode;
+        const name = button.lastChild.textContent;
+        canvas.setAttribute('aria-label', name + '. Drag or use the arrow keys to rotate.');
+        yaw = tilt = 0;
+        if (!motion.matches) {
+          changing?.cancel();
+          changing = canvas.animate([
+            { transform: 'scale(.6) rotate(-14deg)', opacity: 0 },
+            { transform: 'scale(1) rotate(0deg)', opacity: 1 }
+          ], { duration: 800, easing: 'cubic-bezier(.16,1,.3,1)' });
+        }
+        if (gl && motion.matches) draw(performance.now());
+      });
+    });
+  }
   const gl = canvas.getContext('webgl', { alpha: true, antialias: true });
-  if (!gl) return;
+  function fallback() {
+    container.classList.remove('live');
+    if (isStudy) {
+      canvas.removeAttribute('tabindex');
+      container.querySelector('.hint').hidden = true;
+    }
+  }
+  if (!gl) return fallback();
 
   const vertex = `
     attribute vec2 angle;
     uniform float time;
     uniform vec2 mouse;
+    uniform vec2 rotation;
+    uniform float mode;
+    uniform float focus;
     varying vec3 normal;
     varying vec3 position;
     varying float inner;
@@ -17,10 +52,10 @@
       return mat2(cos(t), sin(t), -sin(t), cos(t));
     }
 
-    vec3 tube(float u, float v) {
+    vec3 zero(float u, float v) {
       vec2 dir = vec2(cos(u), sin(u));
       float a = 3.0*u + time;
-      float r = 0.249 + 0.019*sin(a + 0.6)
+      float r = 0.249 + 0.019*sin(a + 0.6) + focus*0.018*cos(4.0*u-2.0*v-time*3.0)
         + 0.018*sin(2.0*u - 3.0*v - time)
         + 0.011*cos(5.0*u + 2.0*v + time)
         + 0.006*sin(8.0*u - v + 0.5*time);
@@ -34,6 +69,37 @@
       return p;
     }
 
+    vec3 trefoil(float u) {
+      return vec3(sin(u)+2.0*sin(2.0*u), cos(u)-2.0*cos(2.0*u), -sin(3.0*u))*0.218;
+    }
+
+    vec3 study(float u, float v) {
+      vec3 p;
+      if (mode < 0.5) {
+        vec3 c = trefoil(u);
+        vec3 tangent = normalize(trefoil(u+.004)-trefoil(u-.004));
+        vec3 normal = normalize(cross(tangent, vec3(0,0,1)));
+        vec3 side = cross(tangent,normal);
+        float radius = .157 + .012*sin(6.*u+time*2.) + .009*cos(3.*v+5.*u-time);
+        p = c + radius*(cos(v)*normal + sin(v)*side);
+        p.y += .085;
+      } else if (mode < 1.5) {
+        float petal = cos(7.*u + 1.5*sin(v+time));
+        float radius = .49 + .224*cos(v) + .14*petal;
+        p = vec3(radius*cos(u),radius*sin(u),.26*sin(v)+.15*sin(7.*u+time));
+      } else {
+        float ridge = .5+.5*cos(26.*u + 3.*sin(v+time) + 2.*v);
+        float radius = .48+(.29+.075*ridge)*cos(v);
+        p = vec3(radius*cos(u),radius*sin(u),(.34+.10*ridge)*sin(v)+.18*sin(3.*u+time));
+        p.yz = turn(.95)*p.yz;
+      }
+      p.xy = turn(time*.43)*p.xy;
+      p.xz = turn(rotation.x + .38*sin(time) + mouse.x*.18)*p.xz;
+      p.yz = turn(rotation.y + .25*cos(time) + mouse.y*.15)*p.yz;
+      return p;
+    }
+
+    #define tube ${isStudy ? 'study' : 'zero'}
     void main() {
       float u = angle.x;
       float v = angle.y;
@@ -41,7 +107,7 @@
       vec3 du = tube(u+0.002,v) - tube(u-0.002,v);
       vec3 dv = tube(u,v+0.002) - tube(u,v-0.002);
       normal = normalize(cross(du,dv));
-      inner = cos(v);
+      inner = ${isStudy ? '0.0' : 'cos(v)'};
       gl_Position = vec4(position.xy, -position.z, 1.0);
     }
   `;
@@ -58,6 +124,7 @@
 
     void main() {
       vec3 n = normalize(normal);
+      if (n.z < 0.) n = -n;
       vec3 r = reflect(normalize(vec3(position.xy * 0.22, -1.0)), n);
       float x = r.x + mouse.x*0.15;
       float y = r.y + mouse.y*0.12;
@@ -92,11 +159,11 @@
   attach(gl.VERTEX_SHADER, vertex);
   attach(gl.FRAGMENT_SHADER, fragment);
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return fallback();
   gl.useProgram(program);
 
   // One shared grid, with angles wrapping at both seams.
-  const rows = 192, cols = 96;
+  const rows = isStudy ? 384 : 192, cols = 96;
   const points = [], indices = [];
   for (let i = 0; i < rows; i++) {
     for (let j = 0; j < cols; j++) {
@@ -118,36 +185,75 @@
   gl.enable(gl.DEPTH_TEST);
   const time = gl.getUniformLocation(program, 'time');
   const mouse = gl.getUniformLocation(program, 'mouse');
+  const rotation = gl.getUniformLocation(program, 'rotation');
+  const shape = gl.getUniformLocation(program, 'mode');
+  const focus = gl.getUniformLocation(program, 'focus');
+  let intensity = 0, hover = 0, spin = 0;
   let x = 0, y = 0, destX = 0, destY = 0;
-  let visible = false, frame, previous = 0, phase = 0;
   function draw(now) {
-    const dt = Math.min(now - previous, 50);
+    const dt = motion.matches ? 0 : Math.min(now - previous, 50);
     previous = now;
-    phase += dt * 0.00042;
+    if (pointerId == null) phase += dt * (isStudy ? .00031 : .00042 + intensity*.00066);
     const ease = 1 - Math.exp(-dt / 175);
+    intensity += (hover-intensity)*ease;
+    spin += (yaw-spin)*(motion.matches ? 1 : 1-Math.exp(-dt/80));
     x += (destX - x) * ease;
     y += (destY - y) * ease;
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(time, phase);
     gl.uniform2f(mouse, x, y);
+    gl.uniform1f(focus, intensity);
+    gl.uniform1f(shape, mode);
+    gl.uniform2f(rotation, spin, tilt);
     gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
-    canvas.parentNode.classList.add('live');
-    frame = requestAnimationFrame(draw);
+    container.classList.add('live');
+    if (!motion.matches) frame = requestAnimationFrame(draw);
   }
   function resize() {
     const size = Math.min(1200, Math.round(canvas.clientWidth * Math.max(1.5, devicePixelRatio)));
     canvas.width = canvas.height = size;
     gl.viewport(0, 0, size, size);
+    sync();
   }
   function sync() {
     cancelAnimationFrame(frame);
-    if (visible && !document.hidden && !motion.matches && !gl.isContextLost()) frame = requestAnimationFrame(draw);
-    else canvas.parentNode.classList.remove('live');
+    if (visible && !document.hidden && (isStudy || !motion.matches) && !gl.isContextLost()) frame = requestAnimationFrame(draw);
+    else container.classList.remove('live');
   }
   canvas.addEventListener('webglcontextlost', () => {
     cancelAnimationFrame(frame);
-    canvas.parentNode.classList.remove('live');
+    fallback();
   });
+  if (isStudy) {
+    canvas.addEventListener('pointerdown', e => {
+      if (!e.isPrimary) return;
+      canvas.setPointerCapture(e.pointerId);
+      pointerId = e.pointerId;
+      px = e.clientX;
+      py = e.clientY;
+    });
+    canvas.addEventListener('lostpointercapture', () => { pointerId = null; });
+    canvas.addEventListener('pointermove', e => {
+      if (e.pointerId !== pointerId) return;
+      yaw -= (e.clientX-px) * 6 / canvas.clientWidth;
+      tilt += (e.clientY-py) * 6 / canvas.clientHeight;
+      px = e.clientX;
+      py = e.clientY;
+      if (motion.matches) draw(performance.now());
+    });
+    canvas.addEventListener('keydown', e => {
+      if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+      e.preventDefault();
+      if (e.key === 'ArrowLeft') yaw += .25;
+      if (e.key === 'ArrowRight') yaw -= .25;
+      if (e.key === 'ArrowUp') tilt -= .25;
+      if (e.key === 'ArrowDown') tilt += .25;
+      if (motion.matches) draw(performance.now());
+    });
+  } else {
+    canvas.addEventListener('pointerenter', () => { hover = 1; });
+    canvas.addEventListener('pointerleave', () => { hover = 0; });
+  }
   window.addEventListener('pointermove', event => {
     destX = event.clientX / innerWidth * 2 - 1;
     destY = 1 - event.clientY / innerHeight * 2;
@@ -161,4 +267,6 @@
     visible = entry.isIntersecting;
     sync();
   }).observe(canvas);
-})();
+}
+createChrome(document.querySelector('.zero canvas'), false);
+createChrome(document.querySelector('.sculpture canvas'), true);

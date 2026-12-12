@@ -3,8 +3,6 @@
   const number = intro.querySelector('span');
   const track = intro.querySelector('.track');
   const replay = document.querySelector('.replay');
-  const scrollLink = document.querySelector('.scroll');
-  const scrollLabel = scrollLink.querySelector('span');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const ease = 'cubic-bezier(.16, 1, .3, 1)';
   const animations = [];
@@ -44,12 +42,12 @@
 
   function reveal() {
     play(number, { transform: 'none' }, 530, 130, { transform: 'translateY(-110%)' });
-    play(intro, { transform: 'none' }, 920, 200, { transform: 'translateY(-101%)' });
+    play(intro, { transform: 'none' }, 1010, 200, { transform: 'translateY(-101%)' });
     document.querySelectorAll('.letter').forEach((letter, i) => {
-      play(letter, { transform: 'translateY(110%)' }, 1100, 280 + i * 110);
+      play(letter, { transform: 'translateY(110%) skewY(9deg)' }, 1250, 280 + i * 110);
     });
     play(document.querySelector('.zero'), {
-      transform: 'perspective(850px) translateY(65%) rotateY(-110deg) rotate(-70deg) scale(.3)',
+      transform: 'perspective(850px) translate(55%, 72%) rotateY(-120deg) rotate(-110deg) scale(.28)',
       opacity: 0
     }, 1450, 310);
     document.querySelectorAll('.roles li').forEach((role, i) => {
@@ -76,17 +74,43 @@
   window.addEventListener('keydown', event => {
     if (['Escape', 'Tab'].includes(event.key)) stop();
   });
-  function updateScrollLink() {
+  window.addEventListener('scroll', () => {
     if (scrollY > 0 && !intro.hidden) stop();
-    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-    const destination = atEnd ? '#top' : '#creative';
-    if (scrollLink.hash !== destination) {
-      scrollLink.setAttribute('href', destination);
-      scrollLabel.textContent = atEnd ? 'Back to top' : 'Scroll down';
-    }
+  }, { passive: true });
+
+  const pointer = document.querySelector('.pointer');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const footer = document.querySelector('.creative');
+  const glyphs = footer.querySelectorAll(':scope > path, :scope > use, :scope > g > path');
+  function resetWave() {
+    glyphs.forEach(glyph => glyph.style.translate = '');
   }
-  window.addEventListener('scroll', updateScrollLink, { passive: true });
-  window.addEventListener('resize', updateScrollLink);
+  footer.addEventListener('pointermove', event => {
+    if (reduced.matches) return;
+    const bounds = footer.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width;
+    glyphs.forEach((glyph, i) => {
+      const distance = (i + .5) / glyphs.length - x;
+      glyph.style.translate = `0 ${-10 * Math.exp(-distance * distance * 80)}%`;
+    });
+  });
+  footer.addEventListener('pointerleave', resetWave);
+  footer.addEventListener('pointercancel', resetWave);
+  window.addEventListener('pointermove', event => {
+    if (reduced.matches || !fine.matches || event.pointerType !== 'mouse') return;
+    pointer.hidden = false;
+    pointer.style.transform = `translate3d(${event.clientX}px,${event.clientY}px,0)`;
+    pointer.classList.toggle('over', !!event.target.closest('a,button,canvas,.creative'));
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => { pointer.hidden = true; });
+  for (const link of document.querySelectorAll('nav a,.actions > *, .lab-head a')) {
+    link.addEventListener('pointermove', event => {
+      if (reduced.matches || !fine.matches) return;
+      const box = link.getBoundingClientRect();
+      link.style.translate = `${(event.clientX-box.left-box.width/2)*.19}px ${(event.clientY-box.top-box.height/2)*.24}px`;
+    });
+    link.addEventListener('pointerleave', () => { link.style.translate = ''; });
+  }
   document.documentElement.classList.remove('starting');
   if (!location.hash && !scrollY) start();
 })();
