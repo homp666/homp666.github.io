@@ -1,23 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#171725">
   <meta name="description" content="h0mp — Developer working on web apps, AI tools and creative coding.">
   <title>h0mp — Developer</title>
   <link rel="icon" href="./mark.svg?v=2" type="image/svg+xml">
   <link rel="preload" href="./zero.webp" as="image">
   <link rel="preload" href="./vendor/liquid-glass-surfaces/website/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
-  <link rel="stylesheet" href="./style.css?v=16">
+  <link rel="stylesheet" href="./style.css?v=17">
   <script>if (!location.hash) document.documentElement.classList.add('starting');</script>
   <script src="./stars.js?v=8" defer></script>
-  <script type="module" src="./main.js?v=16"></script>
+  <script type="module" src="./main.js?v=17"></script>
   <script src="./chrome.js?v=8" defer></script>
   <script src="./sound.js" defer></script>
 </head>
 <body id="top">
+  <picture>
+    <source media="(max-width: 768px)" srcset="./iphone-black.webp">
+    <img class="wallpaper" id="wallpaper-dark" src="./pc-black.webp" alt="" fetchpriority="high">
+  </picture>
+  <picture>
+    <source media="(max-width: 768px)" srcset="./iphone-white.webp">
+    <img class="wallpaper" id="wallpaper-light" src="./pc-white.webp" alt="" fetchpriority="low" decoding="async">
+  </picture>
   <audio src="./dusk.mp3" loop preload="metadata"></audio>
   <svg class="filters" width="0" height="0" aria-hidden="true">
     <defs>
@@ -33,6 +41,9 @@
       <div class="glass-mount"></div>
     </div>
   </nav>
+  <button type="button" class="theme-toggle" aria-label="Light theme" aria-pressed="false">
+    <span>Dark</span> · <span>Light</span>
+  </button>
   <button type="button" class="wave crystal" aria-label="Background music" aria-pressed="false" hidden>
     <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
   </button>

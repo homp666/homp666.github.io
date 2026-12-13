@@ -26,7 +26,7 @@
  * photographs in assets/*.jpg are excluded and retain the Unsplash License;
  * see ASSETS.md.
  */
-import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=16';
+import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=17';
 
 (() => {
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -83,6 +83,10 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   const panels = [...document.querySelectorAll('main > [role="tabpanel"]')];
   const replay = document.querySelector('#replay');
   const stage = document.querySelector('.glass-stage');
+  const dark = document.querySelector('#wallpaper-dark');
+  const light = document.querySelector('#wallpaper-light');
+  const toggle = document.querySelector('.theme-toggle');
+  const themeColor = document.querySelector('meta[name="theme-color"]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const ease = 'cubic-bezier(.16, 1, .3, 1)';
   const animations = [];
@@ -141,7 +145,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
         intro.style.opacity = 1 - fade*fade*(3-2*fade);
       }
       drawStars(t, target);
-      if (requested) refreshTabs();
+      if (requested) tabs.refresh();
       frame = requestAnimationFrame(count);
     }
     number.textContent = '00';
@@ -323,17 +327,17 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
     ctx.setTransform(scale,0,0,scale,0,0);
-    if (surface === loupe) { ctx.fillStyle = 'black'; ctx.fillRect(0,0,w,h); }
     ctx.translate(w/2,h/2);
     ctx.scale(zoom,zoom);
     ctx.translate(-box.left-box.width/2, -box.top-box.height/2);
+    if (surface === loupe) paintWallpaper(ctx);
     paintArtwork(ctx, box);
   }
   function paintArtwork(ctx, box) {
     for (const {svg, paths} of artwork) {
       const rect = svg.getBoundingClientRect();
       if (!overlaps(box,rect)) continue;
-      ctx.fillStyle = '#fff';
+      ctx.fillStyle = getComputedStyle(svg).color;
       if (svg.parentNode === word) ctx.globalAlpha = Number(getComputedStyle(identity).opacity);
       for (const {node,path,x} of paths) {
         const m = node.getScreenCTM();
@@ -359,6 +363,23 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     }
   }
 
+  // Match object-fit: cover and the centered position of both fixed images.
+  // The canvas is already transformed to the sampled area of the viewport.
+  function paintWallpaper(ctx) {
+    const {left, top, width, height} = dark.getBoundingClientRect();
+    const mix = Number(getComputedStyle(light).opacity);
+    for (const image of [dark, light]) {
+      if (!image.naturalWidth || !image.naturalHeight) continue;
+      if (image === dark && mix === 1 && light.naturalWidth) continue;
+      if (image === light && mix === 0) continue;
+      const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+      const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
+      ctx.globalAlpha = image === light ? mix : 1;
+      ctx.drawImage(image, left + (width - w) / 2, top + (height - h) / 2, w, h);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   // Draw the visible slice of the portfolio in viewport coordinates. The tabs
   // sample this separate canvas, so they never refract their own previous frame.
   const captions = document.querySelectorAll('.roles li, .credits > *, .lab-head h2, .studies button, .studies sup, .destination h2, .hint, main .source, .scroll span');
@@ -366,8 +387,11 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   function paintBackdrop(ctx, box) {
     ctx.fillStyle = getComputedStyle(document.documentElement).backgroundColor;
     ctx.fillRect(box.left, box.top, box.width, box.height);
+    paintWallpaper(ctx);
     if (!intro.hidden && !replay.hidden) {
+      ctx.globalAlpha = Number(getComputedStyle(intro).opacity);
       ctx.drawImage(sky, 0, 0, innerWidth, innerHeight);
+      ctx.globalAlpha = 1;
       return;
     }
     paintArtwork(ctx, box);
@@ -399,12 +423,29 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     }
     queueSamples();
   }
-  const refreshTabs = mountTabs(stage, panels, paintBackdrop, showPanel);
+  const tabs = mountTabs(stage, panels, paintBackdrop, showPanel);
+  toggle.addEventListener('click', async () => {
+    const useLight = document.documentElement.dataset.theme === 'dark';
+    const next = useLight ? light : dark;
+    try {
+      await next.decode();
+    } catch (error) {
+      console.warn('Wallpaper unavailable', error);
+      return;
+    }
+    const theme = useLight ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    toggle.setAttribute('aria-pressed', String(useLight));
+    themeColor.content = useLight ? '#e7ded4' : '#171725';
+    tabs.setTheme(theme);
+    queueSamples();
+  });
   const samples = [...surfaces.keys()].filter(element => element !== loupe && surfaces.get(element).ctx);
   let sampling = [], refreshFrame;
   function locateSamples() {
     refreshFrame = 0;
-    refreshTabs();
+    tabs.refresh();
+    if (light.getAnimations().length) queueSamples();
     const art = [...renderers, ...artwork.map(item => item.svg)].map(item => item.getBoundingClientRect());
     const previous = sampling;
     sampling = samples.filter(surface => {
@@ -417,6 +458,9 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     if (!refreshFrame) refreshFrame = requestAnimationFrame(locateSamples);
   }
   for (const event of ['scroll', 'resize']) window.addEventListener(event, queueSamples, {passive:true});
+  for (const image of [dark, light]) image.addEventListener('load', queueSamples);
+  light.addEventListener('transitionend', queueSamples);
+  new ResizeObserver(queueSamples).observe(dark);
   studies.addEventListener('transitionend', queueSamples);
   reduced.addEventListener('change', queueSamples);
   stillZero.addEventListener('load', queueSamples);
@@ -437,7 +481,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
       copy.drawImage(canvas,0,0,size,size);
       for (const surface of visible) paintSample(surface);
       if (underLoupe) paintSample(loupe);
-      if (underTabs) refreshTabs();
+      if (underTabs) tabs.refresh();
     });
   }
   function hideLoupe() { loupe.classList.remove('on'); }

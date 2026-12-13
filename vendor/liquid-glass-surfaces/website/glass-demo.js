@@ -15,6 +15,7 @@ export function mountTabs(stage, panels, paint, activate) {
     new Path2D(panel.querySelector('svg path').getAttribute('d'))
   )]
   let active = panels.findIndex(panel => !panel.hidden)
+  let theme = document.documentElement.dataset.theme
   let tabs
   let mountedWidth, mountedHeight
   let pointer
@@ -88,7 +89,7 @@ export function mountTabs(stage, panels, paint, activate) {
     try {
       tabs = createLiquidTabs({
         host, labels, height, tabWidth, selected: active,
-        theme: 'auto',
+        theme,
         accentColor: '#0A84FF',
         drawIcon(ctx, index, size) {
           if (index === 3) {
@@ -138,5 +139,12 @@ export function mountTabs(stage, panels, paint, activate) {
     forcedColors.removeEventListener('change', init)
     tabs?.destroy()
   })
-  return () => tabs?.refresh()
+  return {
+    refresh() { tabs?.refresh() },
+    setTheme(value) {
+      theme = value
+      tabs?.setTheme(theme)
+      tabs?.refresh()
+    },
+  }
 }
