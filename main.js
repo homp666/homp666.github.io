@@ -220,7 +220,8 @@
   let active, swipe, springFrame, springTime;
   const slide = { value: 0, target: 0, velocity: 0, stiffness: 440, damping: 32 };
   const lift = { value: 0, target: 0, velocity: 0, stiffness: 620, damping: 36 };
-  let tabWidth = 0, tabHeight = 0, firstLeft = 0;
+  let tabWidth = 0, tabHeight = 0, firstLeft = 0, railWidth = 1;
+  let glide = 0, contactLight = 0;
 
   function paintSelection() {
     const depth = Math.max(0, lift.value);
@@ -237,6 +238,13 @@
     nav.style.setProperty('--zoom', 1 + .19 * depth);
     nav.style.setProperty('--compression', 1 - .18 * depth * between);
     nav.classList.toggle('refracting', depth > .015);
+
+    // Let a faster swipe sweep the reflection around the bevel. Decay even
+    // when the finger stops moving but remains in contact with the glass.
+    const speed = clamp((glide + slide.velocity) / 950, -1, 1);
+    const light = .76 * depth + .32 * Math.abs(speed) + contactLight;
+    selection.style.setProperty('--glint-power', clamp(light, 0, 1).toFixed(3));
+    selection.style.setProperty('--glint-angle', ((center / railWidth - .5) * 32 + speed * 16).toFixed(2) + 'deg');
   }
   function step(spring, dt) {
     advance(spring, dt);
@@ -250,8 +258,17 @@
     springTime = now;
     const moving = !swipe?.dragging && step(slide, dt);
     const rising = step(lift, dt);
-    springFrame = moving || rising ? requestAnimationFrame(tick) : 0;
+    glide *= Math.exp(-dt / .105);
+    if (Math.abs(glide) < 1) glide = 0;
+    contactLight *= Math.exp(-dt / .085);
+    if (contactLight < .003) contactLight = 0;
+    springFrame = moving || rising || glide || contactLight ? requestAnimationFrame(tick) : 0;
     paintSelection();
+  }
+  function wakeSpring() {
+    if (springFrame) return;
+    springTime = performance.now();
+    springFrame = requestAnimationFrame(tick);
   }
   function moveLens(link, snap = false, velocity = 0) {
     slide.target = link.offsetLeft;
@@ -260,15 +277,12 @@
       cancelAnimationFrame(springFrame);
       slide.value = slide.target;
       lift.value = lift.target;
-      lift.velocity = slide.velocity = springFrame = 0;
+      glide = contactLight = lift.velocity = slide.velocity = springFrame = 0;
       paintSelection();
       return;
     }
     if (velocity) slide.velocity = clamp(velocity, -900, 900);
-    if (!springFrame) {
-      springTime = performance.now();
-      springFrame = requestAnimationFrame(tick);
-    }
+    wakeSpring();
   }
   function updateSection() {
     const current = playground.getBoundingClientRect().top <= innerHeight * .48 ? lab : home;
@@ -286,7 +300,8 @@
     tabWidth = home.offsetWidth;
     tabHeight = home.offsetHeight;
     firstLeft = home.offsetLeft;
-    nav.style.setProperty('--rail-width', nav.offsetWidth + 'px');
+    railWidth = nav.offsetWidth || 1;
+    nav.style.setProperty('--rail-width', railWidth + 'px');
     for (const [i, tab] of tabs.entries()) mirror.children[i].hidden = tab.hidden;
     prepareAperture(tabWidth * 1.235, tabHeight * 1.37);
     updateSection();
@@ -301,8 +316,9 @@
     const link = event.target.closest('a, button');
     if (!event.isPrimary || event.button !== 0 || !link || swipe) return;
     swipe = { id: event.pointerId, start: event.clientX, last: event.clientX,
-      time: event.timeStamp, speed: 0, link, target: link };
+      time: event.timeStamp, link, target: link };
     link.setPointerCapture(event.pointerId);
+    contactLight = .68;
     nav.classList.toggle('lifted', !reduced.matches);
     moveLens(link);
   });
@@ -311,7 +327,11 @@
     const dx = event.clientX - swipe.start;
     if (!swipe.dragging && Math.abs(dx) < 6) return;
     swipe.dragging = true;
-    swipe.speed = 1000 * (event.clientX - swipe.last) / Math.max(5, event.timeStamp - swipe.time);
+    if (!reduced.matches) {
+      const speed = 1000 * (event.clientX - swipe.last) / Math.max(5, event.timeStamp - swipe.time);
+      glide = .32 * glide + .68 * clamp(speed, -1400, 1400);
+      wakeSpring();
+    }
     swipe.time = event.timeStamp;
     swipe.last = event.clientX;
     const visible = tabs.filter(tab => !tab.hidden);
@@ -323,7 +343,9 @@
   });
   function finishSwipe(event) {
     if (swipe?.id !== event.pointerId) return;
-    const { target, dragging, speed } = swipe;
+    const { target, dragging } = swipe;
+    const speed = glide;
+    glide = 0;
     swipe = null;
     nav.classList.remove('lifted');
     const local = (target === home || target === lab) && event.type === 'pointerup';
@@ -405,7 +427,8 @@
     const mask = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+
       '" preserveAspectRatio="none"><rect width="100%" height="100%" rx="'+h/2+'"/></svg>';
     nav.style.setProperty('--aperture', 'url("data:image/svg+xml,' + encodeURIComponent(mask) + '")');
-    const lens = opticalFilter(w, h, h * .135, 1.3);
+    // Magnify the face without splitting its text and icons into RGB copies.
+    const lens = opticalFilter(w, h, h * .135);
     if (!lens) return;
     const map = lens.filter.querySelector('feImage');
     map.setAttribute('width', '100%');

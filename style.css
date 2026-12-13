@@ -211,6 +211,7 @@ nav :focus-visible { outline: 2px solid #a8d6ff; outline-offset: -2px; }
 nav svg { width: calc(var(--bar-height)*.421); height: calc(var(--bar-height)*.421); }
 .selection {
   z-index: 1;
+  isolation: isolate;
   position: absolute;
   left: 0;
   top: 50%;
@@ -240,6 +241,44 @@ nav svg { width: calc(var(--bar-height)*.421); height: calc(var(--bar-height)*.4
   transition: opacity .15s;
 }
 .glass.lifted .selection::after { opacity: 1; }
+/* Split only the reflected light. Clip AFTER the channel offsets so that
+   neither the moving label nor the surrounding dock can pick up a tint. */
+.prism, .glint, .glint::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.prism, .glint::before {
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.prism {
+  z-index: 1;
+  padding: 2.4px;
+  mix-blend-mode: screen;
+  /* Keep opacity changes on this layer, away from icon antialiasing. */
+  will-change: opacity;
+  opacity: var(--glint-power, 0);
+}
+@media (min-resolution: 1.5dppx) {
+  .prism { padding: 3px; }
+}
+.glint { filter: url(#edge-dispersion); }
+.glint::before {
+  content: "";
+  inset: .85px;
+  padding: 1.65px;
+  background: conic-gradient(from var(--glint-angle, 0deg),
+    #dc9bf994, #76fddfcc 7deg, #68fff5 14deg, #6ebaff28 22deg,
+    #5ab1ffea 32deg, #64fee465 43deg, #91fdfb0f 60deg, #cfe6ff08 91deg,
+    #6ed9ff40 120deg, #68a8ffbd 133deg, #25fffee8 149deg, #69f6c62b 158deg,
+    #69ffc0ef 166deg, #b2bbff58 179deg, #d56cffea 191deg, #ff827388 200deg,
+    #ffb35dec 212deg, #ff9c5340 231deg, #ffcea70d 266deg, #ffa27636 295deg,
+    #ff752eeb 317deg, #ff974d82 326deg, #ff62725c 334deg, #f679fd 344deg, #dc9bf994);
+}
 /* Only the moving aperture reveals the magnified blue layer. The real
    links stay in place and keep their original hit areas during a drag. */
 .tab-optics {
@@ -546,6 +585,9 @@ small { color: #999; font-size: clamp(14px, 1.15vw, 26px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::after, *::before { transition: none !important; }
   .wave[aria-pressed="true"] > span { animation: none; transform: scaleY(.9); }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active), (prefers-contrast: more) {
+  .prism { display: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .crystal:not(.loupe) { --shade: rgb(24 25 28 / 86%); }
