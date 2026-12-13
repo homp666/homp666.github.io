@@ -235,7 +235,7 @@ nav svg { width: calc(var(--bar-height)*.421); height: calc(var(--bar-height)*.4
   inset: 0;
   border-radius: inherit;
   opacity: 0;
-  box-shadow: inset 0 1px .5px #e5fbff54, inset 0 -1px .5px #98def84d, inset 1px 0 1px #ffdba62e, inset -1px 0 1px #9cc7ff38;
+  box-shadow: inset 0 0 0 1px #ffffff21;
   background: radial-gradient(ellipse 58% 14% at 55% 0%, #000c, transparent),
               radial-gradient(ellipse 56% 15% at 50% 100%, #000d, transparent);
   transition: opacity .15s;
@@ -257,27 +257,20 @@ nav svg { width: calc(var(--bar-height)*.421); height: calc(var(--bar-height)*.4
 }
 .prism {
   z-index: 1;
-  padding: 2.4px;
+  padding: 1px;
   mix-blend-mode: screen;
   /* Keep opacity changes on this layer, away from icon antialiasing. */
   will-change: opacity;
   opacity: var(--glint-power, 0);
 }
-@media (min-resolution: 1.5dppx) {
-  .prism { padding: 3px; }
-}
 .glint { filter: url(#edge-dispersion); }
 .glint::before {
   content: "";
-  inset: .85px;
-  padding: 1.65px;
+  padding: 1px;
   background: conic-gradient(from var(--glint-angle, 0deg),
-    #dc9bf994, #76fddfcc 7deg, #68fff5 14deg, #6ebaff28 22deg,
-    #5ab1ffea 32deg, #64fee465 43deg, #91fdfb0f 60deg, #cfe6ff08 91deg,
-    #6ed9ff40 120deg, #68a8ffbd 133deg, #25fffee8 149deg, #69f6c62b 158deg,
-    #69ffc0ef 166deg, #b2bbff58 179deg, #d56cffea 191deg, #ff827388 200deg,
-    #ffb35dec 212deg, #ff9c5340 231deg, #ffcea70d 266deg, #ffa27636 295deg,
-    #ff752eeb 317deg, #ff974d82 326deg, #ff62725c 334deg, #f679fd 344deg, #dc9bf994);
+    #efe3ff38, #99e2ff 12deg, transparent 32deg 141deg,
+    #94ffeaa6 161deg, #dbecff33 182deg, #ffb38f 202deg,
+    transparent 226deg 302deg, #ffc795b8 326deg, #e4a5ff80 345deg, #efe3ff38);
 }
 /* Only the moving aperture reveals the magnified blue layer. The real
    links stay in place and keep their original hit areas during a drag. */
@@ -483,27 +476,27 @@ small { color: #999; font-size: clamp(14px, 1.15vw, 26px); }
   position: fixed;
   inset: 0;
   z-index: 8;
-  display: grid;
-  place-items: center;
-  background: #000;
   cursor: pointer;
 }
-.meter { overflow: hidden; }
-.meter span {
-  display: block;
-  font-size: min(34vw, 44vh);
-  font-weight: 700;
-  line-height: .88;
-  letter-spacing: -.065em;
-  padding-right: .065em;
+.starfield { position: absolute; inset: 0; }
+/* Keep the layout ready without compositing covered glass and grain. */
+body:has(.intro[data-covering]) > :is(.dock, .wave, main, footer),
+body:has(.intro:not([hidden]))::after { visibility: hidden; }
+.meter {
+  position: absolute;
+  bottom: max(var(--gutter), env(safe-area-inset-bottom));
+  right: var(--gutter);
+  color: #f8f5ef;
+  font-size: clamp(18px, 2vw, 34px);
+  letter-spacing: -.055em;
   font-variant-numeric: tabular-nums;
 }
 .track {
   position: absolute;
   bottom: 0;
   width: 100%;
-  height: 3px;
-  background: #fff;
+  height: 1px;
+  background: #ffdc78;
   transform-origin: left;
   transform: scaleX(0);
 }

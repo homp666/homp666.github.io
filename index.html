@@ -8,10 +8,10 @@
   <title>h0mp — Developer</title>
   <link rel="icon" href="./mark.svg?v=2" type="image/svg+xml">
   <link rel="preload" href="./zero.webp" as="image">
-  <link rel="stylesheet" href="./style.css?v=6">
+  <link rel="stylesheet" href="./style.css?v=7">
   <script>if (!location.hash) document.documentElement.classList.add('starting');</script>
-  <script src="./main.js?v=6" defer></script>
-  <script src="./chrome.js?v=5" defer></script>
+  <script src="./main.js?v=7" defer></script>
+  <script src="./chrome.js?v=7" defer></script>
   <script src="./sound.js" defer></script>
 </head>
 <body id="top">
@@ -23,12 +23,12 @@
         <feDisplacementMap in="SourceGraphic" in2="lens" scale="38" xChannelSelector="R" yChannelSelector="G"/>
       </filter>
       <filter id="edge-dispersion" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-        <feGaussianBlur in="SourceGraphic" stdDeviation=".28" result="reflection"/>
+        <feGaussianBlur in="SourceGraphic" stdDeviation=".12" result="reflection"/>
         <feColorMatrix in="reflection" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/>
-        <feOffset dx="-1.15" dy="-.8" result="warm"/>
+        <feOffset dx="-.35" dy="-.22" result="warm"/>
         <feColorMatrix in="reflection" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green"/>
         <feColorMatrix in="reflection" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"/>
-        <feOffset dx="1.15" dy=".8" result="cool"/>
+        <feOffset dx=".35" dy=".22" result="cool"/>
         <feBlend in="warm" in2="green" mode="screen" result="rg"/>
         <feBlend in="rg" in2="cool" mode="screen"/>
       </filter>
@@ -66,6 +66,7 @@
   <div class="pointer" aria-hidden="true"></div>
   <div class="loupe crystal" aria-hidden="true"></div>
   <div class="intro" aria-hidden="true" hidden>
+    <canvas class="starfield"></canvas>
     <div class="meter"><span>00</span></div>
     <div class="track"></div>
   </div>

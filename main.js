@@ -75,6 +75,8 @@
   const intro = document.querySelector('.intro');
   const number = intro.querySelector('span');
   const track = intro.querySelector('.track');
+  const sky = intro.querySelector('.starfield');
+  const ink = sky.getContext('2d');
   const replay = document.querySelector('.replay');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const ease = 'cubic-bezier(.16, 1, .3, 1)';
@@ -84,7 +86,9 @@
   function stop() {
     cancelAnimationFrame(frame);
     animations.splice(0).forEach(animation => animation.cancel());
+    intro.removeAttribute('data-covering');
     intro.hidden = true;
+    if (sky.width > 1) sky.width = sky.height = 1;
   }
 
   function play(element, from, duration, delay = 0, to = { transform: 'none', opacity: 1 }) {
@@ -93,43 +97,178 @@
     return animation;
   }
 
+  // Use the same five-point silhouette for every star and the opening iris.
+  const star = new Path2D();
+  const tau = Math.PI * 2;
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? .39 : 1;
+    star.lineTo(Math.sin(i * tau / 10) * r, -Math.cos(i * tau / 10) * r);
+  }
+  star.closePath();
+
+  function smooth(t) {
+    t = clamp(t, 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+  function stamp(x, y, radius, angle, color) {
+    ink.save();
+    ink.translate(x, y);
+    ink.rotate(angle);
+    ink.scale(radius, radius);
+    ink.fillStyle = color;
+    ink.fill(star);
+    ink.restore();
+  }
+
+  function drawSky(t, dust) {
+    const w = sky.clientWidth, h = sky.clientHeight;
+    if (!w || !h) return;
+    const scale = Math.min(devicePixelRatio, 2, Math.sqrt(2100000 / (w * h)));
+    const width = Math.round(w * scale), height = Math.round(h * scale);
+    if (sky.width !== width || sky.height !== height) {
+      sky.width = width;
+      sky.height = height;
+    }
+    ink.setTransform(width / w, 0, 0, height / h, width / 2, height / 2);
+    ink.fillStyle = '#000';
+    ink.fillRect(-w / 2, -h / 2, w, h);
+    const r = Math.min(w * .138, h * .145, 190);
+    const open = clamp((t - 1.42) / .64, 0, 1);
+    const arrive = 1 - Math.pow(1 - Math.min(t / .8, 1), 4);
+    const gather = smooth((t - 1.06) / .36);
+    const halo = ink.createRadialGradient(0, 0, 0, 0, 0, 2.9 * r);
+    halo.addColorStop(0, '#ffc63240');
+    halo.addColorStop(.45, '#ffae1112');
+    halo.addColorStop(1, '#ff990000');
+    ink.globalAlpha = arrive * (1 - open);
+    ink.fillStyle = halo;
+    ink.fillRect(-3*r, -3*r, 6*r, 6*r);
+
+    // The nearer stars travel faster as the viewer moves into the scene.
+    const count = clamp(Math.round(w * h / 4800), 95, dust.length);
+    for (let i = 0; i < count; i++) {
+      const {u, v, z, phase} = dust[i];
+      const depth = 1 + z * (.11 * t + 3.8 * open * open);
+      const x = u * w * depth, y = v * h * depth;
+      if (Math.hypot(x, y) < r * 1.14) continue;
+      ink.globalAlpha = (.3 + .7 * z) * (.72 + .28 * Math.sin(t * 4 + phase));
+      if (i % 11 === 0) {
+        stamp(x, y, (2 + z * 4) * depth, phase + t * .23, '#ffdb71');
+      } else {
+        ink.fillStyle = i % 4 ? '#fff' : '#ffdc94';
+        ink.beginPath();
+        ink.arc(x, y, (.28 + z * .92) * depth, 0, tau);
+        ink.fill();
+      }
+    }
+    ink.globalAlpha = 1;
+
+    // Project seven trailing stars onto a tilted orbit before they converge.
+    ink.save();
+    ink.rotate(-.36);
+    ink.lineCap = 'round';
+    for (let i = 0; i < 7 && gather < 1; i++) {
+      const a = i * tau / 7 + .68 * t - 2.55 * (1 - arrive) + gather * 1.46;
+      const size = .075 + .038 * Math.cos(i * 3.2) + .022 * Math.sin(a);
+      const distance = r * (1 + (1 - arrive) * 2.1) * (1 - gather);
+      const rx = distance * (2.74 + .13 * Math.cos(i * 4));
+      const ry = distance * (1.31 + .1 * Math.sin(i * 5));
+      const tail = .31 + .5 * (1 - arrive) + gather * .5;
+      const x = rx * Math.cos(a), y = ry * Math.sin(a);
+      const streak = ink.createLinearGradient(rx * Math.cos(a - tail), ry * Math.sin(a - tail), x, y);
+      streak.addColorStop(0, '#ffcc3300');
+      streak.addColorStop(1, '#ffdc7799');
+      ink.globalAlpha = arrive;
+      ink.strokeStyle = streak;
+      ink.lineWidth = Math.max(.6, r * .006);
+      ink.beginPath();
+      ink.ellipse(0, 0, rx, ry, 0, a - tail, a);
+      ink.stroke();
+      stamp(x, y, r * size + 2, a * .64, i % 3 ? '#ffcd36' : '#fff0b2');
+    }
+    ink.restore();
+
+    const angle = -.96 * (1 - arrive) + .17 * open;
+    const radius = r * (.12 + .88 * arrive + .06 * Math.sin(arrive * Math.PI) - .13 * gather)
+      + Math.hypot(w, h) * 1.38 * Math.pow(open, 2.6);
+    const gold = ink.createLinearGradient(-.55, -1, .48, 1);
+    gold.addColorStop(0, '#ffe880');
+    gold.addColorStop(.48, '#ffce31');
+    gold.addColorStop(1, '#ffb817');
+    stamp(0, 0, radius, angle, gold);
+    if (t > .46 && t < 1.16) {
+      const x = ((t - .46) / .7 - .5) * 3.8;
+      const shine = ink.createLinearGradient(x - .45, 0, x + .45, .38);
+      shine.addColorStop(0, '#ffffed00');
+      shine.addColorStop(.52, '#ffffed9c');
+      shine.addColorStop(1, '#ffffed00');
+      stamp(0, 0, radius, angle, shine);
+    }
+    if (open > 0) {
+      // Cut through the canvas to reveal the live page inside the star.
+      const cutout = radius - r * .87 * (1 - smooth(open / .32));
+      ink.globalCompositeOperation = 'destination-out';
+      stamp(0, 0, cutout, angle, '#000');
+      ink.globalCompositeOperation = 'source-over';
+    }
+  }
+
   function start() {
     stop();
-    if (reduced.matches) return;
+    if (reduced.matches || !ink) return;
     intro.hidden = false;
+    intro.setAttribute('data-covering', '');
+    const dust = Array.from({length: 360}, () => ({
+      u: Math.random() - .5, v: Math.random() - .5, z: Math.random(), phase: Math.random() * tau
+    }));
+    // Shader compilation on a cold load can delay the first painted frame.
+    // Start the clock on that frame so the passing stars are never skipped.
+    let previous, t = 0;
+    let opening = false;
+    function count() {
+      const now = performance.now();
+      const dt = previous == null ? 0 : (now - previous) / 1000;
+      previous = now;
+      t += opening ? dt : Math.min(.085, dt);
+      const progress = smooth(t / 1.33);
+      number.textContent = String(Math.floor(progress * 100)).padStart(2, '0');
+      track.style.transform = 'scaleX(' + progress + ')';
+      if (!opening && t >= 1.42) {
+        opening = true;
+        reveal();
+      }
+      if (t >= 2.06) {
+        intro.hidden = true;
+        sky.width = sky.height = 1;
+        return;
+      }
+      drawSky(t, dust);
+      frame = requestAnimationFrame(count);
+    }
     number.textContent = '00';
     track.style.transform = 'scaleX(0)';
-    play(number, { transform: 'translateY(105%)' }, 580);
-    const startTime = performance.now();
-
-    function count(time) {
-      const t = Math.min(1, Math.max(0, time - startTime) / 1100);
-      const progress = t * t * (3 - 2 * t);
-      number.textContent = String(Math.floor(progress * 100)).padStart(2, '0');
-      track.style.transform = `scaleX(${progress})`;
-      if (t < 1) frame = requestAnimationFrame(count);
-      else reveal();
-    }
+    drawSky(0, dust);
     frame = requestAnimationFrame(count);
   }
 
   function reveal() {
-    play(number, { transform: 'none' }, 530, 130, { transform: 'translateY(-110%)' });
-    play(intro, { transform: 'none' }, 1010, 200, { transform: 'translateY(-101%)' });
+    intro.removeAttribute('data-covering');
+    play(number, { opacity: 1 }, 220, 30, { opacity: 0 });
+    play(track, { opacity: 1 }, 220, 30, { opacity: 0 });
     document.querySelectorAll('.letter').forEach((letter, i) => {
-      play(letter, { transform: 'translateY(110%) skewY(9deg)' }, 1250, 280 + i * 110);
+      play(letter, { transform: 'translateY(110%) skewY(9deg)' }, 1080, 80 + i * 80);
     });
     const spin = play(document.querySelector('.zero'), {
       transform: 'perspective(850px) translate(55%, 72%) rotateY(-120deg) rotate(-110deg) scale(.28)',
       opacity: 0
-    }, 1450, 310);
+    }, 1290, 100);
     document.querySelectorAll('.roles li').forEach((role, i) => {
-      play(role, { transform: 'translateY(100%)', opacity: 0 }, 740, 660 + 65 * i);
+      play(role, { transform: 'translateY(100%)', opacity: 0 }, 690, 430 + 55 * i);
     });
     const edge = matchMedia('(max-width: 720px) and (orientation: portrait)').matches ? 75 : -75;
-    play(document.querySelector('.dock'), { transform: `translateY(${edge}%) scale(.78)`, opacity: 0 }, 970, 660);
-    play(document.querySelector('.actions'), { transform: 'translateY(60%)', opacity: 0 }, 780, 830);
-    play(document.querySelector('.wave'), { opacity: 0 }, 700, 840);
+    play(document.querySelector('.dock'), { transform: `translateY(${edge}%) scale(.78)`, opacity: 0 }, 860, 450);
+    play(document.querySelector('.actions'), { transform: 'translateY(60%)', opacity: 0 }, 720, 560);
+    play(document.querySelector('.wave'), { opacity: 0 }, 670, 580);
     spin.onfinish = stop;
   }
 
@@ -242,7 +381,7 @@
     // Let a faster swipe sweep the reflection around the bevel. Decay even
     // when the finger stops moving but remains in contact with the glass.
     const speed = clamp((glide + slide.velocity) / 950, -1, 1);
-    const light = .76 * depth + .32 * Math.abs(speed) + contactLight;
+    const light = .28 * depth + .14 * Math.abs(speed) + contactLight;
     selection.style.setProperty('--glint-power', clamp(light, 0, 1).toFixed(3));
     selection.style.setProperty('--glint-angle', ((center / railWidth - .5) * 32 + speed * 16).toFixed(2) + 'deg');
   }
@@ -318,7 +457,7 @@
     swipe = { id: event.pointerId, start: event.clientX, last: event.clientX,
       time: event.timeStamp, link, target: link };
     link.setPointerCapture(event.pointerId);
-    contactLight = .68;
+    contactLight = .23;
     nav.classList.toggle('lifted', !reduced.matches);
     moveLens(link);
   });
