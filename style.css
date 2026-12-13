@@ -158,7 +158,7 @@ footer { padding: clamp(80px, 12vh, 200px) var(--gutter) 0; }
 .glass {
   --inset: calc(var(--bar-height) * .071);
   --shade: rgb(43 43 44 / 69%);
-  --accent: #009dff;
+  --accent: #3694ff;
   height: var(--bar-height);
   touch-action: pan-y pinch-zoom;
   text-shadow: 0 1px 2px #0003;
@@ -203,10 +203,10 @@ footer { padding: clamp(80px, 12vh, 200px) var(--gutter) 0; }
   gap: calc(var(--bar-height) * .043);
   min-width: 0;
   white-space: nowrap;
-  transition: scale .27s var(--ease);
+  transition: color .115s linear;
   -webkit-user-drag: none;
 }
-.glass:not(.refracting) [aria-current] { color: var(--accent); }
+.glass:not(.measured) [aria-current], .tabs .selected { color: var(--accent); }
 nav :focus-visible { outline: 2px solid #a8d6ff; outline-offset: -2px; }
 nav svg { width: calc(var(--bar-height)*.421); height: calc(var(--bar-height)*.421); }
 .selection {
@@ -226,8 +226,8 @@ nav svg { width: calc(var(--bar-height)*.421); height: calc(var(--bar-height)*.4
 }
 .glass:not(.measured) [aria-current] { background: rgb(0 0 0 / 70%); }
 .glass.lifted .selection {
-  background-color: rgb(92 94 96 / 31%);
-  box-shadow: 0 3px 9px #0006, 0 0 0 .7px #000b, inset 0 0 9px #ffffff0f;
+  background-color: rgb(79 80 82 / 29%);
+  box-shadow: 0 3px 9px #0006, 0 0 0 1px #000a, inset 0 0 6px #ffffff0b;
 }
 .glass .selection::after {
   content: "";
@@ -235,76 +235,39 @@ nav svg { width: calc(var(--bar-height)*.421); height: calc(var(--bar-height)*.4
   inset: 0;
   border-radius: inherit;
   opacity: 0;
-  box-shadow: inset 0 0 0 1px #ffffff21;
-  background: radial-gradient(ellipse 58% 14% at 55% 0%, #000c, transparent),
-              radial-gradient(ellipse 56% 15% at 50% 100%, #000d, transparent);
+  box-shadow: inset 0 0 0 1px #ffffff24;
+  background: radial-gradient(ellipse 56% 13% at 50% 0%, #000f, transparent),
+              radial-gradient(ellipse 56% 13% at 50% 100%, #000f, transparent);
   transition: opacity .15s;
 }
 .glass.lifted .selection::after { opacity: 1; }
-/* Split only the reflected light. Clip AFTER the channel offsets so that
-   neither the moving label nor the surrounding dock can pick up a tint. */
-.prism, .glint, .glint::before {
+/* Mask once, after refraction. The glint sits below the single icon row. */
+.prism, .glint {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
 }
-.prism, .glint::before {
+.prism {
+  z-index: 1;
+  padding: 1px;
+  mix-blend-mode: screen;
+  will-change: opacity;
+  opacity: var(--glint-power, 0);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
 }
-.prism {
-  z-index: 1;
-  padding: 1px;
-  mix-blend-mode: screen;
-  /* Keep opacity changes on this layer, away from icon antialiasing. */
-  will-change: opacity;
-  opacity: var(--glint-power, 0);
-}
-.glint { filter: url(#edge-dispersion); }
-.glint::before {
-  content: "";
-  padding: 1px;
+.glint {
+  inset: -2px;
+  filter: url(#edge-dispersion);
   background: conic-gradient(from var(--glint-angle, 0deg),
-    #efe3ff38, #99e2ff 12deg, transparent 32deg 141deg,
-    #94ffeaa6 161deg, #dbecff33 182deg, #ffb38f 202deg,
-    transparent 226deg 302deg, #ffc795b8 326deg, #e4a5ff80 345deg, #efe3ff38);
-}
-/* Only the moving aperture reveals the magnified blue layer. The real
-   links stay in place and keep their original hit areas during a drag. */
-.tab-optics {
-  display: none;
-  position: absolute;
-  inset: 0;
-  /* Constrain the SVG filter to the lens, even when the row extends past it. */
-  overflow: hidden;
-}
-.mirror {
-  position: absolute;
-  left: calc(-1 * var(--lens-left));
-  top: 50%;
-  translate: 0 -50%;
-  width: var(--rail-width);
-  transform-origin: var(--lens-center) 50%;
-  scale: var(--compression) 1;
-  color: var(--accent);
-  text-shadow: none;
-}
-.mirror > * {
-  scale: calc(var(--zoom) / var(--compression)) var(--zoom);
-  transition: none;
-}
-.glass.refracting .tab-optics { display: block; filter: var(--bend, none); }
-.glass.refracting .tabs {
-  -webkit-mask: linear-gradient(#000 0 0), var(--aperture) var(--lens-left) center / var(--lens-width) var(--lens-height) no-repeat;
-  mask: linear-gradient(#000 0 0), var(--aperture) var(--lens-left) center / var(--lens-width) var(--lens-height) no-repeat;
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
-@media (hover: hover) {
-  .glass:not(.refracting) .tabs > :hover { scale: 1.04; }
+    #ffbb4cba, #6ad9aaab 12deg, #63a9ffee 24deg, transparent 42deg,
+    #fafcff35 83deg, transparent 137deg, #fb8870c9 153deg, #9afcab9e 167deg,
+    #ffb444c7 180deg, #4987ffdf 196deg, #69d9e5b8 206deg, transparent 221deg,
+    #fff9dd3b 275deg, transparent 313deg, #8bf7e2c9 326deg, #f28081e8 342deg,
+    #ffbb4cba);
 }
 .loupe {
   --shade: transparent;
@@ -476,6 +439,7 @@ small { color: #999; font-size: clamp(14px, 1.15vw, 26px); }
   position: fixed;
   inset: 0;
   z-index: 8;
+  background: radial-gradient(ellipse 55% 54% at 50% 50%, #130e08, #060504 53%, #000);
   cursor: pointer;
 }
 .starfield { position: absolute; inset: 0; }
@@ -487,16 +451,21 @@ body:has(.intro:not([hidden]))::after { visibility: hidden; }
   bottom: max(var(--gutter), env(safe-area-inset-bottom));
   right: var(--gutter);
   color: #f8f5ef;
-  font-size: clamp(18px, 2vw, 34px);
-  letter-spacing: -.055em;
+  font-size: clamp(14px, 1.1vw, 20px);
+  letter-spacing: -.02em;
   font-variant-numeric: tabular-nums;
 }
-.track {
+.meter::before, .track {
+  content: "";
   position: absolute;
-  bottom: 0;
-  width: 100%;
+  top: 50%;
+  right: 2.75em;
+  width: clamp(76px, 8vw, 168px);
   height: 1px;
-  background: #ffdc78;
+  background: #ffffff3d;
+}
+.track {
+  background: #f5e2b6;
   transform-origin: left;
   transform: scaleX(0);
 }

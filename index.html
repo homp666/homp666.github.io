@@ -8,9 +8,10 @@
   <title>h0mp — Developer</title>
   <link rel="icon" href="./mark.svg?v=2" type="image/svg+xml">
   <link rel="preload" href="./zero.webp" as="image">
-  <link rel="stylesheet" href="./style.css?v=7">
+  <link rel="stylesheet" href="./style.css?v=8">
   <script>if (!location.hash) document.documentElement.classList.add('starting');</script>
-  <script src="./main.js?v=7" defer></script>
+  <script src="./stars.js?v=8" defer></script>
+  <script src="./main.js?v=8" defer></script>
   <script src="./chrome.js?v=7" defer></script>
   <script src="./sound.js" defer></script>
 </head>
@@ -37,7 +38,6 @@
   <div class="dock">
     <nav class="glass crystal" aria-label="Main">
       <div class="selection" aria-hidden="true">
-        <div class="tab-optics"><div class="tab-row mirror"></div></div>
         <div class="prism"><div class="glint"></div></div>
       </div>
       <div class="tab-row tabs">
@@ -67,8 +67,7 @@
   <div class="loupe crystal" aria-hidden="true"></div>
   <div class="intro" aria-hidden="true" hidden>
     <canvas class="starfield"></canvas>
-    <div class="meter"><span>00</span></div>
-    <div class="track"></div>
+    <div class="meter"><div class="track"></div><span>00</span></div>
   </div>
   <main>
     <section class="hero" aria-label="Introduction">
