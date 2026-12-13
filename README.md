@@ -1,23 +1,23 @@
-# h0mp - Creative Developer Portfolio
+# h0mp — Creative Developer Portfolio
 
-Personal portfolio website showcasing my web apps, AI tools, and creative coding experiments.
+A personal portfolio website built to conveniently showcase my projects, web applications, and interactive tools in one place.
 
-### ✨ Features & Design
-* **Projects & Playground:** interactive showcase of my tools and applications with descriptions of their core functionality.
-* **Liquid Glass Aesthetic:** high-contrast dark UI inspired by Liquid Glass and liquid chrome textures, featuring smooth intro animations and glassmorphic navigation.
-* **Responsive Experience:** built with clean HTML, CSS, and JavaScript for fast performance across desktop and mobile devices.
+### Design & Concept
+* **Inspired by Liquid Glass:** A sleek, high-contrast dark interface crafted with Liquid Glass aesthetics, liquid chrome typography, floating glassmorphic navigation, and smooth motion transitions.
+* **Project Showcase & Playground:** Organized for effortless browsing and live demonstration of my work, with clear descriptions of each project's functionality.
+* **Safe & Open Source:** This software is completely safe, transparent, and contains no malicious code. Built purely with clean HTML, CSS, and JavaScript.
 
-🔗 **Live Demo:** [homp666.github.io](https://github.io)
+Live Site: [homp666.github.io](https://github.io) <3
 
 ---
 
-# h0mp - Портфолио креативного разработчика
+# h0mp — Портфолио креативного разработчика
 
-Персональный сайт-портфолио с моими веб-приложениями, AI-инструментами и экспериментами в области креативного кодинга.
+Персональный сайт-портфолио, созданный для удобной демонстрации моих проектов, веб-приложений и интерактивных инструментов в одном месте.
 
-### ✨ Функции и дизайн
-* **Проекты и Playground:** интерактивная витрина моих инструментов и приложений с описанием их основных функций.
-* **Эстетика Liquid Glass:** контрастный темный интерфейс, вдохновленный стилем Liquid Glass и текстурами жидкого хрома, с плавными вступительными анимациями и стеклянной навигацией.
-* **Адаптивность:** написано на чистых HTML, CSS и JavaScript для быстрой работы на компьютерах и мобильных устройствах.
+### Дизайн и концепция
+* **Вдохновлено Liquid Glass:** Минималистичный контрастный темный интерфейс в эстетике Liquid Glass с эффектом жидкого хрома, полупрозрачной стеклянной навигацией и плавными анимациями.
+* **Витрина проектов и Playground:** Продуманная структура для удобного просмотра и живой демонстрации моих разработок с понятным описанием их функций.
+* **Безопасность и открытость:** Данное программное обеспечение полностью безопасно, прозрачно и не содержит вредоносного кода. Написано на чистых HTML, CSS и JavaScript.
 
-🔗 **Демо:** [homp666.github.io](https://github.io)
+Открыть сайт: [homp666.github.io](https://github.io) <3
