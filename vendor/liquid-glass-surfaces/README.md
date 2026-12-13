@@ -2,10 +2,17 @@
 
 Vendored from [CNDY1390/liquid-glass-surfaces](https://github.com/CNDY1390/liquid-glass-surfaces/tree/54c614cd24d541c73ecb4592ceee60645fbe4959) at `54c614cd24d541c73ecb4592ceee60645fbe4959`.
 
-The WebGL2 tabs and shared G2 corner geometry are from `src/glass` and
-`src/geometry.ts`. The two TypeScript entry points were compiled to browser
-JavaScript with Node's stripTypeScriptTypes in transform mode. See LICENSE
-for the Apache 2.0 terms and upstream attribution.
+The native browser build includes the original JavaScript and CSS from
+`src/glass/`. The geometry and both TypeScript entry points were compiled
+with Node's `stripTypeScriptTypes` in transform mode. See [LICENSE](LICENSE)
+for the Apache 2.0 terms.
 
-The h0mp adaptation adds release-based navigation, anchored vertical stretch,
-and reusable backing canvases for the live artwork. Modified files are marked.
+[website/glass-demo.js](website/glass-demo.js) adapts the demo mount to
+the four portfolio screens. The stage contains a sampling canvas and the
+tab host, as in the [live demo](https://glass.cndy.dev/). The site paints
+the active screen into that canvas and refreshes it on content changes.
+The module uses automatic contrast and a blue accent. The library supplies
+the default dimensions, resolution, frost, optics and motion.
+
+See [resource credits](website/THIRD_PARTY_NOTICES.txt) and the
+[Inter license](website/fonts/Inter-OFL.txt) for the demo assets.

@@ -26,6 +26,8 @@
  * photographs in assets/*.jpg are excluded and retain the Unsplash License;
  * see ASSETS.md.
  */
+import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js';
+
 (() => {
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -78,7 +80,9 @@
   const track = intro.querySelector('.track');
   const sky = intro.querySelector('.starfield');
   let drawStars;
-  const replay = document.querySelector('.replay');
+  const panels = [...document.querySelectorAll('main > [role="tabpanel"]')];
+  const replay = document.querySelector('#replay');
+  const stage = document.querySelector('.glass-stage');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const ease = 'cubic-bezier(.16, 1, .3, 1)';
   const animations = [];
@@ -90,6 +94,7 @@
     intro.removeAttribute('data-covering');
     intro.hidden = true;
     intro.style.opacity = '';
+    if (!replay.hidden) queueSamples();
   }
 
   function play(element, from, duration, delay = 0, to = { transform: 'none', opacity: 1 }) {
@@ -98,15 +103,16 @@
     return animation;
   }
 
-  function start() {
+  function start(requested = false) {
     stop();
-    if (reduced.matches || typeof createStarScene !== 'function') return;
+    if ((!requested && reduced.matches) || typeof createStarScene !== 'function') return;
     intro.hidden = false;
     intro.setAttribute('data-covering', '');
     let previous, t = 0, opening = false;
     const zero = document.querySelector('.zero');
     const target = {x:0, y:0};
     function locateZero() {
+      if (requested) return;
       const rect = zero.getBoundingClientRect();
       const unit = Math.min(innerWidth,innerHeight);
       target.x = (2*rect.left + rect.width - innerWidth)/unit;
@@ -123,10 +129,11 @@
       if (!opening && t >= 4.02) {
         opening = true;
         locateZero();
-        reveal();
+        reveal(requested);
       }
       if (t >= 4.98) {
         intro.hidden = true;
+        if (requested) stop();
         return;
       }
       if (opening) {
@@ -134,6 +141,7 @@
         intro.style.opacity = 1 - fade*fade*(3-2*fade);
       }
       drawStars(t, target);
+      if (requested) refreshTabs();
       frame = requestAnimationFrame(count);
     }
     number.textContent = '00';
@@ -150,10 +158,11 @@
     }
   }
 
-  function reveal() {
+  function reveal(requested) {
     intro.removeAttribute('data-covering');
     play(number, { opacity: 1 }, 340, 175, { opacity: 0 });
     play(track, { opacity: 1 }, 340, 175, { opacity: 0 });
+    if (requested) return;
     document.querySelectorAll('.letter').forEach((letter, i) => {
       play(letter, { transform: 'translateY(110%) skewY(9deg)' }, 980, 200 + i * 65);
     });
@@ -164,24 +173,14 @@
     document.querySelectorAll('.roles li').forEach((role, i) => {
       play(role, { transform: 'translateY(100%)', opacity: 0 }, 680, 600 + 55 * i);
     });
-    const edge = matchMedia('(max-width: 720px) and (orientation: portrait)').matches ? 75 : -75;
-    play(document.querySelector('.dock'), { transform: `translateY(${edge}%) scale(.78)`, opacity: 0 }, 815, 610);
+    play(stage, { opacity: 0 }, 815, 610, { opacity: 1 });
     play(document.querySelector('.actions'), { transform: 'translateY(60%)', opacity: 0 }, 690, 690);
     play(document.querySelector('.wave'), { opacity: 0 }, 670, 700);
     spin.onfinish = stop;
   }
 
-  function configure() {
-    replay.hidden = reduced.matches;
-    if (reduced.matches) stop();
-  }
-  reduced.addEventListener('change', configure);
-  configure();
-  replay.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-    start();
-  });
+  reduced.addEventListener('change', () => { if (reduced.matches) stop(); });
+  replay.querySelector('button').addEventListener('click', () => start(true));
   intro.addEventListener('click', stop);
   window.addEventListener('keydown', event => {
     if (['Escape', 'Tab'].includes(event.key)) stop();
@@ -192,35 +191,6 @@
 
   const pointer = document.querySelector('.pointer');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
-  const nav = document.querySelector('nav');
-  const scrollEdge = document.querySelector('.scroll-edge');
-  const [home, lab] = nav.querySelectorAll('a');
-  const playground = document.querySelector('#playground');
-  const stage = nav.querySelector('.glass-stage');
-  let navigation, active, edgeAmount = 0;
-  let bottomDock = nav.getBoundingClientRect().top > innerHeight / 2;
-  function updateSection() {
-    // Let the edge dissolve at the page boundaries, especially next to
-    // the mobile scroll link and footer credits.
-    const remaining = document.documentElement.scrollHeight - innerHeight - scrollY;
-    edgeAmount = clamp((bottomDock ? Math.min(scrollY, remaining) : scrollY) / 52, 0, 1);
-    scrollEdge.style.setProperty('--amount', edgeAmount.toFixed(3));
-    const current = playground.getBoundingClientRect().top <= innerHeight * .48 ? lab : home;
-    if (current === active) return;
-    active = current;
-    for (const link of [home, lab]) {
-      if (link === active) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    }
-    navigation?.sync();
-  }
-  updateSection();
-  window.addEventListener('scroll', updateSection, { passive: true });
-  window.addEventListener('resize', () => {
-    bottomDock = nav.getBoundingClientRect().top > innerHeight / 2;
-    updateSection();
-  });
-
   // Use a native backdrop where supported. For other engines, feed the same
   // displacement filter a small live crop of the vectors and WebGL surfaces.
   const loupe = document.querySelector('.loupe');
@@ -319,7 +289,7 @@
       surface.style.setProperty('--height', y < .5 ? '0%' : '100%');
     }, { passive: true });
   }
-  const artwork = [...document.querySelectorAll('.word, .creative')].map(svg => ({
+  const artwork = [...document.querySelectorAll('.word, .creative, .github-mark')].map(svg => ({
     svg,
     paths: [...svg.querySelectorAll('path:not(defs path), use')].map(node => ({
       node,
@@ -342,53 +312,29 @@
     return stillStudies.get(mode);
   }
   const frames = new Map();
-  const overlaps = (a,b) => a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
-  const headings = [...document.querySelectorAll('.studies button, .lab-head h2, .roles li, .credits > *')];
+  const overlaps = (a,b) => a.width && b.width && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
   const identity = document.querySelector('.identity');
   const studies = document.querySelector('.studies');
-  function drawHeadings(ctx, box) {
-    for (const node of headings) {
-      const rect = node.getBoundingClientRect();
-      if (!overlaps(box, rect)) continue;
-      const style = getComputedStyle(node);
-      ctx.fillStyle = style.color;
-      ctx.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
-      ctx.textBaseline = 'middle';
-      ctx.globalAlpha = Number(getComputedStyle(node.closest('.identity, .studies') || node).opacity);
-      ctx.fillText(node.lastChild.textContent.trim(), rect.left, rect.top + rect.height / 2, rect.width);
-    }
-    ctx.globalAlpha = 1;
-  }
   function paintSample(surface) {
     const {ctx, w, h, scale} = surfaces.get(surface);
-    if (!ctx || !w || !surface.offsetWidth || (surface === scrollEdge && !edgeAmount)) return;
-    const dock = surface === stage;
+    if (!ctx || !w || !surface.offsetWidth) return;
     const zoom = surface === loupe ? 1.42 : 1;
     const box = surface.getBoundingClientRect();
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
-    ctx.setTransform(dock ? ctx.canvas.width/w : scale,0,0,dock ? ctx.canvas.height/h : scale,0,0);
-    if (dock) {
-      for (const background of [document.documentElement, document.body]) {
-        ctx.fillStyle = getComputedStyle(background).backgroundColor;
-        ctx.fillRect(0,0,w,h);
-      }
-    }
+    ctx.setTransform(scale,0,0,scale,0,0);
     if (surface === loupe) { ctx.fillStyle = 'black'; ctx.fillRect(0,0,w,h); }
     ctx.translate(w/2,h/2);
     ctx.scale(zoom,zoom);
     ctx.translate(-box.left-box.width/2, -box.top-box.height/2);
-    const edge = surface === scrollEdge;
-    function clearArt(rect) {
-      ctx.fillStyle = '#000';
-      ctx.fillRect(rect.left,rect.top,rect.width,rect.height);
-    }
+    paintArtwork(ctx, box);
+  }
+  function paintArtwork(ctx, box) {
     for (const {svg, paths} of artwork) {
       const rect = svg.getBoundingClientRect();
       if (!overlaps(box,rect)) continue;
-      if (edge) clearArt(rect);
       ctx.fillStyle = '#fff';
-      if ((dock || edge) && svg.parentNode === word) ctx.globalAlpha = Number(getComputedStyle(identity).opacity);
+      if (svg.parentNode === word) ctx.globalAlpha = Number(getComputedStyle(identity).opacity);
       for (const {node,path,x} of paths) {
         const m = node.getScreenCTM();
         if (!m) continue;
@@ -407,73 +353,68 @@
       const liveFrame = canvas.parentNode.classList.contains('live') && frames.get(canvas)?.canvas;
       const image = liveFrame || (isZero ? stillZero : studyImage(canvas.parentNode.dataset.mode || 0));
       if (!liveFrame && !image.naturalWidth) continue;
-      if (edge && !isZero) clearArt(rect);
-      if (dock || edge) ctx.globalAlpha = Number(getComputedStyle(isZero ? identity : canvas.parentNode).opacity);
+      ctx.globalAlpha = Number(getComputedStyle(isZero ? identity : canvas.parentNode).opacity);
       ctx.drawImage(image,rect.left,rect.top,rect.width,rect.height);
       ctx.globalAlpha = 1;
     }
-    if (dock) drawHeadings(ctx, box);
   }
-  // Some WebKit compositors accept masked backdrop filters but don't draw
-  // them. Reuse the artwork crop for a low-resolution soft edge there.
-  if (!native) {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    scrollEdge.append(canvas);
-    function resizeEdge() {
-      const w = scrollEdge.offsetWidth, h = scrollEdge.offsetHeight;
-      canvas.width = Math.ceil(w / 2);
-      canvas.height = Math.ceil(h / 2);
-      surfaces.set(scrollEdge, { ctx, w, h, scale: .5 });
+
+  // Draw the visible slice of the portfolio in viewport coordinates. The tabs
+  // sample this separate canvas, so they never refract their own previous frame.
+  const captions = document.querySelectorAll('.roles li, .credits > *, .lab-head h2, .studies button, .studies sup, .destination h2, .hint, main .source, .scroll span');
+  const range = document.createRange();
+  function paintBackdrop(ctx, box) {
+    ctx.fillStyle = getComputedStyle(document.documentElement).backgroundColor;
+    ctx.fillRect(box.left, box.top, box.width, box.height);
+    if (!intro.hidden && !replay.hidden) {
+      ctx.drawImage(sky, 0, 0, innerWidth, innerHeight);
+      return;
     }
-    resizeEdge();
-    window.addEventListener('resize', resizeEdge);
+    paintArtwork(ctx, box);
+    ctx.textBaseline = 'middle';
+    for (const element of captions) {
+      if (!overlaps(box, element.getBoundingClientRect())) continue;
+      const style = getComputedStyle(element);
+      ctx.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+      ctx.fillStyle = style.color;
+      for (const node of element.childNodes) {
+        if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue;
+        range.selectNodeContents(node);
+        const rect = range.getBoundingClientRect();
+        ctx.fillText(node.textContent.trim(), rect.left, rect.top + rect.height / 2, rect.width);
+      }
+    }
   }
-  // Provide the WebGL2 shader with a live crop in viewport coordinates.
-  // A separate canvas prevents the glass from sampling its own output.
-  const backdrop = document.createElement('canvas');
-  const context = backdrop.getContext('2d', {alpha: false});
-  function renderBackdrop(width, height) {
-    if (backdrop.width !== width) backdrop.width = width;
-    if (backdrop.height !== height) backdrop.height = height;
-    const {width: w, height: h} = stage.getBoundingClientRect();
-    surfaces.set(stage, {ctx: context, w, h});
-    paintSample(stage);
-    return backdrop;
+
+  function showPanel(panel) {
+    if (!panel.hidden && panel !== replay && !scrollY) return;
+    stop();
+    hideLoupe();
+    for (const item of panels) item.hidden = item !== panel;
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (panel === replay) {
+      replay.append(intro);
+      start(true);
+    }
+    queueSamples();
   }
-  if (context && location.protocol !== 'file:') {
-    import('./navigation.js?v=13').then(({mountNavigation}) => {
-      navigation = mountNavigation(nav, {element: stage, render: renderBackdrop});
-      queueSamples();
-    }).catch(error => console.warn('Using HTML navigation.', error));
-  }
+  const refreshTabs = mountTabs(stage, panels, paintBackdrop, showPanel);
   const samples = [...surfaces.keys()].filter(element => element !== loupe && surfaces.get(element).ctx);
-  samples.push(stage);
-  let backdropFrame = 0;
-  function refreshSurface(surface) {
-    if (surface !== stage) return paintSample(surface);
-    // Coalesce scroll and artwork events into one texture upload per frame.
-    if (!backdropFrame) backdropFrame = requestAnimationFrame(() => {
-      backdropFrame = 0;
-      navigation?.refresh();
-    });
-  }
   let sampling = [], refreshFrame;
   function locateSamples() {
     refreshFrame = 0;
+    refreshTabs();
     const art = [...renderers, ...artwork.map(item => item.svg)].map(item => item.getBoundingClientRect());
     const previous = sampling;
     sampling = samples.filter(surface => {
-      if (surface === scrollEdge && !edgeAmount) return false;
-      if (surface === stage && !navigation?.ready) return false;
       const rect = surface.getBoundingClientRect();
-      return art.some(box => overlaps(rect,box)) ||
-        (surface === stage && headings.some(node => overlaps(rect, node.getBoundingClientRect())));
+      return art.some(box => overlaps(rect,box));
     });
-    for (const surface of new Set([...previous, ...sampling])) refreshSurface(surface);
+    for (const surface of new Set([...previous, ...sampling])) paintSample(surface);
   }
   function queueSamples() {
-    if (samples.length && !refreshFrame) refreshFrame = requestAnimationFrame(locateSamples);
+    if (!refreshFrame) refreshFrame = requestAnimationFrame(locateSamples);
   }
   for (const event of ['scroll', 'resize']) window.addEventListener(event, queueSamples, {passive:true});
   studies.addEventListener('transitionend', queueSamples);
@@ -483,19 +424,20 @@
   for (const canvas of renderers) {
     canvas.addEventListener('surfacepaint', () => {
       const magnifying = loupe.classList.contains('on') && canvas === renderers[0];
-      if (!magnifying && !sampling.length) return;
       const bounds = canvas.getBoundingClientRect();
+      const underTabs = overlaps(bounds, stage.querySelector('.glass-mount').getBoundingClientRect());
       const visible = sampling.filter(s => overlaps(bounds, s.getBoundingClientRect()));
       const underLoupe = magnifying && overlaps(bounds, loupe.getBoundingClientRect());
-      if (!visible.length && !underLoupe) return;
+      if (!visible.length && !underLoupe && !underTabs) return;
       if (!frames.has(canvas)) frames.set(canvas, document.createElement('canvas').getContext('2d'));
       const copy = frames.get(canvas);
       const size = canvas.width;
       if (copy.canvas.width !== size) copy.canvas.width = copy.canvas.height = size;
       copy.clearRect(0,0,size,size);
       copy.drawImage(canvas,0,0,size,size);
-      for (const surface of visible) refreshSurface(surface);
+      for (const surface of visible) paintSample(surface);
       if (underLoupe) paintSample(loupe);
+      if (underTabs) refreshTabs();
     });
   }
   function hideLoupe() { loupe.classList.remove('on'); }

@@ -1,4 +1,3 @@
-// Modified for h0mp: anchored gestures, keyboard focus and activation on release.
 import { defaults } from './defaults.js'
 import { GlassEngine } from './motion.js'
 import { createWebglRenderer } from './renderer.js'
@@ -10,7 +9,7 @@ import { clamp } from './springs.js'
  */
 export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme = 'light',
   height = 64, tabWidth = 80, resolution = 2, frost = 1, label = 'Tabs', autoSelectSpeed = 1, contourOpacity = 0,
-  accentColor, drawIcon, onSelect, onCommit } = {}) {
+  accentColor, drawIcon, onSelect } = {}) {
   if (!host || !labels?.length || !backdrop?.element || typeof backdrop.render !== 'function')
     throw new TypeError('host, labels and a backdrop renderer are required')
   if (![height, tabWidth, resolution].every(n => Number.isFinite(n) && n > 0) || tabWidth < height)
@@ -24,7 +23,6 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
   if (accentColor !== undefined && (typeof accentColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(accentColor)))
     throw new TypeError('accentColor must be a six-digit hex color')
   const cfg = defaults(height, tabWidth, frost)
-  cfg.motion.barShiftMax = 0
   const pad = cfg.geometry.barPadding, pillH = cfg.geometry.innerBarHeight
   const barW = labels.length * tabWidth + 2 * pad
   const wrap = document.createElement('div')
@@ -56,7 +54,7 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
     },
   })
   try {
-    renderer = createWebglRenderer(cfg, { wrap, buttons, resolution, contourOpacity, accentColor, drawIcon, autoTheme: () => theme === 'auto', onBackdropTheme(value) {
+    renderer = createWebglRenderer(cfg, { wrap, buttons, resolution, contourOpacity, accentColor, drawIcon, onBackdropTheme(value) {
       if (theme !== 'auto') return
       engine.setTheme(value)
       if (!themeReady) engine.themeMix.snap(value === 'dark' ? 1 : 0)
@@ -104,61 +102,41 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
     e.preventDefault()
     const x = localX(e)
     const index = clamp(Math.floor(x / tabWidth), 0, labels.length - 1)
-    pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }
+    pointer = e.pointerId
     if (e.isTrusted) wrap.setPointerCapture(e.pointerId)
     if (index !== engine.index) engine.select(index, { holdAt: x })
     else engine.dragStart(x)
   })
   listen(wrap, 'pointermove', e => {
-    if (e.pointerId !== pointer?.id) return
-    const dy = e.clientY - pointer.y
-    pointer.moved ||= Math.hypot(e.clientX - pointer.x, dy) > 6
-    engine.pullY(dy)
-    engine.dragMove(localX(e))
+    if (e.pointerId === pointer) engine.dragMove(localX(e))
   })
   listen(wrap, 'pointerup', e => {
-    if (e.pointerId !== pointer?.id) return
-    const { x, y, moved } = pointer
+    if (e.pointerId !== pointer) return
     pointer = null
-    engine.pullY(0)
     engine.dragEnd()
     engine.releasePress()
-    const dx = Math.abs(e.clientX - x), dy = Math.abs(e.clientY - y)
-    const drag = moved || Math.hypot(dx, dy) > 6
-    onCommit?.(drag && dy > dx ? null : engine.index, drag)
   })
-  const cancel = event => {
-    if (!pointer || (event.pointerId != null && event.pointerId !== pointer.id)) return
-    pointer = null
-    engine.pullY(0)
-    engine.cancelDrag()
-    engine.releasePress()
-    onCommit?.(null, false)
-  }
+  const cancel = () => { pointer = null; engine.cancelDrag(); engine.releasePress() }
   listen(wrap, 'pointercancel', cancel)
   listen(wrap, 'lostpointercapture', cancel)
   listen(window, 'blur', cancel)
   listen(wrap, 'click', e => {
     if (e.detail !== 0) return
     const i = buttons.indexOf(e.target)
-    if (i >= 0) {
-      engine.select(i)
-      onCommit?.(i, false)
-    }
+    if (i >= 0) engine.select(i)
   })
   listen(wrap, 'keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.stopPropagation()
       return
     }
-    const current = buttons.indexOf(e.target)
-    const target = { ArrowLeft: current - 1, ArrowRight: current + 1,
+    const target = { ArrowLeft: engine.index - 1, ArrowRight: engine.index + 1,
       Home: 0, End: labels.length - 1 }[e.key]
     if (target === undefined) return
     e.preventDefault()
     e.stopPropagation()
     const i = clamp(target, 0, labels.length - 1)
-    if (!onCommit) engine.select(i)
+    engine.select(i)
     buttons[i].focus()
   })
   const observer = new ResizeObserver(scheduleRefresh)
@@ -168,7 +146,6 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
   document.fonts.ready.then(() => { if (!disposed) scheduleRefresh() })
 
   return {
-    get interacting() { return pointer !== null },
     select(index, { animate = true } = {}) {
       if (!Number.isInteger(index) || index < 0 || index >= labels.length)
         throw new RangeError('Invalid tab index')

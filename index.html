@@ -8,12 +8,13 @@
   <title>h0mp — Developer</title>
   <link rel="icon" href="./mark.svg?v=2" type="image/svg+xml">
   <link rel="preload" href="./zero.webp" as="image">
-  <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/glass/styles.css">
-  <link rel="stylesheet" href="./style.css?v=13">
+  <link rel="preload" href="./vendor/liquid-glass-surfaces/website/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
+  <link rel="stylesheet" href="./style.css?v=15">
   <script>if (!location.hash) document.documentElement.classList.add('starting');</script>
   <script src="./stars.js?v=8" defer></script>
-  <script src="./main.js?v=13" defer></script>
-  <script src="./chrome.js?v=7" defer></script>
+  <script type="module" src="./main.js?v=15"></script>
+  <script src="./chrome.js?v=8" defer></script>
   <script src="./sound.js" defer></script>
 </head>
 <body id="top">
@@ -26,32 +27,12 @@
       </filter>
     </defs>
   </svg>
-  <div class="scroll-edge" aria-hidden="true"></div>
-  <div class="dock">
-    <nav class="glass" aria-label="Main">
-      <div class="glass-stage">
-        <div class="glass-host"></div>
-      </div>
-      <div class="tabs">
-      <a href="#top" class="home-link" aria-current="location">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10.6 10.5 3a2.25 2.25 0 0 1 3 0L22 10.6a1.15 1.15 0 1 1-1.53 1.72L20 11.9v7.55A2.55 2.55 0 0 1 17.45 22H15a1 1 0 0 1-1-1v-5a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v5a1 1 0 0 1-1 1H6.55A2.55 2.55 0 0 1 4 19.45V11.9l-.47.42A1.15 1.15 0 0 1 2 10.6Z"/></svg>
-        <span>Home</span>
-      </a>
-      <a class="lab-link" href="#playground">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2.5a2 2 0 0 1 2 0l9 4.7a.9.9 0 0 1 0 1.6l-9 4.7a2 2 0 0 1-2 0L2 8.8a.9.9 0 0 1 0-1.6Z"/><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" d="m2.5 12.7 8.6 4.5q.9.5 1.8 0l8.6-4.5m-19 4.4 8.6 4.5q.9.5 1.8 0l8.6-4.5"/></svg>
-        <span>Playground</span>
-      </a>
-      <button class="replay" type="button" aria-label="Replay intro" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M4 8.6a9 9 0 1 1-.55 6.2M4 3.4v5.2h5.2"/><path d="M10 9.4a.65.65 0 0 1 .98-.56l4.7 2.7a.65.65 0 0 1 0 1.12l-4.7 2.7a.65.65 0 0 1-.98-.56Z"/></svg>
-        <span>Replay</span>
-      </button>
-      <a class="github" href="https://github.com/homp666" target="_blank" rel="noopener noreferrer">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.55v-2.24c-3.21.7-3.89-1.36-3.89-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.72.08-.7.08-.7 1.16.09 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.35.95.1-.74.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.47.11-3.05 0 0 .97-.31 3.17 1.18A11 11 0 0 1 12 6.22c.98 0 1.96.13 2.88.39 2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.76.11 3.05.73.81 1.18 1.84 1.18 3.1 0 4.42-2.7 5.4-5.27 5.68.42.36.79 1.06.79 2.14v3.26c0 .3.21.66.8.55A11.5 11.5 0 0 0 12 .8Z"/></svg>
-        <span>GitHub</span>
-      </a>
-      </div>
-    </nav>
-  </div>
+  <nav aria-label="Main">
+    <div class="glass-stage">
+      <canvas class="glass-backdrop" hidden aria-hidden="true"></canvas>
+      <div class="glass-mount"></div>
+    </div>
+  </nav>
   <button type="button" class="wave crystal" aria-label="Background music" aria-pressed="false" hidden>
     <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
   </button>
@@ -62,33 +43,56 @@
     <div class="meter"><div class="track"></div><span>00</span></div>
   </div>
   <main>
-    <section class="hero" aria-label="Introduction">
-      <div class="identity">
-        <h1 aria-label="h0mp">
-          <svg class="word" viewBox="0 0 1140 380" aria-hidden="true">
-            <path class="letter h" d="M0 302V8h73v103c13-24 39-37 73-37 54 0 84 34 84 94v134h-74V184c0-34-12-49-39-49-28 0-44 19-44 51v116Z"/>
-            <path class="letter m" d="M505 302V80h70v32c14-24 38-38 70-38 33 0 57 14 69 41 16-26 41-41 77-41 51 0 80 34 80 89v139h-74V178c0-29-11-43-35-43-25 0-38 18-38 47v120h-73V178c0-29-11-43-35-43-24 0-38 18-38 47v120Z"/>
-            <path class="letter p" fill-rule="evenodd" d="M890 378V80h72v29c14-23 38-35 70-35 64 0 108 48 108 117 0 70-42 117-106 117-32 0-56-12-71-33v103ZM1014 132c-32 0-52 23-52 59 0 37 20 59 52 59s51-22 51-59c0-36-19-59-51-59Z"/>
+    <div id="home" role="tabpanel" aria-label="Home">
+      <section class="hero" aria-label="Introduction">
+        <div class="identity">
+          <h1 aria-label="h0mp">
+            <svg class="word" viewBox="0 0 1140 380" aria-hidden="true">
+              <path class="letter h" d="M0 302V8h73v103c13-24 39-37 73-37 54 0 84 34 84 94v134h-74V184c0-34-12-49-39-49-28 0-44 19-44 51v116Z"/>
+              <path class="letter m" d="M505 302V80h70v32c14-24 38-38 70-38 33 0 57 14 69 41 16-26 41-41 77-41 51 0 80 34 80 89v139h-74V178c0-29-11-43-35-43-25 0-38 18-38 47v120h-73V178c0-29-11-43-35-43-24 0-38 18-38 47v120Z"/>
+              <path class="letter p" fill-rule="evenodd" d="M890 378V80h72v29c14-23 38-35 70-35 64 0 108 48 108 117 0 70-42 117-106 117-32 0-56-12-71-33v103ZM1014 132c-32 0-52 23-52 59 0 37 20 59 52 59s51-22 51-59c0-36-19-59-51-59Z"/>
+            </svg>
+            <span class="zero" aria-hidden="true">
+              <canvas width="640" height="640"></canvas>
+            </span>
+          </h1>
+          <ul class="roles" aria-label="Expertise">
+            <li>Developer</li>
+            <li>Web Apps</li>
+            <li>AI Tools</li>
+            <li>Creative Coding</li>
+          </ul>
+        </div>
+        <div class="actions">
+          <a href="#creative" class="scroll crystal">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-8-8 8 8 8-8"/></svg>
+            <span>Scroll down</span>
+          </a>
+        </div>
+      </section>
+      <footer id="creative">
+        <h2 aria-label="Creative">
+          <svg class="creative" viewBox="0 0 1343 266" aria-hidden="true" fill-rule="evenodd">
+            <path d="M239 95h-65c-4-23-24-37-49-37-37 0-58 27-58 72s21 72 58 72c27 0 46-15 50-41h65c-6 61-50 99-116 99C50 260 0 208 0 130S50 0 124 0c65 0 110 37 115 95Z"/>
+            <path d="M248 254V67h59v36c10-27 31-41 60-39v58c-36-5-57 12-57 48v84Z"/>
+            <defs><path id="e" d="M557 177H426c3 26 17 39 40 39 16 0 27-5 33-17h56c-9 39-44 60-90 60-62 0-102-38-102-98 0-58 40-99 99-99 65 0 99 45 95 115ZM426 141h71c-2-21-15-35-35-35s-33 13-36 35Z"/></defs>
+            <use href="#e" x="6"/>
+            <g transform="translate(13)">
+            <path d="M563 125c3-43 37-63 92-63 57 0 87 20 87 67v83c0 16 1 32 5 42h-61c-2-5-3-12-4-19-12 16-33 24-59 24-40 0-65-22-65-56 0-39 26-55 78-62 35-5 45-8 45-19s-9-17-28-17c-18 0-28 7-30 20ZM682 168c-8 4-18 7-33 9-19 3-29 9-29 21s9 19 24 19c23 0 38-13 38-34Z"/>
+            <path d="M774 20h62v58h35v45h-35v75c0 16 6 21 22 21h13v45c-10 1-22 2-34 2-44 0-63-15-63-58v-85h-27V78h27Z"/>
+            <path d="M880 4h62v49h-62Zm0 63h62v187h-62Z"/>
+            <path d="M948 67h65l36 126 36-126h63l-65 187h-70Z"/>
+            </g>
+            <use href="#e" x="786"/>
           </svg>
-          <span class="zero" aria-hidden="true">
-            <canvas width="640" height="640"></canvas>
-          </span>
-        </h1>
-        <ul class="roles" aria-label="Expertise">
-          <li>Developer</li>
-          <li>Web Apps</li>
-          <li>AI Tools</li>
-          <li>Creative Coding</li>
-        </ul>
-      </div>
-      <div class="actions">
-        <a href="#playground" class="scroll crystal">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-8-8 8 8 8-8"/></svg>
-          <span>Scroll down</span>
-        </a>
-      </div>
-    </section>
-    <section id="playground" aria-labelledby="lab-heading">
+        </h2>
+        <div class="credits">
+          <small>Copyright © 2026</small>
+          <a href="#top" aria-label="h0mp — Back to top">h0mp</a>
+        </div>
+      </footer>
+    </div>
+    <section id="playground" role="tabpanel" aria-label="Playground" hidden>
       <div class="lab-head">
         <h2 id="lab-heading">Playground</h2>
         <a class="crystal source" href="https://github.com/homp666/homp666.github.io" target="_blank" rel="noopener noreferrer">
@@ -115,27 +119,29 @@
         </div>
       </div>
     </section>
+    <section id="replay" class="destination" role="tabpanel" aria-label="Replay" hidden>
+      <div class="destination-content">
+        <h2>Replay</h2>
+        <button class="crystal source" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3a1 1 0 0 1 2 0v2.66A9.5 9.5 0 1 1 2.7 14a1.15 1.15 0 1 1 2.25-.48A7.2 7.2 0 1 0 6.1 7.8h3a1 1 0 0 1 0 2H4a1 1 0 0 1-1-1Z M10 9.25a.65.65 0 0 1 .98-.56l4.6 2.75a.65.65 0 0 1 0 1.12l-4.6 2.75a.65.65 0 0 1-.98-.56Z"/></svg>
+          Play again
+        </button>
+      </div>
+    </section>
+    <section id="github" class="destination" role="tabpanel" aria-label="GitHub" hidden>
+      <div class="destination-content">
+        <svg class="github-mark" viewBox="0 0 15 15" aria-hidden="true"><path d="M7.49933 0.25C3.49635 0.25 0.25 3.49593 0.25 7.50024C0.25 10.703 2.32715 13.4206 5.2081 14.3797C5.57084 14.446 5.70302 14.2222 5.70302 14.0299C5.70302 13.8576 5.69679 13.4019 5.69323 12.797C3.67661 13.235 3.25112 11.825 3.25112 11.825C2.92132 10.9874 2.44599 10.7644 2.44599 10.7644C1.78773 10.3149 2.49584 10.3238 2.49584 10.3238C3.22353 10.375 3.60629 11.0711 3.60629 11.0711C4.25298 12.1788 5.30335 11.8588 5.71638 11.6732C5.78225 11.205 5.96962 10.8854 6.17658 10.7043C4.56675 10.5209 2.87415 9.89918 2.87415 7.12104C2.87415 6.32925 3.15677 5.68257 3.62053 5.17563C3.54576 4.99226 3.29697 4.25521 3.69174 3.25691C3.69174 3.25691 4.30015 3.06196 5.68522 3.99973C6.26337 3.83906 6.8838 3.75895 7.50022 3.75583C8.1162 3.75895 8.73619 3.83906 9.31523 3.99973C10.6994 3.06196 11.3069 3.25691 11.3069 3.25691C11.7026 4.25521 11.4538 4.99226 11.3795 5.17563C11.8441 5.68257 12.1245 6.32925 12.1245 7.12104C12.1245 9.9063 10.4292 10.5192 8.81452 10.6985C9.07444 10.9224 9.30633 11.3648 9.30633 12.0413C9.30633 13.0102 9.29742 13.7922 9.29742 14.0299C9.29742 14.2239 9.42828 14.4496 9.79591 14.3788C12.6746 13.4179 14.75 10.7025 14.75 7.50024C14.75 3.49593 11.5036 0.25 7.49933 0.25Z" fill-rule="evenodd"/></svg>
+        <h2>@homp666</h2>
+        <div class="profile-links">
+          <a class="crystal source" href="https://github.com/homp666" target="_blank" rel="noopener noreferrer">
+            GitHub profile <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg>
+          </a>
+          <a class="crystal source" href="https://github.com/homp666/homp666.github.io" target="_blank" rel="noopener noreferrer">
+            Source code <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
   </main>
-  <footer id="creative">
-    <h2 aria-label="Creative">
-      <svg class="creative" viewBox="0 0 1343 266" aria-hidden="true" fill-rule="evenodd">
-        <path d="M239 95h-65c-4-23-24-37-49-37-37 0-58 27-58 72s21 72 58 72c27 0 46-15 50-41h65c-6 61-50 99-116 99C50 260 0 208 0 130S50 0 124 0c65 0 110 37 115 95Z"/>
-        <path d="M248 254V67h59v36c10-27 31-41 60-39v58c-36-5-57 12-57 48v84Z"/>
-        <defs><path id="e" d="M557 177H426c3 26 17 39 40 39 16 0 27-5 33-17h56c-9 39-44 60-90 60-62 0-102-38-102-98 0-58 40-99 99-99 65 0 99 45 95 115ZM426 141h71c-2-21-15-35-35-35s-33 13-36 35Z"/></defs>
-        <use href="#e" x="6"/>
-        <g transform="translate(13)">
-        <path d="M563 125c3-43 37-63 92-63 57 0 87 20 87 67v83c0 16 1 32 5 42h-61c-2-5-3-12-4-19-12 16-33 24-59 24-40 0-65-22-65-56 0-39 26-55 78-62 35-5 45-8 45-19s-9-17-28-17c-18 0-28 7-30 20ZM682 168c-8 4-18 7-33 9-19 3-29 9-29 21s9 19 24 19c23 0 38-13 38-34Z"/>
-        <path d="M774 20h62v58h35v45h-35v75c0 16 6 21 22 21h13v45c-10 1-22 2-34 2-44 0-63-15-63-58v-85h-27V78h27Z"/>
-        <path d="M880 4h62v49h-62Zm0 63h62v187h-62Z"/>
-        <path d="M948 67h65l36 126 36-126h63l-65 187h-70Z"/>
-        </g>
-        <use href="#e" x="786"/>
-      </svg>
-    </h2>
-    <div class="credits">
-      <small>Copyright © 2026</small>
-      <a href="#top" aria-label="h0mp — Back to top">h0mp</a>
-    </div>
-  </footer>
 </body>
 </html>

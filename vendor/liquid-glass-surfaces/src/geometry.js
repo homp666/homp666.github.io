@@ -1,9 +1,4 @@
-// Modified for h0mp: compiled from src/geometry.ts to browser JavaScript.
-/**
- * TypeScript/SVG port of Kyant0/Shapes.
- * Source: https://github.com/Kyant0/Shapes/blob/032af02e0ee88bd050d77997f25dd8adc2c49e1d/shapes/src/commonMain/kotlin/com/kyant/shapes/ContinuousCurvatureRoundedRectangleCornerBuilder.kt
- * SPDX-License-Identifier: Apache-2.0
- */
+// Compiled from src/geometry.ts for native browser modules.
 const SQRT_2 = 1.4142135623730951;
 const FRAC_PI_4 = 0.7853981633974483;
 const FRAC_1_SQRT_2 = 0.7071067811865476;

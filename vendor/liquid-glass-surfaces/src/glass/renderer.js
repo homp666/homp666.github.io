@@ -1,4 +1,3 @@
-// Modified for h0mp: anchored stretch, fixed tab centers, tint below ink and live backdrop buffers.
 // WebGL adaptation of the layered backdrop in Kyant0/AndroidLiquidGlass b18eb0ff.
 import { mix } from './springs.js'
 import { shapeFieldCached, shapePath2D } from './shape.js'
@@ -32,7 +31,7 @@ uniform float uPress, uContourOpacity;
 
 uniform vec2  uBarCenter;
 uniform vec2  uBarHalf;
-uniform vec2  uBarScale;
+uniform float uBarScale;
 uniform float uBarLensH, uBarLensA;
 uniform vec4  uBarTint;
 uniform float uBarSat;
@@ -102,7 +101,7 @@ float rimLight(vec2 local, vec2 halfSize, float depth){
 }
 float interactiveGlow(vec2 p, vec2 center, float minDimension){
   float radius = minDimension * uInteractiveRadiusFactor;
-  float radial = 1. - smoothstep(radius * .5, radius, distance(p, center));
+  float radial = smoothstep(radius, radius * .5, distance(p, center));
   return uInteractiveProgress * (uInteractiveFlat + uInteractiveRadial * radial);
 }
 
@@ -144,9 +143,7 @@ vec4 sampleLabels(vec2 p){
 }
 vec4 sampleVisibleLabels(vec2 p){
   vec2 center = uBarCenter + vec2(uShift, 0.);
-  float left = uLabelsOrigin.x + uShift + uLabelPad;
-  center.x = left + (floor((p.x - left) / uTabWidth) + .5) * uTabWidth;
-  return sampleLabels(center + (p - center) / uBarScale.x);
+  return sampleLabels(center + (p - center) / uBarScale);
 }
 vec4 sampleCapturedLabels(vec2 p){
   vec2 contentOrigin = uLabelsOrigin + vec2(uShift + uLabelPad, uLabelPad);
@@ -175,7 +172,6 @@ vec3 capturedSceneAt(vec2 p){
     bcol = min(bcol + interactiveGlow(p, interactiveCenter, uInnerBarHalf.y * 2.), vec3(1.));
     col = mix(col, bcol, mB);
   }
-  col = mix(col, uPillRest.rgb, uPillRest.a);
   vec4 label = sampleCapturedLabels(p);
   col = mix(col, label.rgb, label.a);
   return min(col + rimLight(bl, uInnerBarHalf, bs.x) * uPress * mB, vec3(1.));
@@ -187,8 +183,8 @@ void main(){
   vec2 bc = uBarCenter + vec2(uShift, 0.);
   vec2 bl = (p - bc) / uBarScale;
   vec3 bs = shapeAt(uBarShape, bl, uBarHalf);
-  float mB = coverage(bs, uBarScale);
-  float barRim = outsideRim(bs, uBarScale, mB);
+  float mB = coverage(bs, vec2(uBarScale));
+  float barRim = outsideRim(bs, vec2(uBarScale), mB);
   acc.a = barRim;
   if (mB > 0.) {
     float sdB = sdRR(bl, uBarHalf, uBarHalf.y);
@@ -223,9 +219,7 @@ void main(){
     vec2 g = refractionGradient(q, uPillHalfBase);
     vec2 off = lensOffset(sdP, g, uPillLensH, -uPillLensA) * uPillScale;
     vec3 glass;
-    // Keep texture sampling uniform across the bevel boundary. With the
-    // lens raised, lensOffset already returns zero in the clear center.
-    if (uPillLensH <= 0.) {
+    if (uPillLensH <= 0. || -sdP >= uPillLensH) {
       glass = capturedSceneAt(p);
     } else {
       vec2 rc = p + off;
@@ -246,6 +240,7 @@ void main(){
       );
     }
 
+    glass = mix(glass, uPillRest.rgb, uPillRest.a);
     glass = mix(glass, uPillActive.rgb, uPillActive.a);
 
     float frame = uPress * 16.;
@@ -340,10 +335,6 @@ export function createWebglRenderer(cfg, dom) {
   let env = null
   const probe = Object.assign(document.createElement('canvas'), { width: 32, height: 4 })
   const probeCtx = probe.getContext('2d', { willReadFrequently: true })
-  const crop = document.createElement('canvas')
-  const blur = document.createElement('canvas')
-  const bctx = blur.getContext('2d')
-  const supportsBlur = 'filter' in bctx
   let res = 2
   let labelsCanvas = null
   let labelsTextureAllocated = false
@@ -456,31 +447,13 @@ export function createWebglRenderer(cfg, dom) {
     const sourceH = src.videoHeight || src.naturalHeight || src.height
     const rx = sourceW / rect.width, ry = sourceH / rect.height
     const view = canvas.getBoundingClientRect()
-    const reuse = crop.width === canvas.width && crop.height === canvas.height && !!texs.envBlur
-    if (!reuse) {
-      crop.width = canvas.width
-      crop.height = canvas.height
-      // On WebKit without Canvas filters, use a smaller mip level and let
-      // the existing linear sampler reconstruct the diffuse background.
-      const step = supportsBlur ? 1 : Math.max(1, cfg.glass.bar.blur * res * 1.6)
-      blur.width = Math.ceil(canvas.width / step)
-      blur.height = Math.ceil(canvas.height / step)
-    }
+    const crop = document.createElement('canvas')
+    crop.width = canvas.width; crop.height = canvas.height
     const ctx = crop.getContext('2d')
-    ctx.clearRect(0, 0, crop.width, crop.height)
     ctx.drawImage(src, (view.left - rect.left) * rx, (view.top - rect.top) * ry,
       view.width * rx, view.height * ry, 0, 0, crop.width, crop.height)
-    bindTex('env', crop, reuse)
-    if (dom.autoTheme()) sampleTheme()
-    bctx.clearRect(0, 0, blur.width, blur.height)
-    if (supportsBlur) bctx.filter = `blur(${cfg.glass.bar.blur * res}px)`
-    else bctx.imageSmoothingQuality = 'high'
-    bctx.drawImage(crop, 0, 0, blur.width, blur.height)
-    bindTex('envBlur', blur, reuse)
-  }
-
-  // Skip the GPU readback altogether for a fixed dark theme.
-  function sampleTheme() {
+    bindTex('env', crop)
+    // Sample the actual refracted backdrop under the bar, excluding its shadow margin.
     probeCtx.clearRect(0, 0, 32, 4)
     probeCtx.drawImage(crop, M * resX, M * resY, geom.barW * resX, geom.barH * resY, 0, 0, 32, 4)
     const pixels = probeCtx.getImageData(0, 0, 32, 4).data
@@ -495,6 +468,12 @@ export function createWebglRenderer(cfg, dom) {
     luminance /= 32 * 4
     // WCAG contrast crossover; Apple's exact switching threshold is not public.
     dom.onBackdropTheme?.((luminance + .05) / .05 >= 1.05 / (luminance + .05) ? 'light' : 'dark')
+    const blur = document.createElement('canvas')
+    blur.width = crop.width; blur.height = crop.height
+    const bctx = blur.getContext('2d')
+    bctx.filter = `blur(${cfg.glass.bar.blur * res}px)`
+    bctx.drawImage(crop, 0, 0)
+    bindTex('envBlur', blur)
   }
 
   const labelLight = parseRGBA(cfg.label.colors.light)
@@ -550,7 +529,7 @@ export function createWebglRenderer(cfg, dom) {
     }
     const key = [
       s.xCenter.toFixed(2), s.sx.toFixed(4), s.sy.toFixed(4), s.press.toFixed(3),
-      s.interactive.toFixed(3), s.themeMix.toFixed(3), s.barShift.toFixed(2), s.stretch.toFixed(4),
+      s.interactive.toFixed(3), s.themeMix.toFixed(3), s.barShift.toFixed(2),
     ].join('|')
     if (key === frameKey) return
     frameKey = key
@@ -589,8 +568,7 @@ export function createWebglRenderer(cfg, dom) {
 
     gl.uniform2f(uni('uBarCenter'), M + g.barW / 2, M + g.barH / 2)
     gl.uniform2f(uni('uBarHalf'), g.barW / 2, g.barH / 2)
-    const growth = 1 + (cfg.motion.barPressGrow / g.barW) * press
-    gl.uniform2f(uni('uBarScale'), growth, growth + s.stretch)
+    gl.uniform1f(uni('uBarScale'), 1 + (cfg.motion.barPressGrow / g.barW) * press)
     gl.uniform1f(uni('uBarLensH'), Math.min(B.refractionHeight, g.barH / 2 - 1))
     gl.uniform1f(uni('uBarLensA'), B.refractionAmount)
     const barTint = mix4(C.barTintL, C.barTintD, t)

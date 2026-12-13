@@ -1,4 +1,3 @@
-// Modified for h0mp: sprung vertical strain with a fixed bar center.
 // Motion adapted from Kyant0/AndroidLiquidGlass, b18eb0ff.
 import { Spring, SUB_DT, clamp, cubicBezier } from './springs.js'
 
@@ -39,9 +38,8 @@ export class GlassEngine {
     this.sy = new Spring(1, m.scaleY)
     this.vel = new Spring(0, m.velocity)
     this.barRaw = new Spring(0, m.barReturn)
-    this.stretch = new Spring(0, m.scaleY)
     this.themeMix = new Spring(0, { stiffness: 120, dampingRatio: 1 })
-    this.springs = [this.x, this.press, this.interactive, this.sx, this.sy, this.vel, this.barRaw, this.themeMix, this.stretch]
+    this.springs = [this.x, this.press, this.interactive, this.sx, this.sy, this.vel, this.barRaw, this.themeMix]
 
     this.tracker = new VelocityTracker()
     this.index = 0
@@ -141,12 +139,6 @@ export class GlassEngine {
     this._wake()
   }
 
-  pullY(distance) {
-    // Strain, not translation. Even a long pull adds only ~2px per edge.
-    this.stretch.setTarget(0.06 * Math.tanh(Math.abs(distance) / this.cfg.geometry.barHeight))
-    this._wake()
-  }
-
   dragMove(barX) {
     if (this.mode === 'holding' && Math.abs(barX - this.heldX) >= 1) {
       this.dragStart(this.heldX, this.x.target)
@@ -220,7 +212,6 @@ export class GlassEngine {
       && this.themeMix.settled(0.002)
       && this.interactive.settled(0.002)
       && this.barRaw.settled(0.05)
-      && this.stretch.settled(0.0001)
   }
 
   frameState() {
@@ -244,8 +235,7 @@ export class GlassEngine {
       press,
       interactive: clamp(this.interactive.x, 0, 1),
       sx: this.sx.x * sxq,
-      sy: this.sy.x * syq * (1 + this.stretch.x),
-      stretch: this.stretch.x,
+      sy: this.sy.x * syq,
       barShift,
       themeMix: clamp(this.themeMix.x, 0, 1),
     }

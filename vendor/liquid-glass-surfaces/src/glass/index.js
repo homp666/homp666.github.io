@@ -1,3 +1,3 @@
-// Modified for h0mp: compiled from src/glass/index.ts to browser JavaScript.
+// Compiled from src/glass/index.ts for native browser modules.
 import { createLiquidTabs as mount } from './create.js';
 export const createLiquidTabs = mount;

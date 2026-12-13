@@ -218,6 +218,7 @@ function createChrome(canvas, isStudy) {
   // off screen. Reserve enough pixels for rotation and let CSS fit the view.
   const stableBuffer = /AppleWebKit/.test(navigator.userAgent) && !/Chrom(e|ium)\//.test(navigator.userAgent);
   function resize() {
+    if (!canvas.clientWidth) return;
     const minimum = stableBuffer ? (isStudy ? 720 : 420) : 1;
     const size = Math.min(1200, Math.max(minimum, Math.round(canvas.clientWidth * Math.max(1.5, devicePixelRatio))));
     canvas.width = canvas.height = size;
@@ -290,6 +291,8 @@ function createChrome(canvas, isStudy) {
     destY = 1 - event.clientY / innerHeight * 2;
   }, { passive: true });
   document.addEventListener('pointerleave', () => { destX = destY = 0; });
+  // Hidden panels have no layout until their tab is selected.
+  new ResizeObserver(resize).observe(container);
   if (!stableBuffer) window.addEventListener('resize', resize);
   resize();
   motion.addEventListener('change', sync);
