@@ -11,7 +11,7 @@ for the Apache 2.0 terms.
 the four portfolio screens. The stage contains a sampling canvas and the
 tab host, as in the [live demo](https://glass.cndy.dev/). The site paints
 the active screen into that canvas and refreshes it on content changes.
-The module follows the site's explicit dark or light theme with a blue accent.
+The tabs keep the demo's dark glass and the site's blue accent in both themes.
 The backdrop samples the same centered wallpaper crop and crossfade as the page.
 CSS sets the responsive dimensions. The mount passes them to the native height and tabWidth
 options and preserves the active screen on resize. Resolution, frost, optics

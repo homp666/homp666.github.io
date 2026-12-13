@@ -26,7 +26,7 @@
  * photographs in assets/*.jpg are excluded and retain the Unsplash License;
  * see ASSETS.md.
  */
-import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=17';
+import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=18';
 
 (() => {
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -433,11 +433,10 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
       console.warn('Wallpaper unavailable', error);
       return;
     }
-    const theme = useLight ? 'light' : 'dark';
-    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.theme = useLight ? 'light' : 'dark';
     toggle.setAttribute('aria-pressed', String(useLight));
     themeColor.content = useLight ? '#e7ded4' : '#171725';
-    tabs.setTheme(theme);
+    // Only the sampled pixels change. The glass keeps its dark tint.
     queueSamples();
   });
   const samples = [...surfaces.keys()].filter(element => element !== loupe && surfaces.get(element).ctx);
