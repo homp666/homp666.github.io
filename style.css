@@ -86,7 +86,7 @@ canvas { display: block; width: 100%; height: 100%; }
 footer { padding: clamp(80px, 12vh, 200px) var(--gutter) 0; }
 .creative { overflow: visible; }
 .creative path, .creative use { transition: translate .7s var(--ease); }
-/* The same refracting surface is shared by the dock and compact controls. */
+/* SVG displacement is used by the smaller controls and magnifier. */
 .filters { position: absolute; width: 0; height: 0; pointer-events: none; }
 /* One soft edge, following the dock from the top to the bottom on phones. */
 .scroll-edge {
@@ -189,185 +189,53 @@ footer { padding: clamp(80px, 12vh, 200px) var(--gutter) 0; }
   -webkit-mask-composite: xor;
   mask-composite: exclude;
 }
-.glass {
-  --lift: 0;
-  --inset: calc(var(--bar-height) * .071);
-  --shade: rgb(62 63 67 / 36%);
-  --accent: #3286ff;
-  height: var(--bar-height);
-  /* One-finger drags belong to the dock. The rest of the page scrolls normally. */
-  touch-action: pinch-zoom;
-  text-shadow: 0 1px 2px #0003;
+.glass { position: relative; height: var(--bar-height); }
+.glass-stage {
+  position: absolute;
+  inset: -48px;
+  pointer-events: none;
 }
-.glass::before, .glass::after {
-  inset: calc(-.052 * var(--bar-height) * var(--lift)) calc(-2.25% * var(--lift));
+.glass-host {
+  position: absolute;
+  inset: 48px;
+  display: grid;
+  place-items: center;
 }
-/* Keep the refraction texture and the rendered surface at the same scale. */
-.glass > .optics {
-  scale: calc(1 + .045 * var(--lift)) calc(1 + .104 * var(--lift));
-  -webkit-backdrop-filter: blur(2.5px) saturate(130%) brightness(.82);
-  backdrop-filter: blur(2.5px) saturate(130%) brightness(.82);
+.glass-host .liquid-tabs {
+  pointer-events: auto;
+  font-weight: 600;
+  line-height: 1.1;
 }
-.glass::before {
-  background:
-    radial-gradient(ellipse 43% 50% at var(--light) var(--height), #ffffff15, transparent 80%),
-    linear-gradient(to bottom, #ffffff06, transparent 30% 75%, #ffffff06),
-    linear-gradient(rgb(255 255 255 / calc(.042 * var(--lift))) 0 0),
-    var(--shade);
-  box-shadow: inset 0 2px 4px #fff1, inset 0 -2px 3px #ffffff09;
+.glass-host .liquid-tabs > button:focus-visible, .tabs :focus-visible {
+  outline: 2px solid #a8d6ff;
+  outline-offset: -2px;
 }
-.glass::after {
-  z-index: 0;
-  background: radial-gradient(ellipse 26% 70% at var(--light) var(--height), #ffffff56, transparent),
-              linear-gradient(165deg, #ffffff50, #ffffff0e 38%, #ffffff0e 65%, #ffffff32);
-}
-.glass > .optics.native-map {
-  backdrop-filter: blur(1px) var(--refraction) saturate(138%) brightness(.82);
-}
-.glass .sample { filter: var(--refraction) blur(1.4px) brightness(.82); }
-.tab-row {
-  height: var(--bar-height);
+/* Keep ordinary links available while loading and on devices without WebGL2. */
+.tabs {
+  height: 100%;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  padding: var(--inset);
-  border-radius: inherit;
+  padding: calc(var(--bar-height) / 16);
+  background: rgb(40 40 43 / 76%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px #ffffff24;
 }
-.tabs { position: relative; z-index: 2; }
-.glass.bending .tabs { filter: url(#tab-bevel); }
-.tabs svg, .tabs span { pointer-events: none; transform-origin: center; }
-.tabs svg { scale: calc(1 + (.095 + .06 * var(--coverage, 0)) * var(--lift)); }
-.tabs span { scale: calc(1 + (.05 + .045 * var(--coverage, 0)) * var(--lift)); }
-.tab-row > * {
-  position: relative;
-  border-radius: inherit;
+.tabs > * {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: calc(var(--bar-height) * .043);
+  gap: calc(var(--bar-height) * .04);
   min-width: 0;
+  border-radius: inherit;
   white-space: nowrap;
-  transition: color .115s linear;
   -webkit-user-drag: none;
 }
-.glass:not(.measured) [aria-current], .tabs .selected { color: var(--accent); }
-.glass.measured .tabs > * { color: color-mix(in srgb, var(--accent) var(--tint, 0%), white); }
-@media (prefers-contrast: no-preference) and (forced-colors: none) {
-  /* The filter colours only the pixels seen through the moving glass. */
-  .glass.lifted .tabs > * { --accent: #398bff; }
-  .glass.measured.bending .tabs > * { transition: none; text-shadow: none; }
-  .tabs .lit {
-    --accent: #52abff;
-    text-shadow: 0 1px 3px #000b;
-  }
-  .tabs .bright {
-    --accent: #77c1ff;
-    text-shadow: 0 1px 4px #000e;
-  }
-  .glass:not(.bending) .tabs .lit svg { filter: drop-shadow(0 1px 2px #0008); }
-}
-nav :focus-visible { outline: 2px solid #a8d6ff; outline-offset: -2px; }
-nav svg { width: calc(var(--bar-height)*.421); height: calc(var(--bar-height)*.421); }
-.selection {
-  z-index: 1;
-  isolation: isolate;
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: var(--lens-width, 0px);
-  height: var(--lens-height, 0px);
-  translate: var(--lens-left, 0px) -50%;
-  border-radius: inherit;
-  overflow: hidden;
-  pointer-events: none;
-  background-color: rgb(0 0 0 / 76%);
-  transition: background-color .18s, box-shadow .2s;
-}
-.glass:not(.measured) [aria-current] { background: rgb(0 0 0 / 70%); }
-.glass.lifted .selection {
-  background-color: rgb(74 74 76 / 26%);
-  box-shadow: 0 3px 9px #0004, 0 0 0 1px #0006, inset 0 0 5px 1px #0005;
-}
-/* Edge shading is independent of the optical mapping on the glyphs. */
-.side-shade {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  opacity: var(--side-power, 0);
-  --sides: linear-gradient(to right, black 3%, transparent 24% 76%, black 97%);
-  -webkit-mask-image: var(--sides);
-  mask-image: var(--sides);
-  background: linear-gradient(to right, #0005, transparent 12% 88%, #0005);
-}
-.glass .selection::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  opacity: 0;
-  box-shadow: inset 0 0 0 1px #0005;
-  background:
-    radial-gradient(ellipse 14% 6% at calc(var(--reflection-x) - 23%) 5%, #ffffff32, transparent),
-    radial-gradient(ellipse 12% 6% at calc(123% - var(--reflection-x)) 95%, #e6f4ff2e, transparent),
-    radial-gradient(ellipse 64% 11% at 50% 0%, #000 37%, transparent),
-    radial-gradient(ellipse 64% 11% at 50% 100%, #000 37%, transparent);
-  transition: opacity .15s;
-}
-.glass.lifted .selection::after { opacity: 1; }
-/* The two bright edges of the rail are reflected in the raised glass. */
-.glass.lifted .selection::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: calc((var(--lens-height) - var(--bar-height) * (1 + .104 * var(--lift))) / 2) 13%;
-  opacity: var(--glint-power, 0);
-  background:
-    radial-gradient(ellipse 18% 5% at var(--reflection-x) 0%, #ffffffab, transparent),
-    radial-gradient(ellipse 14% 4% at calc(100% - var(--reflection-x)) 100%, #e6f5ff96, transparent),
-    linear-gradient(67deg, transparent 8%, #f13c3866 13%, #ffb52f40 16%, transparent 20%,
-      #1286ef77 24%, #11d58863 27%, transparent 33% 65%,
-      #4750ff65 69%, #21cfff7a 72%, transparent 76%, #6ee36c75 81%, #e3423066 86%, transparent 94%);
-  --reflection: linear-gradient(#000, transparent 1.65px, transparent calc(100% - 1.65px), #000);
-  -webkit-mask-image: var(--reflection);
-  mask-image: var(--reflection);
-}
-/* Mask once, after refraction. The glint sits below the single icon row. */
-.prism, .glint {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.prism {
-  z-index: 1;
-  mix-blend-mode: screen;
-  opacity: var(--glint-power, 0);
-  /* Hide the gradient until JS supplies the outer and inner contours. */
-  clip-path: inset(50%);
-  background:
-    radial-gradient(ellipse 12% 18% at calc(var(--reflection-x) - 20%) 0%, #fff, transparent),
-    radial-gradient(ellipse 13% 19% at calc(120% - var(--reflection-x)) 100%, #fffe, transparent);
-}
-/* During a swipe the merged contour supplies both clipping edges. */
-.selection.flowing {
-  border-radius: 0;
-  box-shadow: none;
-}
-.selection.flowing::after { box-shadow: none; }
-.glint {
-  inset: -2px;
-  opacity: .78;
-  filter: url(#edge-dispersion);
-  background: conic-gradient(from var(--glint-angle, 0deg),
-    #ff922a, #f94738 7deg, #8354ff 13deg, #267aff 19deg, #00dacc 25deg,
-    #85f25c 29deg, transparent 41deg, #faffff1f 88deg, transparent 136deg,
-    #ff6750 150deg, #e9872b 157deg, #32df87 165deg, #00c8ed 170deg,
-    #325cfe 178deg, #ad51eb 184deg, #f23834 193deg, #ffb534 200deg,
-    #30cd7f 208deg, transparent 222deg, #fff9dd22 275deg, transparent 312deg,
-    #b442e9 324deg, #1869ff 331deg, #15c9e4 338deg, #4fe372 345deg,
-    #f3d344 353deg, #ff922a);
-}
+.tabs [aria-current] { color: var(--accent, #409cff); background: #000a; }
+.tabs svg { width: calc(var(--bar-height)*.421); height: calc(var(--bar-height)*.421); }
 .loupe {
   --shade: transparent;
   position: fixed;
@@ -522,7 +390,7 @@ body::after {
     transition: scale .5s var(--ease);
   }
   .pointer.over::before { scale: 3.5; }
-  body:has(.crystal:hover) .pointer { display: none; }
+  body:has(.crystal:hover, .glass:hover) .pointer { display: none; }
   .actions a, .lab-head a { transition: translate .35s var(--ease), color .3s; }
 }
 .credits {
@@ -649,16 +517,14 @@ body:has(.intro:not([hidden]))::after { visibility: hidden; }
   *, *::after, *::before { transition: none !important; }
   .wave[aria-pressed="true"] > span { animation: none; transform: scaleY(.9); }
 }
-@media (prefers-reduced-motion: reduce), (forced-colors: active), (prefers-contrast: more) {
-  .prism { display: none; }
-}
 @media (forced-colors: active), (prefers-contrast: more) {
-  .scroll-edge, .side-shade, .glass.lifted .selection::before { display: none; }
-  .glass.bending .tabs { filter: none; }
+  .scroll-edge { display: none; }
+  .tabs { background: #121212; }
+  .tabs [aria-current] { text-decoration: underline; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .crystal:not(.loupe) { --shade: rgb(24 25 28 / 86%); }
-  .crystal.glass { --shade: rgb(43 44 47 / 58%); }
+  .tabs { background: #202023; }
 }
 @media (prefers-contrast: more) {
   .glass { --accent: #84caff; }

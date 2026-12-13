@@ -46,11 +46,11 @@
   }
 
   /** R/G encode the sampling offset. Each channel's neutral value is 128. */
-  function displacementMap(width, height, radius, shape, resolution = 1, tabLens = false) {
+  function displacementMap(width, height, radius, shape, resolution = 1) {
     const w = Math.max(1, Math.round(width * resolution));
     const h = Math.max(1, Math.round(height * resolution));
     const pixels = new Uint8ClampedArray(w * h * 4);
-    const bevel = Math.min(32, Math.min(width, height) * (tabLens ? .17 : .16));
+    const bevel = Math.min(32, Math.min(width, height) * .16);
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const px = (x + 0.5) / w * width - width / 2;
@@ -61,16 +61,12 @@
         const length = Math.hypot(gx, gy) || 1;
         const t = clamp(-sdf / bevel, 0, 1);
         const falloff = 1 - t * t * (3 - 2 * t);
-        // The cubic reaches its peak one third of the way into the bevel.
-        // Pin both ends to the original glyph so the edge never splits in two.
-        const curvature = tabLens
-          ? 4 * t * (1 - t) ** 2 * (.35 + .65 * Math.abs(gx / length))
-          : Math.pow(falloff, 1.65);
+        const curvature = Math.pow(falloff, 1.65);
         const inside = sdf <= 0 ? 1 : 0;
         const index = (y * w + x) * 4;
         pixels[index] = 128 - gx / length * curvature * inside * 127;
         pixels[index + 1] = 128 - gy / length * curvature * inside * 127;
-        pixels[index + 2] = tabLens ? 255 * clamp(.5 - sdf * resolution, 0, 1) : 128;
+        pixels[index + 2] = 128;
         pixels[index + 3] = 255;
       }
     }
@@ -198,233 +194,11 @@
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const nav = document.querySelector('nav');
   const scrollEdge = document.querySelector('.scroll-edge');
-  const selection = nav.querySelector('.selection');
   const [home, lab] = nav.querySelectorAll('a');
   const playground = document.querySelector('#playground');
-  /*! Tab spring adapted from https://github.com/0kzh/glisse/blob/91ea5e93786588b57c952ba28add1a4192caecc0/src/internal/spring.ts
-   * MIT License
-   *
-   * Copyright (c) 2026 Kelvin Zhang
-   *
-   * Permission is hereby granted, free of charge, to any person obtaining a copy
-   * of this software and associated documentation files (the "Software"), to deal
-   * in the Software without restriction, including without limitation the rights
-   * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-   * copies of the Software, and to permit persons to whom the Software is
-   * furnished to do so, subject to the following conditions:
-   *
-   * The above copyright notice and this permission notice shall be included in all
-   * copies or substantial portions of the Software.
-   *
-   * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-   * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-   * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-   * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-   * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-   * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-   * SOFTWARE.
-   */
-  function advance(s, dt, {damping, stiffness} = s) {
-    const x = s.value - s.target;
-    const v = s.velocity;
-    const half = damping / 2;
-    const discriminant = half * half - stiffness;
-
-    if (Math.abs(discriminant) < 1e-4) {
-      const decay = Math.exp(-half * dt);
-      const b = v + half * x;
-      s.value = s.target + decay * (x + b * dt);
-      s.velocity = decay * (v - half * b * dt);
-    } else if (discriminant > 0) {
-      const root = Math.sqrt(discriminant);
-      const r1 = -half + root;
-      const r2 = -half - root;
-      const a = (v - r2 * x) / (r1 - r2);
-      const b = x - a;
-      s.value = s.target + a * Math.exp(r1 * dt) + b * Math.exp(r2 * dt);
-      s.velocity = a * r1 * Math.exp(r1 * dt) + b * r2 * Math.exp(r2 * dt);
-    } else {
-      const omega = Math.sqrt(-discriminant);
-      const decay = Math.exp(-half * dt);
-      const cos = Math.cos(omega * dt);
-      const sin = Math.sin(omega * dt);
-      s.value = s.target + decay * (x * cos + ((v + half * x) / omega) * sin);
-      s.velocity = decay * (v * cos - ((half * v + stiffness * x) / omega) * sin);
-    }
-  }
-
-  const tabs = [...nav.querySelectorAll('.tabs > *')];
-  let active, swipe, springFrame, springTime;
-  let visibleTabs = tabs.filter(tab => !tab.hidden);
-  const slide = { value: 0, target: 0, velocity: 0, stiffness: 440, damping: 32 };
-  // A critically damped spring trails a steady drag by 2 / frequency seconds.
-  const frequency = 2 / .09;
-  const follow = { stiffness: frequency ** 2, damping: 2 * frequency };
-  const lift = { value: 0, target: 0, velocity: 0, stiffness: 620, damping: 36 };
-  const pull = { value: 0, target: 0, velocity: 0, stiffness: 410, damping: 26 };
-  const trackingY = { stiffness: 900, damping: 60 };
-  const bevel = document.querySelector('#tab-bevel feImage');
-  const rim = selection.querySelector('.prism');
-  const rimWidth = .72;
-  let tabWidth = 0, tabHeight = 0, firstLeft = 0, railWidth = 1, railHeight = 1;
-  let pressedWidth, travelWidth, pressedHeight, contactLight = 0;
-
-  // Polynomial smooth minimum, with k as the full blending distance.
-  // https://iquilezles.org/articles/smin/ and /articles/distfunctions2d/
-  function smoothUnion(a, b, k) {
-    const h = Math.max(0, 1 - Math.abs(a - b) / k);
-    return Math.min(a, b) - .25 * k * h * h;
-  }
-
-  // A small drop lags behind the travelling capsule. Only its trailing cap
-  // changes shape. Trace that part of the zero contour, leaving the leading
-  // semicircle exact. Both the glass and its highlight follow the same field.
-  function liquidOutline(width, height, speed) {
-    const flowing = Math.abs(speed) >= .045 && width > height;
-    selection.classList.toggle('flowing', flowing);
-    const radius = Math.min(width, height) / 2;
-    const lag = flowing ? Math.abs(speed) * radius * .57 : 0;
-    const drop = radius * .74, blend = radius * .26;
-    const extra = -smoothUnion(0, radius - lag - drop, blend);
-    const reverse = speed > 0;
-    const trailing = reverse ? radius + extra : width - radius;
-    const leading = reverse ? width + extra - radius : radius;
-    const direction = reverse ? -1 : 1;
-    function contour(inset) {
-      const r = radius - inset;
-      if (!flowing) {
-        const arc = 'A' + r + ' ' + r + ' 0 0 1 ';
-        return 'M' + radius + ' ' + inset + 'H' + (width - radius) +
-          arc + (width - radius) + ' ' + (height - inset) + 'H' + radius +
-          arc + radius + ' ' + inset + 'Z';
-      }
-      let d = 'M' + trailing + ' ' + inset;
-      for (let i = 1; i < 40; i++) {
-        const angle = Math.PI * i / 40;
-        const y = -r * Math.cos(angle);
-        let low = r * Math.sin(angle), high = low + lag + blend;
-        for (let n = 0; n < 10; n++) {
-          const x = (low + high) / 2;
-          const a = Math.hypot(x, y) - r;
-          const b = Math.hypot(x - lag, y) - drop + inset;
-          if (smoothUnion(a, b, blend) < 0) low = x;
-          else high = x;
-        }
-        d += 'L' + (trailing + direction * low).toFixed(2) + ' ' + (radius + y).toFixed(2);
-      }
-      return d + 'L' + trailing + ' ' + (height - inset) + 'H' + leading +
-        'A' + r + ' ' + r + ' 0 0 ' + Number(!reverse) + ' ' + leading + ' ' + inset + 'Z';
-    }
-    const path = contour(0);
-    selection.style.clipPath = flowing ? 'path("' + path + '")' : '';
-    rim.style.clipPath = 'path(evenodd, "' + path + contour(rimWidth) + '")';
-    return extra;
-  }
-
-  function paintSelection() {
-    if (!tabWidth) return;
-    const depth = Math.max(0, lift.value);
-    const speed = clamp(slide.velocity / 950, -1, 1);
-    const travel = Math.abs(speed);
-    const center = slide.value + tabWidth / 2;
-    // Open wider between tabs, then settle clear of the neighbouring label.
-    const between = Math.sin(Math.PI * (slide.value - firstLeft) / tabWidth) ** 2;
-    const span = pressedWidth + (travelWidth - pressedWidth) * between;
-    const width = tabWidth * (1 + .025 * Math.abs(speed)) + (span - tabWidth) * depth;
-    const height = tabHeight + (pressedHeight - tabHeight) * depth;
-    const tail = liquidOutline(width, height, speed);
-    const left = center - width / 2 - (speed > 0 ? tail : 0);
-    nav.style.setProperty('--lift', depth.toFixed(3));
-    nav.style.setProperty('--lens-left', left + 'px');
-    nav.style.setProperty('--lens-width', width + tail + 'px');
-    nav.style.setProperty('--lens-height', height + 'px');
-
-    // The buttons stay in one fixed grid. Move the displacement field over
-    // their pixels, never a second row of text or a translated icon.
-    const bending = (depth > .08 && between > .008) || Math.abs(speed) > .045;
-    nav.classList.toggle('bending', bending);
-    if (bending) {
-      bevel.setAttribute('x', left);
-      bevel.setAttribute('y', (railHeight - height) / 2);
-      bevel.setAttribute('width', width + tail);
-      bevel.setAttribute('height', height);
-    }
-    for (const [i, tab] of visibleTabs.entries()) {
-      const dx = Math.abs(slide.value - firstLeft - i * tabWidth);
-      const coverage = clamp((width / 2 - dx) / (tabWidth * .23) + .5, 0, 1);
-      tab.style.setProperty('--coverage', coverage.toFixed(3));
-      tab.style.setProperty('--tint', (coverage * 100).toFixed(1) + '%');
-      tab.classList.toggle('selected', coverage > .5);
-    }
-
-    const light = .68 * depth + .22 * travel + contactLight;
-    const reflection = 30 + 40 * center / railWidth + 14 * speed;
-    selection.style.setProperty('--reflection-x', reflection.toFixed(1) + '%');
-    selection.style.setProperty('--side-power', (depth * (.58 + .42 * travel)).toFixed(3));
-    selection.style.setProperty('--glint-power', clamp(light, 0, 1).toFixed(3));
-    selection.style.setProperty('--glint-angle', ((center / railWidth - .5) * 32 + speed * 16).toFixed(2) + 'deg');
-  }
-  function step(spring, dt, tuning) {
-    advance(spring, dt, tuning);
-    if (Math.abs(spring.value - spring.target) > .01 || Math.abs(spring.velocity) > .1) return true;
-    spring.value = spring.target;
-    spring.velocity = 0;
-    return false;
-  }
-  function positionRail() {
-    // Translate a single layer on physical pixel boundaries so the label
-    // baselines, optical map and contour travel together without resampling.
-    const y = Math.round(pull.value * devicePixelRatio) / devicePixelRatio;
-    nav.style.translate = y ? '0 ' + y + 'px' : '';
-    queueSamples();
-  }
-  function resistedPull(dy, bounds) {
-    // 42% initial travel, smoothly approaching the available screen space.
-    const room = dy < 0 ? bounds.top : innerHeight - bounds.bottom;
-    const overflow = Math.max(pressedHeight - railHeight, 0) / 2;
-    const limit = clamp(room - overflow - 2, 0, railHeight * .82);
-    if (!limit) return 0;
-    return Math.sign(dy) * limit * -Math.expm1(-.42 * Math.abs(dy) / limit);
-  }
-  function tick(now) {
-    const elapsed = clamp((now - springTime) / 1000, 0, .5);
-    const dt = Math.min(elapsed, .08);
-    springTime = now;
-    const moving = step(slide, dt, swipe?.dragging ? follow : slide);
-    const rising = step(lift, dt);
-    const previousY = pull.value;
-    // The closed-form spring can catch up even after a slow compositor frame.
-    const pulling = step(pull, elapsed, swipe ? trackingY : pull);
-    if (pull.value !== previousY) positionRail();
-    contactLight *= Math.exp(-dt / .085);
-    if (contactLight < .003) contactLight = 0;
-    springFrame = moving || rising || pulling || contactLight ? requestAnimationFrame(tick) : 0;
-    paintSelection();
-  }
-  function wakeSpring() {
-    if (springFrame) return;
-    springTime = performance.now();
-    springFrame = requestAnimationFrame(tick);
-  }
-  function moveLens(link, snap = false) {
-    slide.target = link.offsetLeft;
-    lift.target = swipe && !reduced.matches ? 1 : 0;
-    if (snap || reduced.matches || document.hidden) {
-      cancelAnimationFrame(springFrame);
-      if (pull.value || pull.target || pull.velocity) {
-        pull.value = pull.target = pull.velocity = 0;
-        positionRail();
-      }
-      slide.value = slide.target;
-      lift.value = lift.target;
-      contactLight = lift.velocity = slide.velocity = springFrame = 0;
-      paintSelection();
-      return;
-    }
-    slide.velocity = clamp(slide.velocity, -900, 900);
-    wakeSpring();
-  }
-  let bottomDock = false, edgeAmount = 0;
+  const stage = nav.querySelector('.glass-stage');
+  let navigation, active, edgeAmount = 0;
+  let bottomDock = nav.getBoundingClientRect().top > innerHeight / 2;
   function updateSection() {
     // Let the edge dissolve at the page boundaries, especially next to
     // the mobile scroll link and footer credits.
@@ -438,94 +212,13 @@
       if (link === active) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
-    if (!swipe) moveLens(active);
+    navigation?.sync();
   }
   updateSection();
   window.addEventListener('scroll', updateSection, { passive: true });
-  function placeSelection() {
-    tabWidth = home.offsetWidth;
-    tabHeight = home.offsetHeight;
-    firstLeft = home.offsetLeft;
-    railWidth = nav.offsetWidth || 1;
-    railHeight = nav.offsetHeight;
-    const bounds = nav.parentElement.getBoundingClientRect();
-    bottomDock = bounds.top > innerHeight / 2;
-    const margin = bottomDock ? innerHeight - bounds.bottom : bounds.top;
-    const available = tabWidth + innerWidth - railWidth + 2 * firstLeft - 8;
-    pressedWidth = Math.min(available, tabWidth * 1.36);
-    travelWidth = 1.41 * tabWidth;
-    pressedHeight = Math.min(railHeight * 1.265, railHeight + 2 * Math.max(0, margin - 2));
-    const texture = lensTexture(travelWidth, pressedHeight, true);
-    if (texture) bevel.setAttribute('href', texture.url);
-    bevel.parentNode.querySelector('feDisplacementMap').setAttribute('scale', pressedHeight * .18);
-    visibleTabs = tabs.filter(tab => !tab.hidden);
+  window.addEventListener('resize', () => {
+    bottomDock = nav.getBoundingClientRect().top > innerHeight / 2;
     updateSection();
-    moveLens(active, true);
-    nav.classList.add('measured');
-  }
-  new ResizeObserver(placeSelection).observe(nav);
-  reduced.addEventListener('change', () => requestAnimationFrame(placeSelection));
-
-  // Move the glass independently of each tab’s fixed hit area.
-  nav.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0 || swipe || !tabWidth) return;
-    const dx = event.clientX - nav.getBoundingClientRect().left - firstLeft;
-    const link = event.target.closest('a, button') ||
-      visibleTabs[clamp(Math.floor(dx / tabWidth), 0, visibleTabs.length - 1)];
-    swipe = { id: event.pointerId, start: event.clientX, startY: event.clientY,
-      bounds: nav.parentElement.getBoundingClientRect(), link, target: link };
-    link.setPointerCapture(event.pointerId);
-    contactLight = .23;
-    nav.classList.toggle('lifted', !reduced.matches);
-    moveLens(link);
-  });
-  nav.addEventListener('pointermove', event => {
-    if (swipe?.id !== event.pointerId) return;
-    const dx = event.clientX - swipe.start;
-    const dy = event.clientY - swipe.startY;
-    if (!swipe.dragging && Math.hypot(dx, dy) < 6) return;
-    swipe.dragging = true;
-    if (!reduced.matches) pull.target = resistedPull(dy, swipe.bounds);
-    // A vertical tug may start on any control without activating it.
-    if (Math.abs(dx) >= Math.max(6, Math.min(tabWidth * .4, Math.abs(dy) * .45))) {
-      swipe.horizontal = true;
-    }
-    // Hit testing follows the finger, even if the glass is still catching up.
-    slide.target = clamp(swipe.link.offsetLeft + dx, home.offsetLeft, visibleTabs.at(-1).offsetLeft);
-    swipe.target = visibleTabs.reduce((best, tab) =>
-      Math.abs(tab.offsetLeft - slide.target) < Math.abs(best.offsetLeft - slide.target) ? tab : best);
-    if (reduced.matches) {
-      slide.value = slide.target;
-      paintSelection();
-    } else wakeSpring();
-  });
-  function finishSwipe(event) {
-    if (swipe?.id !== event.pointerId) return;
-    const { target, dragging, horizontal } = swipe;
-    pull.target = 0;
-    pull.velocity = clamp(pull.velocity, -240, 240);
-    swipe = null;
-    nav.classList.remove('lifted');
-    const local = (!dragging || horizontal) && (target === home || target === lab) && event.type === 'pointerup';
-    moveLens(local ? target : active);
-    if (dragging && event.type === 'pointerup') {
-      // External navigation and replay require a deliberate tap, never a swipe.
-      if (local) target.click();
-      const cancel = e => {
-        if (e.detail) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-        }
-      };
-      nav.addEventListener('click', cancel, {capture: true, once: true});
-      setTimeout(() => nav.removeEventListener('click', cancel, true), 200);
-    }
-  }
-  nav.addEventListener('pointerup', finishSwipe);
-  nav.addEventListener('pointercancel', finishSwipe);
-  nav.addEventListener('lostpointercapture', finishSwipe);
-  window.addEventListener('blur', () => {
-    if (swipe) finishSwipe({type: 'pointercancel', pointerId: swipe.id});
   });
 
   // Use a native backdrop where supported. For other engines, feed the same
@@ -542,9 +235,9 @@
   const resizeGlass = new ResizeObserver(entries => {
     for (const {target} of entries) prepareGlass(target);
   });
-  function lensTexture(w, h, tabLens = false) {
+  function lensTexture(w, h) {
     const scale = Math.min(2, devicePixelRatio);
-    const map = displacementMap(w, h, h/2, 'pill', scale, tabLens);
+    const map = displacementMap(w, h, h/2, 'pill', scale);
     const data = document.createElement('canvas');
     data.width = map.width;
     data.height = map.height;
@@ -650,59 +343,32 @@
   }
   const frames = new Map();
   const overlaps = (a,b) => a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
-  // Reuse the artwork pass at a much smaller resolution for contrast.
-  // Keep the probe separate from the tinted glass so it cannot feed back.
-  const probe = document.createElement('canvas').getContext('2d', {willReadFrequently:true});
   const headings = [...document.querySelectorAll('.studies button, .lab-head h2, .roles li, .credits > *')];
   const identity = document.querySelector('.identity');
   const studies = document.querySelector('.studies');
-  const columns = 12;
-  let lastProbe = 0;
-  function adaptContrast(box) {
+  function drawHeadings(ctx, box) {
     for (const node of headings) {
       const rect = node.getBoundingClientRect();
       if (!overlaps(box, rect)) continue;
       const style = getComputedStyle(node);
-      probe.fillStyle = style.color;
-      probe.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
-      probe.textBaseline = 'middle';
-      probe.globalAlpha = Number(getComputedStyle(node.closest('.identity, .studies') || node).opacity);
-      probe.fillText(node.lastChild.textContent.trim(), rect.left, rect.top + rect.height / 2, rect.width);
+      ctx.fillStyle = style.color;
+      ctx.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+      ctx.textBaseline = 'middle';
+      ctx.globalAlpha = Number(getComputedStyle(node.closest('.identity, .studies') || node).opacity);
+      ctx.fillText(node.lastChild.textContent.trim(), rect.left, rect.top + rect.height / 2, rect.width);
     }
-    probe.globalAlpha = 1;
-    const {width, height} = probe.canvas;
-    const pixels = probe.getImageData(0, 0, width, height).data;
-    visibleTabs.forEach((tab, i) => {
-      let sum = 0;
-      // Sample the icon and caption, excluding the gaps between tabs.
-      for (let y = 1; y < height - 1; y++) {
-        for (let x = 2; x < columns - 2; x++) {
-          const p = 4 * (y * width + i * columns + x);
-          sum += (.213 * pixels[p] + .715 * pixels[p+1] + .072 * pixels[p+2]) * pixels[p+3];
-        }
-      }
-      const light = sum / ((height - 2) * (columns - 4) * 255 * 255);
-      // Different on/off thresholds prevent shimmering on moving chrome.
-      const bright = light > (tab.classList.contains('bright') ? .43 : .56);
-      const lit = light > (tab.classList.contains('lit') ? .075 : .14);
-      tab.classList.toggle('bright', bright);
-      tab.classList.toggle('lit', lit);
-    });
+    ctx.globalAlpha = 1;
   }
-  function paintSample(surface, contrast = false) {
-    const {ctx:buffer, w, h, scale} = surfaces.get(surface);
-    const ctx = contrast ? probe : buffer;
+  function paintSample(surface) {
+    const {ctx, w, h, scale} = surfaces.get(surface);
     if (!ctx || !w || !surface.offsetWidth || (surface === scrollEdge && !edgeAmount)) return;
-    if (contrast && ctx.canvas.width !== visibleTabs.length * columns) {
-      ctx.canvas.width = visibleTabs.length * columns;
-      ctx.canvas.height = 10;
-    }
+    const dock = surface === stage;
     const zoom = surface === loupe ? 1.42 : 1;
     const box = surface.getBoundingClientRect();
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
-    ctx.setTransform(contrast ? ctx.canvas.width/w : scale,0,0,contrast ? ctx.canvas.height/h : scale,0,0);
-    if (contrast) {
+    ctx.setTransform(dock ? ctx.canvas.width/w : scale,0,0,dock ? ctx.canvas.height/h : scale,0,0);
+    if (dock) {
       for (const background of [document.documentElement, document.body]) {
         ctx.fillStyle = getComputedStyle(background).backgroundColor;
         ctx.fillRect(0,0,w,h);
@@ -722,7 +388,7 @@
       if (!overlaps(box,rect)) continue;
       if (edge) clearArt(rect);
       ctx.fillStyle = '#fff';
-      if ((contrast || edge) && svg.parentNode === word) ctx.globalAlpha = Number(getComputedStyle(identity).opacity);
+      if ((dock || edge) && svg.parentNode === word) ctx.globalAlpha = Number(getComputedStyle(identity).opacity);
       for (const {node,path,x} of paths) {
         const m = node.getScreenCTM();
         if (!m) continue;
@@ -740,13 +406,13 @@
       const isZero = canvas === renderers[0];
       const liveFrame = canvas.parentNode.classList.contains('live') && frames.get(canvas)?.canvas;
       const image = liveFrame || (isZero ? stillZero : studyImage(canvas.parentNode.dataset.mode || 0));
-      if (!liveFrame && (!image.naturalWidth || (contrast && location.protocol === 'file:'))) continue;
+      if (!liveFrame && !image.naturalWidth) continue;
       if (edge && !isZero) clearArt(rect);
-      if (contrast || edge) ctx.globalAlpha = Number(getComputedStyle(isZero ? identity : canvas.parentNode).opacity);
+      if (dock || edge) ctx.globalAlpha = Number(getComputedStyle(isZero ? identity : canvas.parentNode).opacity);
       ctx.drawImage(image,rect.left,rect.top,rect.width,rect.height);
       ctx.globalAlpha = 1;
     }
-    if (contrast) adaptContrast(box);
+    if (dock) drawHeadings(ctx, box);
   }
   // Some WebKit compositors accept masked backdrop filters but don't draw
   // them. Reuse the artwork crop for a low-resolution soft edge there.
@@ -763,8 +429,35 @@
     resizeEdge();
     window.addEventListener('resize', resizeEdge);
   }
-  // Reading only the two artwork canvases avoids snapshots of the document.
-  const samples = [...surfaces.keys()].filter(element => element === nav || (element !== loupe && surfaces.get(element).ctx));
+  // Provide the WebGL2 shader with a live crop in viewport coordinates.
+  // A separate canvas prevents the glass from sampling its own output.
+  const backdrop = document.createElement('canvas');
+  const context = backdrop.getContext('2d', {alpha: false});
+  function renderBackdrop(width, height) {
+    if (backdrop.width !== width) backdrop.width = width;
+    if (backdrop.height !== height) backdrop.height = height;
+    const {width: w, height: h} = stage.getBoundingClientRect();
+    surfaces.set(stage, {ctx: context, w, h});
+    paintSample(stage);
+    return backdrop;
+  }
+  if (context && location.protocol !== 'file:') {
+    import('./navigation.js?v=13').then(({mountNavigation}) => {
+      navigation = mountNavigation(nav, {element: stage, render: renderBackdrop});
+      queueSamples();
+    }).catch(error => console.warn('Using HTML navigation.', error));
+  }
+  const samples = [...surfaces.keys()].filter(element => element !== loupe && surfaces.get(element).ctx);
+  samples.push(stage);
+  let backdropFrame = 0;
+  function refreshSurface(surface) {
+    if (surface !== stage) return paintSample(surface);
+    // Coalesce scroll and artwork events into one texture upload per frame.
+    if (!backdropFrame) backdropFrame = requestAnimationFrame(() => {
+      backdropFrame = 0;
+      navigation?.refresh();
+    });
+  }
   let sampling = [], refreshFrame;
   function locateSamples() {
     refreshFrame = 0;
@@ -772,11 +465,12 @@
     const previous = sampling;
     sampling = samples.filter(surface => {
       if (surface === scrollEdge && !edgeAmount) return false;
+      if (surface === stage && !navigation?.ready) return false;
       const rect = surface.getBoundingClientRect();
-      return art.some(box => overlaps(rect,box));
+      return art.some(box => overlaps(rect,box)) ||
+        (surface === stage && headings.some(node => overlaps(rect, node.getBoundingClientRect())));
     });
-    for (const surface of new Set([...previous,...sampling])) paintSample(surface);
-    paintSample(nav, true);
+    for (const surface of new Set([...previous, ...sampling])) refreshSurface(surface);
   }
   function queueSamples() {
     if (samples.length && !refreshFrame) refreshFrame = requestAnimationFrame(locateSamples);
@@ -794,20 +488,13 @@
       const visible = sampling.filter(s => overlaps(bounds, s.getBoundingClientRect()));
       const underLoupe = magnifying && overlaps(bounds, loupe.getBoundingClientRect());
       if (!visible.length && !underLoupe) return;
-      const measure = visible.includes(nav) && performance.now() - lastProbe >= 72;
-      const probeOnly = native && !underLoupe;
-      if (probeOnly && !measure) return;
       if (!frames.has(canvas)) frames.set(canvas, document.createElement('canvas').getContext('2d'));
       const copy = frames.get(canvas);
-      const size = probeOnly ? 64 : canvas.width;
+      const size = canvas.width;
       if (copy.canvas.width !== size) copy.canvas.width = copy.canvas.height = size;
       copy.clearRect(0,0,size,size);
       copy.drawImage(canvas,0,0,size,size);
-      for (const surface of visible) paintSample(surface);
-      if (measure) {
-        lastProbe = performance.now();
-        paintSample(nav, true);
-      }
+      for (const surface of visible) refreshSurface(surface);
       if (underLoupe) paintSample(loupe);
     });
   }
