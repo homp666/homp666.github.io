@@ -46,11 +46,11 @@
   }
 
   /** R/G encode the sampling offset. Each channel's neutral value is 128. */
-  function displacementMap(width, height, radius, shape, resolution = 1) {
+  function displacementMap(width, height, radius, shape, resolution = 1, tabLens = false) {
     const w = Math.max(1, Math.round(width * resolution));
     const h = Math.max(1, Math.round(height * resolution));
     const pixels = new Uint8ClampedArray(w * h * 4);
-    const bevel = Math.min(32, Math.min(width, height) * 0.16);
+    const bevel = Math.min(32, Math.min(width, height) * (tabLens ? .235 : .16));
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const px = (x + 0.5) / w * width - width / 2;
@@ -60,13 +60,16 @@
         const gy = distance(px, py + 0.5, width, height, radius, shape) - distance(px, py - 0.5, width, height, radius, shape);
         const length = Math.hypot(gx, gy) || 1;
         const t = clamp(-sdf / bevel, 0, 1);
-        const curvature = Math.pow(1 - t * t * (3 - 2 * t), 1.65);
+        const falloff = 1 - t * t * (3 - 2 * t);
+        const curvature = Math.pow(falloff, 1.65);
         const inside = sdf <= 0 ? 1 : 0;
         const index = (y * w + x) * 4;
         pixels[index] = 128 - gx / length * curvature * inside * 127;
         pixels[index + 1] = 128 - gy / length * curvature * inside * 127;
-        // Blue is zero outside, 127 in the clear center and 255 at the rim.
-        pixels[index + 2] = inside * (127 + 128 * (1 - t * t * (3 - 2 * t)));
+        // Blue packs the aperture and diffusion mask. The horizontal normal
+        // favours the curved sides, keeping the flat middle optically clear.
+        const side = Math.abs(gx / length);
+        pixels[index + 2] = tabLens ? inside * (127 + 128 * falloff * side) : 128;
         pixels[index + 3] = 255;
       }
     }
@@ -253,11 +256,14 @@
   let active, swipe, springFrame, springTime;
   let visibleTabs = tabs.filter(tab => !tab.hidden);
   const slide = { value: 0, target: 0, velocity: 0, stiffness: 440, damping: 32 };
-  // Critical damping follows a steady drag about 45ms behind the pointer.
-  const follow = { stiffness: 44 * 44, damping: 88 };
+  // A critically damped spring trails a steady drag by 2 / frequency seconds.
+  const frequency = 2 / .09;
+  const follow = { stiffness: frequency ** 2, damping: 2 * frequency };
   const lift = { value: 0, target: 0, velocity: 0, stiffness: 620, damping: 36 };
   const bevel = document.querySelector('#tab-bevel feImage');
+  const sideBlur = document.querySelector('#tab-bevel feGaussianBlur');
   const rim = selection.querySelector('.prism');
+  const rimWidth = .72;
   let tabWidth = 0, tabHeight = 0, firstLeft = 0, railWidth = 1, railHeight = 1;
   let pressedWidth, travelWidth, pressedHeight, contactLight = 0;
 
@@ -270,16 +276,12 @@
 
   // A small drop lags behind the travelling capsule. Only its trailing cap
   // changes shape. Trace that part of the zero contour, leaving the leading
-  // semicircle exact. Both the glass and its 1px glint follow the same field.
+  // semicircle exact. Both the glass and its highlight follow the same field.
   function liquidOutline(width, height, speed) {
     const flowing = Math.abs(speed) >= .045 && width > height;
     selection.classList.toggle('flowing', flowing);
-    if (!flowing) {
-      selection.style.clipPath = rim.style.clipPath = '';
-      return 0;
-    }
-    const radius = height / 2;
-    const lag = Math.abs(speed) * radius * .61;
+    const radius = Math.min(width, height) / 2;
+    const lag = flowing ? Math.abs(speed) * radius * .57 : 0;
     const drop = radius * .74, blend = radius * .26;
     const extra = -smoothUnion(0, radius - lag - drop, blend);
     const reverse = speed > 0;
@@ -288,6 +290,12 @@
     const direction = reverse ? -1 : 1;
     function contour(inset) {
       const r = radius - inset;
+      if (!flowing) {
+        const arc = 'A' + r + ' ' + r + ' 0 0 1 ';
+        return 'M' + radius + ' ' + inset + 'H' + (width - radius) +
+          arc + (width - radius) + ' ' + (height - inset) + 'H' + radius +
+          arc + radius + ' ' + inset + 'Z';
+      }
       let d = 'M' + trailing + ' ' + inset;
       for (let i = 1; i < 40; i++) {
         const angle = Math.PI * i / 40;
@@ -306,8 +314,8 @@
         'A' + r + ' ' + r + ' 0 0 ' + Number(!reverse) + ' ' + leading + ' ' + inset + 'Z';
     }
     const path = contour(0);
-    selection.style.clipPath = 'path("' + path + '")';
-    rim.style.clipPath = 'path(evenodd, "' + path + contour(1) + '")';
+    selection.style.clipPath = flowing ? 'path("' + path + '")' : '';
+    rim.style.clipPath = 'path(evenodd, "' + path + contour(rimWidth) + '")';
     return extra;
   }
 
@@ -315,6 +323,7 @@
     if (!tabWidth) return;
     const depth = Math.max(0, lift.value);
     const speed = clamp(slide.velocity / 950, -1, 1);
+    const travel = Math.abs(speed);
     const center = slide.value + tabWidth / 2;
     // Open wider between tabs, then settle clear of the neighbouring label.
     const between = Math.sin(Math.PI * (slide.value - firstLeft) / tabWidth) ** 2;
@@ -337,6 +346,9 @@
       bevel.setAttribute('y', (railHeight - height) / 2);
       bevel.setAttribute('width', width + tail);
       bevel.setAttribute('height', height);
+      // Filter the sampled bevel only. The original glyphs stay in one grid.
+      const blur = clamp(railHeight * .027, 1.65, 2.35) + .65 * travel;
+      sideBlur.setAttribute('stdDeviation', blur.toFixed(2) + ' ' + (blur * .72).toFixed(2));
     }
     for (const [i, tab] of visibleTabs.entries()) {
       const dx = Math.abs(slide.value - firstLeft - i * tabWidth);
@@ -346,7 +358,10 @@
       tab.classList.toggle('selected', coverage > .5);
     }
 
-    const light = .87 * depth + .25 * Math.abs(speed) + contactLight;
+    const light = .68 * depth + .22 * travel + contactLight;
+    const reflection = 30 + 40 * center / railWidth + 14 * speed;
+    selection.style.setProperty('--reflection-x', reflection.toFixed(1) + '%');
+    selection.style.setProperty('--side-power', (depth * (.58 + .42 * travel)).toFixed(3));
     selection.style.setProperty('--glint-power', clamp(light, 0, 1).toFixed(3));
     selection.style.setProperty('--glint-angle', ((center / railWidth - .5) * 32 + speed * 16).toFixed(2) + 'deg');
   }
@@ -414,12 +429,12 @@
     bottomDock = bounds.top > innerHeight / 2;
     const margin = bottomDock ? innerHeight - bounds.bottom : bounds.top;
     const available = tabWidth + innerWidth - railWidth + 2 * firstLeft - 8;
-    pressedWidth = Math.min(available, tabWidth * 1.42);
-    travelWidth = 1.5 * tabWidth;
-    pressedHeight = Math.min(tabHeight * 1.64, railHeight + 2 * Math.max(0, margin - 2));
-    const texture = lensTexture(travelWidth, pressedHeight);
+    pressedWidth = Math.min(available, tabWidth * 1.36);
+    travelWidth = 1.41 * tabWidth;
+    pressedHeight = Math.min(railHeight * 1.265, railHeight + 2 * Math.max(0, margin - 2));
+    const texture = lensTexture(travelWidth, pressedHeight, true);
     if (texture) bevel.setAttribute('href', texture.url);
-    bevel.parentNode.querySelector('feDisplacementMap').setAttribute('scale', pressedHeight * .17);
+    bevel.parentNode.querySelector('feDisplacementMap').setAttribute('scale', pressedHeight * .13);
     visibleTabs = tabs.filter(tab => !tab.hidden);
     updateSection();
     moveLens(active, true);
@@ -492,9 +507,9 @@
   const resizeGlass = new ResizeObserver(entries => {
     for (const {target} of entries) prepareGlass(target);
   });
-  function lensTexture(w, h) {
+  function lensTexture(w, h, tabLens = false) {
     const scale = Math.min(2, devicePixelRatio);
-    const map = displacementMap(w, h, h/2, 'pill', scale);
+    const map = displacementMap(w, h, h/2, 'pill', scale, tabLens);
     const data = document.createElement('canvas');
     data.width = map.width;
     data.height = map.height;

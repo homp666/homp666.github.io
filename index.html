@@ -8,10 +8,10 @@
   <title>h0mp — Developer</title>
   <link rel="icon" href="./mark.svg?v=2" type="image/svg+xml">
   <link rel="preload" href="./zero.webp" as="image">
-  <link rel="stylesheet" href="./style.css?v=10">
+  <link rel="stylesheet" href="./style.css?v=11">
   <script>if (!location.hash) document.documentElement.classList.add('starting');</script>
   <script src="./stars.js?v=8" defer></script>
-  <script src="./main.js?v=10" defer></script>
+  <script src="./main.js?v=11" defer></script>
   <script src="./chrome.js?v=7" defer></script>
   <script src="./sound.js" defer></script>
 </head>
@@ -28,15 +28,17 @@
         <feImage preserveAspectRatio="none" result="map"/>
         <feColorMatrix in="map" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 2 0 0" result="aperture"/>
         <feColorMatrix in="map" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 2 0 -1" result="lip"/>
-        <feDisplacementMap in="SourceGraphic" in2="map" scale="17" xChannelSelector="R" yChannelSelector="G"/>
-        <feGaussianBlur stdDeviation=".55"/>
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="12" xChannelSelector="R" yChannelSelector="G"/>
+        <feGaussianBlur stdDeviation="2 1.45"/>
         <feComposite in2="lip" operator="in" result="refracted"/>
         <feComposite in="SourceGraphic" in2="lip" operator="out" result="sharp"/>
         <feComposite in="sharp" in2="refracted" operator="arithmetic" k2="1" k3="1" result="glass"/>
-        <feFlood flood-color="#16a4ff"/>
+        <feFlood flood-color="#398bff"/>
         <feComposite in2="glass" operator="in"/>
         <feComposite in2="aperture" operator="in" result="inside"/>
-        <feComposite in="SourceGraphic" in2="aperture" operator="out"/>
+        <!-- Keep the real labels coloured as a fallback while WebKit redraws. -->
+        <feColorMatrix in="SourceGraphic" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/>
+        <feComposite in2="aperture" operator="out"/>
         <feComposite in2="inside" operator="arithmetic" k2="1" k3="1"/>
       </filter>
       <filter id="edge-dispersion" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
@@ -55,6 +57,7 @@
   <div class="dock">
     <nav class="glass crystal" aria-label="Main">
       <div class="selection" aria-hidden="true">
+        <div class="side-blur"></div>
         <div class="prism"><div class="glint"></div></div>
       </div>
       <div class="tab-row tabs">
