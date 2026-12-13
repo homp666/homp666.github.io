@@ -7,8 +7,7 @@ A personal portfolio website built to conveniently showcase my projects, web app
 * **Project Showcase & Playground:** Organized for effortless browsing and live demonstration of my work, with clear descriptions of each project's functionality.
 * **Safe & Open Source:** This software is completely safe, transparent, and contains no malicious code. Built purely with clean HTML, CSS, and JavaScript.
 
-Live Site: [homp666.github.io](https://github.io) <3
-
+Live Site: https://homp666.github.io/ <3
 ---
 
 # h0mp — Портфолио креативного разработчика
@@ -20,4 +19,4 @@ Live Site: [homp666.github.io](https://github.io) <3
 * **Витрина проектов и Playground:** Продуманная структура для удобного просмотра и живой демонстрации моих разработок с понятным описанием их функций.
 * **Безопасность и открытость:** Данное программное обеспечение полностью безопасно, прозрачно и не содержит вредоносного кода. Написано на чистых HTML, CSS и JavaScript.
 
-Открыть сайт: [homp666.github.io](https://github.io) <3
+Открыть сайт: https://homp666.github.io/ <3
