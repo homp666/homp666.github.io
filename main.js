@@ -50,7 +50,7 @@
     const w = Math.max(1, Math.round(width * resolution));
     const h = Math.max(1, Math.round(height * resolution));
     const pixels = new Uint8ClampedArray(w * h * 4);
-    const bevel = Math.min(32, Math.min(width, height) * (tabLens ? .235 : .16));
+    const bevel = Math.min(32, Math.min(width, height) * (tabLens ? .17 : .16));
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const px = (x + 0.5) / w * width - width / 2;
@@ -61,15 +61,16 @@
         const length = Math.hypot(gx, gy) || 1;
         const t = clamp(-sdf / bevel, 0, 1);
         const falloff = 1 - t * t * (3 - 2 * t);
-        const curvature = Math.pow(falloff, 1.65);
+        // The cubic reaches its peak one third of the way into the bevel.
+        // Pin both ends to the original glyph so the edge never splits in two.
+        const curvature = tabLens
+          ? 4 * t * (1 - t) ** 2 * (.35 + .65 * Math.abs(gx / length))
+          : Math.pow(falloff, 1.65);
         const inside = sdf <= 0 ? 1 : 0;
         const index = (y * w + x) * 4;
         pixels[index] = 128 - gx / length * curvature * inside * 127;
         pixels[index + 1] = 128 - gy / length * curvature * inside * 127;
-        // Blue packs the aperture and diffusion mask. The horizontal normal
-        // favours the curved sides, keeping the flat middle optically clear.
-        const side = Math.abs(gx / length);
-        pixels[index + 2] = tabLens ? inside * (127 + 128 * falloff * side) : 128;
+        pixels[index + 2] = tabLens ? 255 * clamp(.5 - sdf * resolution, 0, 1) : 128;
         pixels[index + 3] = 255;
       }
     }
@@ -260,8 +261,9 @@
   const frequency = 2 / .09;
   const follow = { stiffness: frequency ** 2, damping: 2 * frequency };
   const lift = { value: 0, target: 0, velocity: 0, stiffness: 620, damping: 36 };
+  const pull = { value: 0, target: 0, velocity: 0, stiffness: 410, damping: 26 };
+  const trackingY = { stiffness: 900, damping: 60 };
   const bevel = document.querySelector('#tab-bevel feImage');
-  const sideBlur = document.querySelector('#tab-bevel feGaussianBlur');
   const rim = selection.querySelector('.prism');
   const rimWidth = .72;
   let tabWidth = 0, tabHeight = 0, firstLeft = 0, railWidth = 1, railHeight = 1;
@@ -346,9 +348,6 @@
       bevel.setAttribute('y', (railHeight - height) / 2);
       bevel.setAttribute('width', width + tail);
       bevel.setAttribute('height', height);
-      // Filter the sampled bevel only. The original glyphs stay in one grid.
-      const blur = clamp(railHeight * .027, 1.65, 2.35) + .65 * travel;
-      sideBlur.setAttribute('stdDeviation', blur.toFixed(2) + ' ' + (blur * .72).toFixed(2));
     }
     for (const [i, tab] of visibleTabs.entries()) {
       const dx = Math.abs(slide.value - firstLeft - i * tabWidth);
@@ -372,14 +371,34 @@
     spring.velocity = 0;
     return false;
   }
+  function positionRail() {
+    // Translate a single layer on physical pixel boundaries so the label
+    // baselines, optical map and contour travel together without resampling.
+    const y = Math.round(pull.value * devicePixelRatio) / devicePixelRatio;
+    nav.style.translate = y ? '0 ' + y + 'px' : '';
+    queueSamples();
+  }
+  function resistedPull(dy, bounds) {
+    // 42% initial travel, smoothly approaching the available screen space.
+    const room = dy < 0 ? bounds.top : innerHeight - bounds.bottom;
+    const overflow = Math.max(pressedHeight - railHeight, 0) / 2;
+    const limit = clamp(room - overflow - 2, 0, railHeight * .82);
+    if (!limit) return 0;
+    return Math.sign(dy) * limit * -Math.expm1(-.42 * Math.abs(dy) / limit);
+  }
   function tick(now) {
-    const dt = clamp((now - springTime) / 1000, 0, .08);
+    const elapsed = clamp((now - springTime) / 1000, 0, .5);
+    const dt = Math.min(elapsed, .08);
     springTime = now;
     const moving = step(slide, dt, swipe?.dragging ? follow : slide);
     const rising = step(lift, dt);
+    const previousY = pull.value;
+    // The closed-form spring can catch up even after a slow compositor frame.
+    const pulling = step(pull, elapsed, swipe ? trackingY : pull);
+    if (pull.value !== previousY) positionRail();
     contactLight *= Math.exp(-dt / .085);
     if (contactLight < .003) contactLight = 0;
-    springFrame = moving || rising || contactLight ? requestAnimationFrame(tick) : 0;
+    springFrame = moving || rising || pulling || contactLight ? requestAnimationFrame(tick) : 0;
     paintSelection();
   }
   function wakeSpring() {
@@ -392,6 +411,10 @@
     lift.target = swipe && !reduced.matches ? 1 : 0;
     if (snap || reduced.matches || document.hidden) {
       cancelAnimationFrame(springFrame);
+      if (pull.value || pull.target || pull.velocity) {
+        pull.value = pull.target = pull.velocity = 0;
+        positionRail();
+      }
       slide.value = slide.target;
       lift.value = lift.target;
       contactLight = lift.velocity = slide.velocity = springFrame = 0;
@@ -425,7 +448,7 @@
     firstLeft = home.offsetLeft;
     railWidth = nav.offsetWidth || 1;
     railHeight = nav.offsetHeight;
-    const bounds = nav.getBoundingClientRect();
+    const bounds = nav.parentElement.getBoundingClientRect();
     bottomDock = bounds.top > innerHeight / 2;
     const margin = bottomDock ? innerHeight - bounds.bottom : bounds.top;
     const available = tabWidth + innerWidth - railWidth + 2 * firstLeft - 8;
@@ -434,7 +457,7 @@
     pressedHeight = Math.min(railHeight * 1.265, railHeight + 2 * Math.max(0, margin - 2));
     const texture = lensTexture(travelWidth, pressedHeight, true);
     if (texture) bevel.setAttribute('href', texture.url);
-    bevel.parentNode.querySelector('feDisplacementMap').setAttribute('scale', pressedHeight * .13);
+    bevel.parentNode.querySelector('feDisplacementMap').setAttribute('scale', pressedHeight * .18);
     visibleTabs = tabs.filter(tab => !tab.hidden);
     updateSection();
     moveLens(active, true);
@@ -449,7 +472,8 @@
     const dx = event.clientX - nav.getBoundingClientRect().left - firstLeft;
     const link = event.target.closest('a, button') ||
       visibleTabs[clamp(Math.floor(dx / tabWidth), 0, visibleTabs.length - 1)];
-    swipe = { id: event.pointerId, start: event.clientX, link, target: link };
+    swipe = { id: event.pointerId, start: event.clientX, startY: event.clientY,
+      bounds: nav.parentElement.getBoundingClientRect(), link, target: link };
     link.setPointerCapture(event.pointerId);
     contactLight = .23;
     nav.classList.toggle('lifted', !reduced.matches);
@@ -458,8 +482,14 @@
   nav.addEventListener('pointermove', event => {
     if (swipe?.id !== event.pointerId) return;
     const dx = event.clientX - swipe.start;
-    if (!swipe.dragging && Math.abs(dx) < 6) return;
+    const dy = event.clientY - swipe.startY;
+    if (!swipe.dragging && Math.hypot(dx, dy) < 6) return;
     swipe.dragging = true;
+    if (!reduced.matches) pull.target = resistedPull(dy, swipe.bounds);
+    // A vertical tug may start on any control without activating it.
+    if (Math.abs(dx) >= Math.max(6, Math.min(tabWidth * .4, Math.abs(dy) * .45))) {
+      swipe.horizontal = true;
+    }
     // Hit testing follows the finger, even if the glass is still catching up.
     slide.target = clamp(swipe.link.offsetLeft + dx, home.offsetLeft, visibleTabs.at(-1).offsetLeft);
     swipe.target = visibleTabs.reduce((best, tab) =>
@@ -471,10 +501,12 @@
   });
   function finishSwipe(event) {
     if (swipe?.id !== event.pointerId) return;
-    const { target, dragging } = swipe;
+    const { target, dragging, horizontal } = swipe;
+    pull.target = 0;
+    pull.velocity = clamp(pull.velocity, -240, 240);
     swipe = null;
     nav.classList.remove('lifted');
-    const local = (target === home || target === lab) && event.type === 'pointerup';
+    const local = (!dragging || horizontal) && (target === home || target === lab) && event.type === 'pointerup';
     moveLens(local ? target : active);
     if (dragging && event.type === 'pointerup') {
       // External navigation and replay require a deliberate tap, never a swipe.
@@ -492,6 +524,9 @@
   nav.addEventListener('pointerup', finishSwipe);
   nav.addEventListener('pointercancel', finishSwipe);
   nav.addEventListener('lostpointercapture', finishSwipe);
+  window.addEventListener('blur', () => {
+    if (swipe) finishSwipe({type: 'pointercancel', pointerId: swipe.id});
+  });
 
   // Use a native backdrop where supported. For other engines, feed the same
   // displacement filter a small live crop of the vectors and WebGL surfaces.

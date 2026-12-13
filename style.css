@@ -192,10 +192,11 @@ footer { padding: clamp(80px, 12vh, 200px) var(--gutter) 0; }
 .glass {
   --lift: 0;
   --inset: calc(var(--bar-height) * .071);
-  --shade: rgb(46 46 48 / 71%);
+  --shade: rgb(62 63 67 / 36%);
   --accent: #3286ff;
   height: var(--bar-height);
-  touch-action: pan-y pinch-zoom;
+  /* One-finger drags belong to the dock. The rest of the page scrolls normally. */
+  touch-action: pinch-zoom;
   text-shadow: 0 1px 2px #0003;
 }
 .glass::before, .glass::after {
@@ -204,6 +205,8 @@ footer { padding: clamp(80px, 12vh, 200px) var(--gutter) 0; }
 /* Keep the refraction texture and the rendered surface at the same scale. */
 .glass > .optics {
   scale: calc(1 + .045 * var(--lift)) calc(1 + .104 * var(--lift));
+  -webkit-backdrop-filter: blur(2.5px) saturate(130%) brightness(.82);
+  backdrop-filter: blur(2.5px) saturate(130%) brightness(.82);
 }
 .glass::before {
   background:
@@ -219,9 +222,9 @@ footer { padding: clamp(80px, 12vh, 200px) var(--gutter) 0; }
               linear-gradient(165deg, #ffffff50, #ffffff0e 38%, #ffffff0e 65%, #ffffff32);
 }
 .glass > .optics.native-map {
-  backdrop-filter: blur(1.5px) var(--refraction) saturate(147%) brightness(.79);
+  backdrop-filter: blur(1px) var(--refraction) saturate(138%) brightness(.82);
 }
-.glass .sample { filter: var(--refraction) blur(2.25px) brightness(.79); }
+.glass .sample { filter: var(--refraction) blur(1.4px) brightness(.82); }
 .tab-row {
   height: var(--bar-height);
   display: grid;
@@ -286,14 +289,12 @@ nav svg { width: calc(var(--bar-height)*.421); height: calc(var(--bar-height)*.4
   background-color: rgb(74 74 76 / 26%);
   box-shadow: 0 3px 9px #0004, 0 0 0 1px #0006, inset 0 0 5px 1px #0005;
 }
-/* Soften the page behind the sides independently of the tab glyphs. */
-.side-blur {
+/* Edge shading is independent of the optical mapping on the glyphs. */
+.side-shade {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   opacity: var(--side-power, 0);
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
   --sides: linear-gradient(to right, black 3%, transparent 24% 76%, black 97%);
   -webkit-mask-image: var(--sides);
   mask-image: var(--sides);
@@ -652,12 +653,12 @@ body:has(.intro:not([hidden]))::after { visibility: hidden; }
   .prism { display: none; }
 }
 @media (forced-colors: active), (prefers-contrast: more) {
-  .scroll-edge, .side-blur, .glass.lifted .selection::before { display: none; }
+  .scroll-edge, .side-shade, .glass.lifted .selection::before { display: none; }
   .glass.bending .tabs { filter: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .crystal:not(.loupe) { --shade: rgb(24 25 28 / 86%); }
-  .crystal.glass { --shade: rgb(35 35 36 / 88%); }
+  .crystal.glass { --shade: rgb(43 44 47 / 58%); }
 }
 @media (prefers-contrast: more) {
   .glass { --accent: #84caff; }
