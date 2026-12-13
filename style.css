@@ -88,6 +88,40 @@ footer { padding: clamp(80px, 12vh, 200px) var(--gutter) 0; }
 .creative path, .creative use { transition: translate .7s var(--ease); }
 /* The same refracting surface is shared by the dock and compact controls. */
 .filters { position: absolute; width: 0; height: 0; pointer-events: none; }
+/* One soft edge, following the dock from the top to the bottom on phones. */
+.scroll-edge {
+  --direction: to bottom;
+  position: fixed;
+  z-index: 3;
+  inset: 0 0 auto;
+  height: calc(var(--bar-edge) + var(--bar-height) + 48px);
+  pointer-events: none;
+}
+.scroll-edge::before, .scroll-edge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--amount, 0);
+  -webkit-backdrop-filter: blur(var(--softness));
+  backdrop-filter: blur(var(--softness));
+  -webkit-mask-image: var(--falloff);
+  mask-image: var(--falloff);
+}
+.scroll-edge::before {
+  --softness: 2px;
+  --falloff: linear-gradient(var(--direction), #000 48%, #000c 66%, transparent);
+}
+.scroll-edge::after {
+  --softness: 6px;
+  --falloff: linear-gradient(var(--direction), #000, #000d 33%, transparent 75%);
+}
+.scroll-edge canvas {
+  opacity: var(--amount, 0);
+  filter: blur(4px);
+  --falloff: linear-gradient(var(--direction), black 34%, #000c 60%, transparent);
+  -webkit-mask-image: var(--falloff);
+  mask-image: var(--falloff);
+}
 .dock {
   position: fixed;
   z-index: 4;
@@ -156,6 +190,7 @@ footer { padding: clamp(80px, 12vh, 200px) var(--gutter) 0; }
   mask-composite: exclude;
 }
 .glass {
+  --lift: 0;
   --inset: calc(var(--bar-height) * .071);
   --shade: rgb(43 43 44 / 69%);
   --accent: #3694ff;
@@ -164,12 +199,13 @@ footer { padding: clamp(80px, 12vh, 200px) var(--gutter) 0; }
   text-shadow: 0 1px 2px #0003;
 }
 .glass::before, .glass::after, .glass > .optics {
-  transition: inset .28s var(--ease);
+  inset: calc(-.052 * var(--bar-height) * var(--lift)) calc(-2.25% * var(--lift));
 }
 .glass::before {
   background:
     radial-gradient(ellipse 46% 50% at var(--light) var(--height), #ffffff0c, transparent 80%),
     linear-gradient(to bottom, #ffffff06, transparent 30% 75%, #ffffff06),
+    var(--exposure, none),
     var(--shade);
   box-shadow: inset 0 2px 4px #fff1, inset 0 -2px 3px #ffffff09;
 }
@@ -180,10 +216,7 @@ footer { padding: clamp(80px, 12vh, 200px) var(--gutter) 0; }
 .glass > .optics.native-map {
   backdrop-filter: blur(1.5px) var(--refraction) saturate(147%) brightness(.79);
 }
-.glass .sample { filter: var(--refraction) blur(1px) brightness(.79); }
-.glass.lifted::before, .glass.lifted::after, .glass.lifted > .optics {
-  inset: -1.5px -1.7%;
-}
+.glass .sample { filter: var(--refraction) blur(2.25px) brightness(.79); }
 .tab-row {
   height: var(--bar-height);
   display: grid;
@@ -193,6 +226,10 @@ footer { padding: clamp(80px, 12vh, 200px) var(--gutter) 0; }
   border-radius: inherit;
 }
 .tabs { position: relative; z-index: 2; }
+.glass.bending .tabs { filter: url(#tab-bevel); }
+.tabs svg, .tabs span { pointer-events: none; transform-origin: center; }
+.tabs svg { scale: calc(1 + .115 * var(--lift)); }
+.tabs span { scale: calc(1 + .063 * var(--lift)); }
 .tab-row > * {
   position: relative;
   border-radius: inherit;
@@ -207,6 +244,24 @@ footer { padding: clamp(80px, 12vh, 200px) var(--gutter) 0; }
   -webkit-user-drag: none;
 }
 .glass:not(.measured) [aria-current], .tabs .selected { color: var(--accent); }
+.glass.measured .tabs > * {
+  color: color-mix(in srgb, var(--accent) var(--tint, 0%), var(--ink, white));
+}
+.glass.bending .tabs > * { transition: none; }
+@media (prefers-contrast: no-preference) and (forced-colors: none) {
+  .tabs .lit {
+    --accent: #80c5ff;
+    text-shadow: 0 1px 3px #000b;
+  }
+  .tabs .bright {
+    --ink: #101318;
+    --accent: #003d89;
+    text-shadow: none;
+  }
+  .glass:not(.lifted) .tabs .bright.selected {
+    --accent: #8ad1ff;
+  }
+}
 nav :focus-visible { outline: 2px solid #a8d6ff; outline-offset: -2px; }
 nav svg { width: calc(var(--bar-height)*.421); height: calc(var(--bar-height)*.421); }
 .selection {
@@ -258,6 +313,18 @@ nav svg { width: calc(var(--bar-height)*.421); height: calc(var(--bar-height)*.4
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
+}
+/* During a swipe the merged contour supplies both clipping edges. */
+.selection.flowing {
+  border-radius: 0;
+  box-shadow: none;
+}
+.selection.flowing::after { box-shadow: none; }
+.selection.flowing .prism {
+  padding: 0;
+  -webkit-mask: none;
+  mask: none;
+  background: linear-gradient(#ffffff42, #ffffff1f, #ffffff36);
 }
 .glint {
   inset: -2px;
@@ -475,6 +542,7 @@ body:has(.intro:not([hidden]))::after { visibility: hidden; }
     --bar-height: clamp(62px, 15.65vw, 74px);
   }
   .hero { padding-block: 0 calc(var(--bar-edge) + var(--bar-height) + 20px); }
+  .scroll-edge { inset: auto 0 0; --direction: to top; }
   .dock {
     top: auto;
     bottom: var(--bar-edge);
@@ -505,6 +573,7 @@ body:has(.intro:not([hidden]))::after { visibility: hidden; }
 @media (max-height: 540px) and (orientation: landscape) {
   :root { --bar-height: 52px; --bar-edge: 8px; }
   .hero { padding-block: 62px 8px; }
+  .scroll-edge { inset: 0 0 auto; --direction: to bottom; height: 88px; }
   .dock { top: var(--bar-edge); bottom: auto; }
   .identity { width: min(74vw, 115svh); margin-block: 8px; }
   .roles { margin-top: 14px; font-size: 15px; }
@@ -550,6 +619,10 @@ body:has(.intro:not([hidden]))::after { visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce), (forced-colors: active), (prefers-contrast: more) {
   .prism { display: none; }
+}
+@media (forced-colors: active), (prefers-contrast: more) {
+  .scroll-edge { display: none; }
+  .glass.bending .tabs { filter: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .crystal:not(.loupe) { --shade: rgb(24 25 28 / 86%); }
