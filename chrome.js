@@ -6,6 +6,8 @@ function createChrome(canvas, isStudy) {
   let frame, visible = false, previous = 0, phase = 0;
   let pointerId, px, py, changing;
   const container = canvas.parentNode;
+  const controls = container.querySelector('.controls');
+  let paused = isStudy && motion.matches;
   if (isStudy) {
     buttons.forEach((button, index) => {
       button.addEventListener('click', () => {
@@ -23,7 +25,7 @@ function createChrome(canvas, isStudy) {
             { transform: 'scale(1) rotate(0deg)', opacity: 1 }
           ], { duration: 800, easing: 'cubic-bezier(.16,1,.3,1)' });
         }
-        if (gl && motion.matches) draw(performance.now());
+        if (gl && container.classList.contains('live')) sync();
       });
     });
   }
@@ -32,7 +34,7 @@ function createChrome(canvas, isStudy) {
     container.classList.remove('live');
     if (isStudy) {
       canvas.removeAttribute('tabindex');
-      container.querySelector('.hint').hidden = true;
+      controls.hidden = true;
     }
   }
   if (!gl) return fallback();
@@ -193,10 +195,10 @@ function createChrome(canvas, isStudy) {
   function draw(now) {
     const dt = motion.matches ? 0 : Math.min(now - previous, 50);
     previous = now;
-    if (pointerId == null) phase += dt * (isStudy ? .00031 : .00042 + intensity*.00066);
+    if (pointerId == null && !paused) phase += dt * (isStudy ? .00031 : .00042 + intensity*.00066);
     const ease = 1 - Math.exp(-dt / 175);
     intensity += (hover-intensity)*ease;
-    spin += (yaw-spin)*(motion.matches ? 1 : 1-Math.exp(-dt/80));
+    spin += (yaw-spin)*(motion.matches || paused ? 1 : 1-Math.exp(-dt/80));
     x += (destX - x) * ease;
     y += (destY - y) * ease;
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -207,7 +209,9 @@ function createChrome(canvas, isStudy) {
     gl.uniform2f(rotation, spin, tilt);
     gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
     container.classList.add('live');
-    if (!motion.matches) frame = requestAnimationFrame(draw);
+    // Sample before WebGL releases the frame, without preserving the whole buffer.
+    canvas.dispatchEvent(new Event('surfacepaint'));
+    if (!motion.matches && !paused) frame = requestAnimationFrame(draw);
   }
   function resize() {
     const size = Math.min(1200, Math.round(canvas.clientWidth * Math.max(1.5, devicePixelRatio)));
@@ -225,6 +229,27 @@ function createChrome(canvas, isStudy) {
     fallback();
   });
   if (isStudy) {
+    const pause = controls.querySelector('.pause');
+    function updateControls() {
+      pause.hidden = motion.matches;
+      pause.setAttribute('aria-label', paused ? 'Resume rotation' : 'Pause rotation');
+      pause.querySelector('path').setAttribute('d', paused ? 'M6 3l15 9L6 21z' : 'M6 4h4v16H6zm8 0h4v16h-4z');
+    }
+    pause.addEventListener('click', () => {
+      paused = !paused;
+      updateControls();
+      sync();
+    });
+    controls.querySelector('.reset').addEventListener('click', () => {
+      phase = spin = yaw = tilt = x = y = destX = destY = 0;
+      sync();
+    });
+    controls.hidden = false;
+    motion.addEventListener('change', () => {
+      paused = motion.matches;
+      updateControls();
+    });
+    updateControls();
     canvas.addEventListener('pointerdown', e => {
       if (!e.isPrimary) return;
       canvas.setPointerCapture(e.pointerId);
@@ -239,7 +264,7 @@ function createChrome(canvas, isStudy) {
       tilt += (e.clientY-py) * 6 / canvas.clientHeight;
       px = e.clientX;
       py = e.clientY;
-      if (motion.matches) draw(performance.now());
+      if (motion.matches || paused) sync();
     });
     canvas.addEventListener('keydown', e => {
       if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
@@ -248,7 +273,7 @@ function createChrome(canvas, isStudy) {
       if (e.key === 'ArrowRight') yaw -= .25;
       if (e.key === 'ArrowUp') tilt -= .25;
       if (e.key === 'ArrowDown') tilt += .25;
-      if (motion.matches) draw(performance.now());
+      if (motion.matches || paused) sync();
     });
   } else {
     canvas.addEventListener('pointerenter', () => { hover = 1; });
@@ -268,5 +293,5 @@ function createChrome(canvas, isStudy) {
     sync();
   }).observe(canvas);
 }
-createChrome(document.querySelector('.zero canvas'), false);
-createChrome(document.querySelector('.sculpture canvas'), true);
+createChrome(document.querySelector('.zero > canvas'), false);
+createChrome(document.querySelector('.sculpture > canvas'), true);
