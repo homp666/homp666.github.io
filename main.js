@@ -65,7 +65,8 @@
         const index = (y * w + x) * 4;
         pixels[index] = 128 - gx / length * curvature * inside * 127;
         pixels[index + 1] = 128 - gy / length * curvature * inside * 127;
-        pixels[index + 2] = 255 * clamp(-sdf / 1.5, 0, 1) * (1 - t * t * (3 - 2 * t));
+        // Blue is zero outside, 127 in the clear center and 255 at the rim.
+        pixels[index + 2] = inside * (127 + 128 * (1 - t * t * (3 - 2 * t)));
         pixels[index + 3] = 255;
       }
     }
@@ -219,11 +220,11 @@
    * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
    * SOFTWARE.
    */
-  function advance(s, dt) {
+  function advance(s, dt, {damping, stiffness} = s) {
     const x = s.value - s.target;
     const v = s.velocity;
-    const half = s.damping / 2;
-    const discriminant = half * half - s.stiffness;
+    const half = damping / 2;
+    const discriminant = half * half - stiffness;
 
     if (Math.abs(discriminant) < 1e-4) {
       const decay = Math.exp(-half * dt);
@@ -244,7 +245,7 @@
       const cos = Math.cos(omega * dt);
       const sin = Math.sin(omega * dt);
       s.value = s.target + decay * (x * cos + ((v + half * x) / omega) * sin);
-      s.velocity = decay * (v * cos - ((half * v + s.stiffness * x) / omega) * sin);
+      s.velocity = decay * (v * cos - ((half * v + stiffness * x) / omega) * sin);
     }
   }
 
@@ -252,11 +253,13 @@
   let active, swipe, springFrame, springTime;
   let visibleTabs = tabs.filter(tab => !tab.hidden);
   const slide = { value: 0, target: 0, velocity: 0, stiffness: 440, damping: 32 };
+  // Critical damping follows a steady drag about 45ms behind the pointer.
+  const follow = { stiffness: 44 * 44, damping: 88 };
   const lift = { value: 0, target: 0, velocity: 0, stiffness: 620, damping: 36 };
   const bevel = document.querySelector('#tab-bevel feImage');
   const rim = selection.querySelector('.prism');
   let tabWidth = 0, tabHeight = 0, firstLeft = 0, railWidth = 1, railHeight = 1;
-  let glide = 0, contactLight = 0;
+  let pressedWidth, travelWidth, pressedHeight, contactLight = 0;
 
   // Polynomial smooth minimum, with k as the full blending distance.
   // https://iquilezles.org/articles/smin/ and /articles/distfunctions2d/
@@ -311,10 +314,13 @@
   function paintSelection() {
     if (!tabWidth) return;
     const depth = Math.max(0, lift.value);
-    const speed = clamp((glide + slide.velocity) / 950, -1, 1);
+    const speed = clamp(slide.velocity / 950, -1, 1);
     const center = slide.value + tabWidth / 2;
-    const width = tabWidth * (1 + .37 * depth + .035 * Math.abs(speed));
-    const height = tabHeight * (1 + .46 * depth - .025 * Math.abs(speed));
+    // Open wider between tabs, then settle clear of the neighbouring label.
+    const between = Math.sin(Math.PI * (slide.value - firstLeft) / tabWidth) ** 2;
+    const span = pressedWidth + (travelWidth - pressedWidth) * between;
+    const width = tabWidth * (1 + .025 * Math.abs(speed)) + (span - tabWidth) * depth;
+    const height = tabHeight + (pressedHeight - tabHeight) * depth;
     const tail = liquidOutline(width, height, speed);
     const left = center - width / 2 - (speed > 0 ? tail : 0);
     nav.style.setProperty('--lift', depth.toFixed(3));
@@ -324,7 +330,7 @@
 
     // The buttons stay in one fixed grid. Move the displacement field over
     // their pixels, never a second row of text or a translated icon.
-    const bending = depth > .08 || Math.abs(speed) > .045;
+    const bending = (depth > .08 && between > .008) || Math.abs(speed) > .045;
     nav.classList.toggle('bending', bending);
     if (bending) {
       bevel.setAttribute('x', left);
@@ -335,16 +341,17 @@
     for (const [i, tab] of visibleTabs.entries()) {
       const dx = Math.abs(slide.value - firstLeft - i * tabWidth);
       const coverage = clamp((width / 2 - dx) / (tabWidth * .23) + .5, 0, 1);
+      tab.style.setProperty('--coverage', coverage.toFixed(3));
       tab.style.setProperty('--tint', (coverage * 100).toFixed(1) + '%');
       tab.classList.toggle('selected', coverage > .5);
     }
 
-    const light = .69 * depth + .2 * Math.abs(speed) + contactLight;
+    const light = .87 * depth + .25 * Math.abs(speed) + contactLight;
     selection.style.setProperty('--glint-power', clamp(light, 0, 1).toFixed(3));
     selection.style.setProperty('--glint-angle', ((center / railWidth - .5) * 32 + speed * 16).toFixed(2) + 'deg');
   }
-  function step(spring, dt) {
-    advance(spring, dt);
+  function step(spring, dt, tuning) {
+    advance(spring, dt, tuning);
     if (Math.abs(spring.value - spring.target) > .01 || Math.abs(spring.velocity) > .1) return true;
     spring.value = spring.target;
     spring.velocity = 0;
@@ -353,13 +360,11 @@
   function tick(now) {
     const dt = clamp((now - springTime) / 1000, 0, .08);
     springTime = now;
-    const moving = !swipe?.dragging && step(slide, dt);
+    const moving = step(slide, dt, swipe?.dragging ? follow : slide);
     const rising = step(lift, dt);
-    glide *= Math.exp(-dt / .105);
-    if (Math.abs(glide) < 1) glide = 0;
     contactLight *= Math.exp(-dt / .085);
     if (contactLight < .003) contactLight = 0;
-    springFrame = moving || rising || glide || contactLight ? requestAnimationFrame(tick) : 0;
+    springFrame = moving || rising || contactLight ? requestAnimationFrame(tick) : 0;
     paintSelection();
   }
   function wakeSpring() {
@@ -367,18 +372,18 @@
     springTime = performance.now();
     springFrame = requestAnimationFrame(tick);
   }
-  function moveLens(link, snap = false, velocity = 0) {
+  function moveLens(link, snap = false) {
     slide.target = link.offsetLeft;
     lift.target = swipe && !reduced.matches ? 1 : 0;
     if (snap || reduced.matches || document.hidden) {
       cancelAnimationFrame(springFrame);
       slide.value = slide.target;
       lift.value = lift.target;
-      glide = contactLight = lift.velocity = slide.velocity = springFrame = 0;
+      contactLight = lift.velocity = slide.velocity = springFrame = 0;
       paintSelection();
       return;
     }
-    if (velocity) slide.velocity = clamp(velocity, -900, 900);
+    slide.velocity = clamp(slide.velocity, -900, 900);
     wakeSpring();
   }
   let bottomDock = false, edgeAmount = 0;
@@ -405,9 +410,16 @@
     firstLeft = home.offsetLeft;
     railWidth = nav.offsetWidth || 1;
     railHeight = nav.offsetHeight;
-    bottomDock = nav.getBoundingClientRect().top > innerHeight / 2;
-    const texture = lensTexture(tabWidth * 1.37, tabHeight * 1.46);
+    const bounds = nav.getBoundingClientRect();
+    bottomDock = bounds.top > innerHeight / 2;
+    const margin = bottomDock ? innerHeight - bounds.bottom : bounds.top;
+    const available = tabWidth + innerWidth - railWidth + 2 * firstLeft - 8;
+    pressedWidth = Math.min(available, tabWidth * 1.42);
+    travelWidth = 1.5 * tabWidth;
+    pressedHeight = Math.min(tabHeight * 1.64, railHeight + 2 * Math.max(0, margin - 2));
+    const texture = lensTexture(travelWidth, pressedHeight);
     if (texture) bevel.setAttribute('href', texture.url);
+    bevel.parentNode.querySelector('feDisplacementMap').setAttribute('scale', pressedHeight * .17);
     visibleTabs = tabs.filter(tab => !tab.hidden);
     updateSection();
     moveLens(active, true);
@@ -422,8 +434,7 @@
     const dx = event.clientX - nav.getBoundingClientRect().left - firstLeft;
     const link = event.target.closest('a, button') ||
       visibleTabs[clamp(Math.floor(dx / tabWidth), 0, visibleTabs.length - 1)];
-    swipe = { id: event.pointerId, start: event.clientX, last: event.clientX,
-      time: event.timeStamp, link, target: link };
+    swipe = { id: event.pointerId, start: event.clientX, link, target: link };
     link.setPointerCapture(event.pointerId);
     contactLight = .23;
     nav.classList.toggle('lifted', !reduced.matches);
@@ -434,28 +445,22 @@
     const dx = event.clientX - swipe.start;
     if (!swipe.dragging && Math.abs(dx) < 6) return;
     swipe.dragging = true;
-    if (!reduced.matches) {
-      const speed = 1000 * (event.clientX - swipe.last) / Math.max(5, event.timeStamp - swipe.time);
-      glide = .32 * glide + .68 * clamp(speed, -1400, 1400);
-      wakeSpring();
-    }
-    swipe.time = event.timeStamp;
-    swipe.last = event.clientX;
-    slide.velocity = 0;
-    slide.value = clamp(swipe.link.offsetLeft + dx, home.offsetLeft, visibleTabs.at(-1).offsetLeft);
+    // Hit testing follows the finger, even if the glass is still catching up.
+    slide.target = clamp(swipe.link.offsetLeft + dx, home.offsetLeft, visibleTabs.at(-1).offsetLeft);
     swipe.target = visibleTabs.reduce((best, tab) =>
-      Math.abs(tab.offsetLeft - slide.value) < Math.abs(best.offsetLeft - slide.value) ? tab : best);
-    paintSelection();
+      Math.abs(tab.offsetLeft - slide.target) < Math.abs(best.offsetLeft - slide.target) ? tab : best);
+    if (reduced.matches) {
+      slide.value = slide.target;
+      paintSelection();
+    } else wakeSpring();
   });
   function finishSwipe(event) {
     if (swipe?.id !== event.pointerId) return;
     const { target, dragging } = swipe;
-    const speed = glide;
-    glide = 0;
     swipe = null;
     nav.classList.remove('lifted');
     const local = (target === home || target === lab) && event.type === 'pointerup';
-    moveLens(local ? target : active, false, speed);
+    moveLens(local ? target : active);
     if (dragging && event.type === 'pointerup') {
       // External navigation and replay require a deliberate tap, never a swipe.
       if (local) target.click();
@@ -617,7 +622,7 @@
     probe.globalAlpha = 1;
     const {width, height} = probe.canvas;
     const pixels = probe.getImageData(0, 0, width, height).data;
-    const stops = visibleTabs.map((tab, i) => {
+    visibleTabs.forEach((tab, i) => {
       let sum = 0;
       // Sample the icon and caption, excluding the gaps between tabs.
       for (let y = 1; y < height - 1; y++) {
@@ -632,11 +637,7 @@
       const lit = light > (tab.classList.contains('lit') ? .075 : .14);
       tab.classList.toggle('bright', bright);
       tab.classList.toggle('lit', lit);
-      const color = bright ? '#f2f5fbb5' : lit ? '#07090c60' : 'transparent';
-      return color + ' ' + (i + .28) * 100 / visibleTabs.length + '% ' +
-        (i + .72) * 100 / visibleTabs.length + '%';
     });
-    nav.style.setProperty('--exposure', 'linear-gradient(to right, ' + stops.join(',') + ')');
   }
   function paintSample(surface, contrast = false) {
     const {ctx:buffer, w, h, scale} = surfaces.get(surface);

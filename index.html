@@ -8,10 +8,10 @@
   <title>h0mp — Developer</title>
   <link rel="icon" href="./mark.svg?v=2" type="image/svg+xml">
   <link rel="preload" href="./zero.webp" as="image">
-  <link rel="stylesheet" href="./style.css?v=9">
+  <link rel="stylesheet" href="./style.css?v=10">
   <script>if (!location.hash) document.documentElement.classList.add('starting');</script>
   <script src="./stars.js?v=8" defer></script>
-  <script src="./main.js?v=9" defer></script>
+  <script src="./main.js?v=10" defer></script>
   <script src="./chrome.js?v=7" defer></script>
   <script src="./sound.js" defer></script>
 </head>
@@ -24,14 +24,20 @@
         <feDisplacementMap in="SourceGraphic" in2="lens" scale="38" xChannelSelector="R" yChannelSelector="G"/>
       </filter>
       <filter id="tab-bevel" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-        <!-- R/G encode the surface normal. Blue isolates the curved lip. -->
+        <!-- The blue channel packs the lens silhouette and the bevel strength. -->
         <feImage preserveAspectRatio="none" result="map"/>
-        <feColorMatrix in="map" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0" result="lip"/>
-        <feDisplacementMap in="SourceGraphic" in2="map" scale="7.6" xChannelSelector="R" yChannelSelector="G"/>
-        <feGaussianBlur stdDeviation=".84"/>
+        <feColorMatrix in="map" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 2 0 0" result="aperture"/>
+        <feColorMatrix in="map" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 2 0 -1" result="lip"/>
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="17" xChannelSelector="R" yChannelSelector="G"/>
+        <feGaussianBlur stdDeviation=".55"/>
         <feComposite in2="lip" operator="in" result="refracted"/>
         <feComposite in="SourceGraphic" in2="lip" operator="out" result="sharp"/>
-        <feComposite in="sharp" in2="refracted" operator="arithmetic" k2="1" k3="1"/>
+        <feComposite in="sharp" in2="refracted" operator="arithmetic" k2="1" k3="1" result="glass"/>
+        <feFlood flood-color="#16a4ff"/>
+        <feComposite in2="glass" operator="in"/>
+        <feComposite in2="aperture" operator="in" result="inside"/>
+        <feComposite in="SourceGraphic" in2="aperture" operator="out"/>
+        <feComposite in2="inside" operator="arithmetic" k2="1" k3="1"/>
       </filter>
       <filter id="edge-dispersion" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
         <feGaussianBlur in="SourceGraphic" stdDeviation=".12" result="reflection"/>
