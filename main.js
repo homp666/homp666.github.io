@@ -1,4 +1,77 @@
+/*!
+ * Optical geometry from https://github.com/kwlck/liquid-glass-web/blob/a77866771c280eb3edfc108111a01541db6634dc/src/geometry.js
+ * MIT License
+ *
+ * Copyright (c) 2026 kwlck
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ *
+ * The original code and documentation are covered by this license. The
+ * photographs in assets/*.jpg are excluded and retain the Unsplash License;
+ * see ASSETS.md.
+ */
 (() => {
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+  /** Signed distance in CSS pixels; negative values are inside the surface. */
+  function distance(x, y, width, height, radius, shape) {
+    const a = width / 2;
+    const b = height / 2;
+    if (shape === 'ellipse') {
+      if (x === 0 && y === 0) return -Math.min(a, b);
+      const k0 = Math.hypot(x / a, y / b);
+      const k1 = Math.hypot(x / (a * a), y / (b * b));
+      return k0 * (k0 - 1) / k1;
+    }
+    const r = shape === 'pill' ? Math.min(a, b) : clamp(radius, 0, Math.min(a, b));
+    const qx = Math.abs(x) - a + r;
+    const qy = Math.abs(y) - b + r;
+    return Math.min(Math.max(qx, qy), 0) + Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - r;
+  }
+
+  /** R/G encode the sampling offset. Each channel's neutral value is 128. */
+  function displacementMap(width, height, radius, shape, resolution = 1) {
+    const w = Math.max(1, Math.round(width * resolution));
+    const h = Math.max(1, Math.round(height * resolution));
+    const pixels = new Uint8ClampedArray(w * h * 4);
+    const bevel = Math.min(32, Math.min(width, height) * 0.16);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const px = (x + 0.5) / w * width - width / 2;
+        const py = (y + 0.5) / h * height - height / 2;
+        const sdf = distance(px, py, width, height, radius, shape);
+        const gx = distance(px + 0.5, py, width, height, radius, shape) - distance(px - 0.5, py, width, height, radius, shape);
+        const gy = distance(px, py + 0.5, width, height, radius, shape) - distance(px, py - 0.5, width, height, radius, shape);
+        const length = Math.hypot(gx, gy) || 1;
+        const t = clamp(-sdf / bevel, 0, 1);
+        const curvature = Math.pow(1 - t * t * (3 - 2 * t), 1.65);
+        const inside = sdf <= 0 ? 1 : 0;
+        const index = (y * w + x) * 4;
+        pixels[index] = 128 - gx / length * curvature * inside * 127;
+        pixels[index + 1] = 128 - gy / length * curvature * inside * 127;
+        pixels[index + 2] = 128;
+        pixels[index + 3] = 255;
+      }
+    }
+    return { width: w, height: h, pixels };
+  }
+
   const intro = document.querySelector('.intro');
   const number = intro.querySelector('span');
   const track = intro.querySelector('.track');
@@ -56,6 +129,7 @@
     const edge = matchMedia('(max-width: 720px) and (orientation: portrait)').matches ? 75 : -75;
     play(document.querySelector('.dock'), { transform: `translateY(${edge}%) scale(.78)`, opacity: 0 }, 970, 660);
     play(document.querySelector('.actions'), { transform: 'translateY(60%)', opacity: 0 }, 780, 830);
+    play(document.querySelector('.wave'), { opacity: 0 }, 700, 840);
     spin.onfinish = stop;
   }
 
@@ -102,7 +176,7 @@
   }
   updateSection();
   window.addEventListener('scroll', updateSection, { passive: true });
-  for (const link of nav.querySelectorAll('a')) {
+  for (const link of nav.querySelectorAll('a,button')) {
     link.addEventListener('pointerenter', event => {
       if (event.pointerType !== 'mouse' || swipe) return;
       hovered = link;
@@ -160,38 +234,36 @@
   }
   nav.addEventListener('pointerup', finishSwipe);
   nav.addEventListener('lostpointercapture', finishSwipe);
-  for (const surface of document.querySelectorAll('.glass')) {
-    surface.addEventListener('pointermove', event => {
-      if (reduced.matches) return;
-      const { left, width } = surface.getBoundingClientRect();
-      surface.style.setProperty('--light', (event.clientX - left) / width * 100 + '%');
-    }, { passive: true });
-  }
+  // Move the reflected colour field independently of the tab labels.
+  nav.addEventListener('pointermove', event => {
+    if (reduced.matches) return;
+    const box = nav.getBoundingClientRect();
+    const u = clamp((event.clientX - box.left) / box.width, 0, 1);
+    const v = clamp((event.clientY - box.top) / box.height, 0, 1);
+    nav.style.setProperty('--light', u * 100 + '%');
+    nav.style.setProperty('--drift', (u - .5) * 42 + 'px');
+    nav.style.setProperty('--lift', (v - .5) * 16 + 'px');
+  }, { passive: true });
+  nav.addEventListener('pointerleave', () => {
+    for (const key of ['--light', '--drift', '--lift']) nav.style.removeProperty(key);
+  });
 
-  // The red and green channels describe offsets toward the capsule's
-  // centerline. Only the rounded rim bends the scene behind the dock.
   function buildRefraction() {
-    if (!CSS.supports('backdrop-filter', 'url(#refraction)')) return;
-    const map = document.createElement('canvas');
-    const w = map.width = nav.offsetWidth;
-    const h = map.height = nav.offsetHeight;
-    const r = h / 2;
-    const ctx = map.getContext('2d');
-    const pixels = ctx.createImageData(w,h);
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const dx = x + .5 - Math.max(r, Math.min(w-r, x+.5));
-        const dy = y + .5 - r;
-        const distance = Math.hypot(dx, dy);
-        const strength = 115 * Math.pow(Math.max(0, 1 - (r-distance)/13), 2) / Math.max(distance,1);
-        const i = 4 * (y*w+x);
-        pixels.data[i] = 128 - strength*dx;
-        pixels.data[i+1] = 128 - strength*dy;
-        pixels.data[i+3] = 255;
-      }
-    }
-    ctx.putImageData(pixels,0,0);
-    document.querySelector('#refraction feImage').setAttribute('href', map.toDataURL());
+    // Some engines accept the URL syntax without rendering a backdrop SVG.
+    if (!CSS.supports('backdrop-filter', 'url(#refraction)') ||
+        !/Chrom(e|ium)\//.test(navigator.userAgent)) return;
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const w = nav.offsetWidth, h = nav.offsetHeight;
+    const map = displacementMap(w, h, h/2, 'pill', Math.min(2, devicePixelRatio));
+    canvas.width = map.width;
+    canvas.height = map.height;
+    ctx.putImageData(new ImageData(map.pixels, map.width, map.height), 0, 0);
+    const image = document.querySelector('#refraction feImage');
+    image.setAttribute('width', w);
+    image.setAttribute('height', h);
+    image.setAttribute('href', canvas.toDataURL());
     nav.classList.add('refracting');
   }
   new ResizeObserver(() => {
@@ -201,6 +273,7 @@
     buildRefraction();
     requestAnimationFrame(() => nav.classList.add('measured'));
   }).observe(nav);
+  reduced.addEventListener('change', () => requestAnimationFrame(() => moveLens(active)));
   const footer = document.querySelector('.creative');
   const glyphs = footer.querySelectorAll(':scope > path, :scope > use, :scope > g > path');
   function resetWave() {
