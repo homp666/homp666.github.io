@@ -26,7 +26,7 @@
  * photographs in assets/*.jpg are excluded and retain the Unsplash License;
  * see ASSETS.md.
  */
-import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=19';
+import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=20';
 
 (() => {
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -81,7 +81,6 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   const sky = intro.querySelector('.starfield');
   let drawStars;
   const panels = [...document.querySelectorAll('main > [role="tabpanel"]')];
-  const replay = document.querySelector('#replay');
   const stage = document.querySelector('.glass-stage');
   const dark = document.querySelector('#wallpaper-dark');
   const light = document.querySelector('#wallpaper-light');
@@ -98,7 +97,6 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     intro.removeAttribute('data-covering');
     intro.hidden = true;
     intro.style.opacity = '';
-    if (!replay.hidden) queueSamples();
   }
 
   function play(element, from, duration, delay = 0, to = { transform: 'none', opacity: 1 }) {
@@ -107,16 +105,15 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     return animation;
   }
 
-  function start(requested = false) {
+  function start() {
     stop();
-    if ((!requested && reduced.matches) || typeof createStarScene !== 'function') return;
+    if (reduced.matches || typeof createStarScene !== 'function') return;
     intro.hidden = false;
     intro.setAttribute('data-covering', '');
     let previous, t = 0, opening = false;
     const zero = document.querySelector('.zero');
     const target = {x:0, y:0};
     function locateZero() {
-      if (requested) return;
       const rect = zero.getBoundingClientRect();
       const unit = Math.min(innerWidth,innerHeight);
       target.x = (2*rect.left + rect.width - innerWidth)/unit;
@@ -133,11 +130,10 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
       if (!opening && t >= 4.02) {
         opening = true;
         locateZero();
-        reveal(requested);
+        reveal();
       }
       if (t >= 4.98) {
         intro.hidden = true;
-        if (requested) stop();
         return;
       }
       if (opening) {
@@ -145,7 +141,6 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
         intro.style.opacity = 1 - fade*fade*(3-2*fade);
       }
       drawStars(t, target);
-      if (requested) tabs.refresh();
       frame = requestAnimationFrame(count);
     }
     number.textContent = '00';
@@ -162,11 +157,10 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     }
   }
 
-  function reveal(requested) {
+  function reveal() {
     intro.removeAttribute('data-covering');
     play(number, { opacity: 1 }, 340, 175, { opacity: 0 });
     play(track, { opacity: 1 }, 340, 175, { opacity: 0 });
-    if (requested) return;
     document.querySelectorAll('.letter').forEach((letter, i) => {
       play(letter, { transform: 'translateY(110%) skewY(9deg)' }, 980, 200 + i * 65);
     });
@@ -179,12 +173,10 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     });
     play(stage, { opacity: 0 }, 815, 610, { opacity: 1 });
     play(document.querySelector('.actions'), { transform: 'translateY(60%)', opacity: 0 }, 690, 690);
-    play(document.querySelector('.wave'), { opacity: 0 }, 670, 700);
     spin.onfinish = stop;
   }
 
   reduced.addEventListener('change', () => { if (reduced.matches) stop(); });
-  replay.querySelector('button').addEventListener('click', () => start(true));
   intro.addEventListener('click', stop);
   window.addEventListener('keydown', event => {
     if (['Escape', 'Tab'].includes(event.key)) stop();
@@ -209,9 +201,9 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   const resizeGlass = new ResizeObserver(entries => {
     for (const {target} of entries) prepareGlass(target);
   });
-  function lensTexture(w, h) {
+  function lensTexture(w, h, radius) {
     const scale = Math.min(2, devicePixelRatio);
-    const map = displacementMap(w, h, h/2, 'pill', scale);
+    const map = displacementMap(w, h, radius, 'rounded', scale);
     const data = document.createElement('canvas');
     data.width = map.width;
     data.height = map.height;
@@ -220,8 +212,8 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     ctx.putImageData(new ImageData(map.pixels, map.width, map.height), 0, 0);
     return { url: data.toDataURL(), scale, width: map.width, height: map.height };
   }
-  function opticalFilter(w, h, strength, dispersion = 0) {
-    const texture = lensTexture(w, h);
+  function opticalFilter(w, h, radius, strength, dispersion = 0) {
+    const texture = lensTexture(w, h, radius);
     if (!texture) return;
     // Fresh ids avoid stale filter caches after a resize or orientation change.
     const filter = template.cloneNode(true);
@@ -258,7 +250,8 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     const state = surfaces.get(target);
     const w = target.offsetWidth, h = target.offsetHeight;
     if (!w || !h || (state.w === w && state.h === h)) return;
-    const map = opticalFilter(w, h, Math.min(47, h * .59), target === loupe ? 1.8 : 0);
+    const radius = parseFloat(getComputedStyle(target).borderTopLeftRadius);
+    const map = opticalFilter(w, h, radius, Math.min(47, h * .59), target === loupe ? 1.8 : 0);
     if (!map) return;
     const { filter, scale } = map;
     state.layer.style.setProperty('--refraction', 'url(#'+filter.id+')');
@@ -302,23 +295,12 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
       x: Number(node.getAttribute('x') || 0)
     }))
   }));
-  const renderers = [...document.querySelectorAll('.zero > canvas, .sculpture > canvas')];
+  const zeroCanvas = document.querySelector('.zero > canvas');
   const stillZero = new Image();
   stillZero.src = './zero.webp';
-  const stillStudies = new Map();
-  function studyImage(mode) {
-    if (!stillStudies.has(mode)) {
-      const image = new Image();
-      image.onload = queueSamples;
-      image.src = './' + ['knot', 'bloom', 'pulse'][mode] + '.webp';
-      stillStudies.set(mode, image);
-    }
-    return stillStudies.get(mode);
-  }
-  const frames = new Map();
+  let zeroFrame;
   const overlaps = (a,b) => a.width && b.width && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
   const identity = document.querySelector('.identity');
-  const studies = document.querySelector('.studies');
   function paintSample(surface) {
     const {ctx, w, h, scale} = surfaces.get(surface);
     if (!ctx || !w || !surface.offsetWidth) return;
@@ -350,17 +332,13 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
       }
       ctx.globalAlpha = 1;
     }
-    for (const canvas of renderers) {
-      const rect = canvas.getBoundingClientRect();
-      if (!overlaps(box,rect)) continue;
-      const isZero = canvas === renderers[0];
-      const liveFrame = canvas.parentNode.classList.contains('live') && frames.get(canvas)?.canvas;
-      const image = liveFrame || (isZero ? stillZero : studyImage(canvas.parentNode.dataset.mode || 0));
-      if (!liveFrame && !image.naturalWidth) continue;
-      ctx.globalAlpha = Number(getComputedStyle(isZero ? identity : canvas.parentNode).opacity);
-      ctx.drawImage(image,rect.left,rect.top,rect.width,rect.height);
-      ctx.globalAlpha = 1;
-    }
+    const rect = zeroCanvas.getBoundingClientRect();
+    if (!overlaps(box, rect)) return;
+    const live = zeroCanvas.parentNode.classList.contains('live') && zeroFrame;
+    if (!live && !stillZero.naturalWidth) return;
+    ctx.globalAlpha = Number(getComputedStyle(identity).opacity);
+    ctx.drawImage(live ? zeroFrame.canvas : stillZero, rect.left, rect.top, rect.width, rect.height);
+    ctx.globalAlpha = 1;
   }
 
   // Match object-fit: cover and the centered position of both fixed images.
@@ -382,18 +360,12 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
 
   // Draw the visible slice of the portfolio in viewport coordinates. The tabs
   // sample this separate canvas, so they never refract their own previous frame.
-  const captions = document.querySelectorAll('.roles li, .credits > *, .lab-head h2, .studies button, .studies sup, .destination h2, .hint, main .source, .scroll span');
+  const captions = document.querySelectorAll('.roles li, .credits > *, .coming-soon h2, .destination h2, main .source, .scroll span');
   const range = document.createRange();
   function paintBackdrop(ctx, box) {
     ctx.fillStyle = getComputedStyle(document.documentElement).backgroundColor;
     ctx.fillRect(box.left, box.top, box.width, box.height);
     paintWallpaper(ctx);
-    if (!intro.hidden && !replay.hidden) {
-      ctx.globalAlpha = Number(getComputedStyle(intro).opacity);
-      ctx.drawImage(sky, 0, 0, innerWidth, innerHeight);
-      ctx.globalAlpha = 1;
-      return;
-    }
     paintArtwork(ctx, box);
     ctx.textBaseline = 'middle';
     for (const element of captions) {
@@ -411,16 +383,12 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   }
 
   function showPanel(panel) {
-    if (!panel.hidden && panel !== replay && !scrollY) return;
+    if (!panel.hidden && !scrollY) return;
     stop();
     hideLoupe();
     for (const item of panels) item.hidden = item !== panel;
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     window.scrollTo({ top: 0, behavior: 'instant' });
-    if (panel === replay) {
-      replay.append(intro);
-      start(true);
-    }
     queueSamples();
   }
   const tabs = mountTabs(stage, panels, paintBackdrop, showPanel);
@@ -446,7 +414,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     refreshFrame = 0;
     tabs.refresh();
     if (light.getAnimations().length) queueSamples();
-    const art = [...renderers, ...artwork.map(item => item.svg)].map(item => item.getBoundingClientRect());
+    const art = [zeroCanvas, ...artwork.map(item => item.svg)].map(item => item.getBoundingClientRect());
     const previous = sampling;
     sampling = samples.filter(surface => {
       const rect = surface.getBoundingClientRect();
@@ -461,29 +429,24 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   for (const image of [dark, light]) image.addEventListener('load', queueSamples);
   light.addEventListener('transitionend', queueSamples);
   new ResizeObserver(queueSamples).observe(dark);
-  studies.addEventListener('transitionend', queueSamples);
   reduced.addEventListener('change', queueSamples);
   stillZero.addEventListener('load', queueSamples);
   queueSamples();
-  for (const canvas of renderers) {
-    canvas.addEventListener('surfacepaint', () => {
-      const magnifying = loupe.classList.contains('on') && canvas === renderers[0];
-      const bounds = canvas.getBoundingClientRect();
-      const underTabs = overlaps(bounds, stage.querySelector('.glass-mount').getBoundingClientRect());
-      const visible = sampling.filter(s => overlaps(bounds, s.getBoundingClientRect()));
-      const underLoupe = magnifying && overlaps(bounds, loupe.getBoundingClientRect());
-      if (!visible.length && !underLoupe && !underTabs) return;
-      if (!frames.has(canvas)) frames.set(canvas, document.createElement('canvas').getContext('2d'));
-      const copy = frames.get(canvas);
-      const size = canvas.width;
-      if (copy.canvas.width !== size) copy.canvas.width = copy.canvas.height = size;
-      copy.clearRect(0,0,size,size);
-      copy.drawImage(canvas,0,0,size,size);
-      for (const surface of visible) paintSample(surface);
-      if (underLoupe) paintSample(loupe);
-      if (underTabs) tabs.refresh();
-    });
-  }
+  zeroCanvas.addEventListener('surfacepaint', () => {
+    const bounds = zeroCanvas.getBoundingClientRect();
+    const underTabs = overlaps(bounds, stage.querySelector('.glass-mount').getBoundingClientRect());
+    const visible = sampling.filter(s => overlaps(bounds, s.getBoundingClientRect()));
+    const underLoupe = loupe.classList.contains('on') && overlaps(bounds, loupe.getBoundingClientRect());
+    if (!visible.length && !underLoupe && !underTabs) return;
+    zeroFrame ??= document.createElement('canvas').getContext('2d');
+    const size = zeroCanvas.width;
+    if (zeroFrame.canvas.width !== size) zeroFrame.canvas.width = zeroFrame.canvas.height = size;
+    zeroFrame.clearRect(0,0,size,size);
+    zeroFrame.drawImage(zeroCanvas,0,0,size,size);
+    for (const surface of visible) paintSample(surface);
+    if (underLoupe) paintSample(loupe);
+    if (underTabs) tabs.refresh();
+  });
   function hideLoupe() { loupe.classList.remove('on'); }
   function magnify(e) {
     if (reduced.matches || !intro.hidden || !surfaces.get(loupe).ctx) return;
@@ -502,7 +465,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
 
   const footer = document.querySelector('.creative');
   const glyphs = footer.querySelectorAll(':scope > path, :scope > use, :scope > g > path');
-  function resetWave() {
+  function resetGlyphs() {
     glyphs.forEach(glyph => glyph.style.translate = '');
   }
   footer.addEventListener('pointermove', event => {
@@ -514,8 +477,8 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
       glyph.style.translate = `0 ${-10 * Math.exp(-distance * distance * 80)}%`;
     });
   });
-  footer.addEventListener('pointerleave', resetWave);
-  footer.addEventListener('pointercancel', resetWave);
+  footer.addEventListener('pointerleave', resetGlyphs);
+  footer.addEventListener('pointercancel', resetGlyphs);
   window.addEventListener('pointermove', event => {
     if (reduced.matches || !fine.matches || event.pointerType !== 'mouse') return;
     pointer.hidden = false;
@@ -523,7 +486,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     pointer.classList.toggle('over', !!event.target.closest('a,button,canvas,.creative'));
   }, { passive: true });
   document.addEventListener('pointerleave', () => { pointer.hidden = true; });
-  for (const link of document.querySelectorAll('.actions > *, .lab-head a')) {
+  for (const link of document.querySelectorAll('.actions > *')) {
     link.addEventListener('pointermove', event => {
       if (reduced.matches || !fine.matches) return;
       const box = link.getBoundingClientRect();

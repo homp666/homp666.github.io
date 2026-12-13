@@ -10,12 +10,11 @@
   <link rel="preload" href="./zero.webp" as="image">
   <link rel="preload" href="./vendor/liquid-glass-surfaces/website/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
-  <link rel="stylesheet" href="./style.css?v=19">
+  <link rel="stylesheet" href="./style.css?v=20">
   <script>if (!location.hash) document.documentElement.classList.add('starting');</script>
   <script src="./stars.js?v=8" defer></script>
-  <script type="module" src="./main.js?v=19"></script>
-  <script src="./chrome.js?v=8" defer></script>
-  <script src="./sound.js" defer></script>
+  <script type="module" src="./main.js?v=20"></script>
+  <script src="./chrome.js?v=9" defer></script>
 </head>
 <body id="top">
   <picture>
@@ -24,9 +23,8 @@
   </picture>
   <picture>
     <source media="(max-width: 768px)" srcset="./iphone-white.webp?v=2">
-    <img class="wallpaper" id="wallpaper-light" src="./pc-white.webp?v=2" alt="" fetchpriority="low" decoding="async">
+    <img class="wallpaper" id="wallpaper-light" src="./pc-white.webp?v=2" alt="" fetchpriority="low" decoding="sync">
   </picture>
-  <audio src="./dusk.mp3" loop preload="metadata"></audio>
   <svg class="filters" width="0" height="0" aria-hidden="true">
     <defs>
       <filter id="refraction" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
@@ -43,9 +41,6 @@
   </nav>
   <button type="button" class="theme-toggle" aria-label="Light theme" aria-pressed="false">
     <span>Dark</span> · <span>Light</span>
-  </button>
-  <button type="button" class="wave crystal" aria-label="Background music" aria-pressed="false" hidden>
-    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
   </button>
   <div class="pointer" aria-hidden="true"></div>
   <div class="loupe crystal" aria-hidden="true"></div>
@@ -103,41 +98,11 @@
         </div>
       </footer>
     </div>
-    <section id="playground" role="tabpanel" aria-label="Playground" hidden>
-      <div class="lab-head">
-        <h2 id="lab-heading">Playground</h2>
-        <a class="crystal source" href="https://github.com/homp666/homp666.github.io" target="_blank" rel="noopener noreferrer">
-          Source code <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg>
-        </a>
-      </div>
-      <div class="exhibit">
-        <div class="studies" role="group" aria-label="Choose a sculpture">
-          <button aria-pressed="true"><sup>01</sup>Knot</button>
-          <button aria-pressed="false"><sup>02</sup>Bloom</button>
-          <button aria-pressed="false"><sup>03</sup>Pulse</button>
-        </div>
-        <div class="sculpture">
-          <canvas width="800" height="800" tabindex="0" aria-label="Knot. Drag or use the arrow keys to rotate."></canvas>
-          <div class="controls crystal" hidden>
-            <button class="pause" type="button" aria-label="Pause rotation">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
-            </button>
-            <span class="hint">Drag to rotate</span>
-            <button class="reset" type="button" aria-label="Reset rotation">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-          </div>
-        </div>
-      </div>
+    <section id="apps" class="coming-soon" role="tabpanel" aria-label="Apps" hidden>
+      <div class="app-card crystal"><h2>Soon</h2></div>
     </section>
-    <section id="replay" class="destination" role="tabpanel" aria-label="Replay" hidden>
-      <div class="destination-content">
-        <h2>Replay</h2>
-        <button class="crystal source" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3a1 1 0 0 1 2 0v2.66A9.5 9.5 0 1 1 2.7 14a1.15 1.15 0 1 1 2.25-.48A7.2 7.2 0 1 0 6.1 7.8h3a1 1 0 0 1 0 2H4a1 1 0 0 1-1-1Z M10 9.25a.65.65 0 0 1 .98-.56l4.6 2.75a.65.65 0 0 1 0 1.12l-4.6 2.75a.65.65 0 0 1-.98-.56Z"/></svg>
-          Play again
-        </button>
-      </div>
+    <section id="updates" class="coming-soon" role="tabpanel" aria-label="Updates" hidden>
+      <h2>Soon</h2>
     </section>
     <section id="github" class="destination" role="tabpanel" aria-label="GitHub" hidden>
       <div class="destination-content">
