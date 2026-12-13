@@ -11,11 +11,12 @@ for the Apache 2.0 terms.
 the four portfolio screens. The stage contains a sampling canvas and the
 tab host, as in the [live demo](https://glass.cndy.dev/). The site paints
 the active screen into that canvas and refreshes it on content changes.
-The tabs keep the demo's dark glass and the site's blue accent in both themes.
+Both wallpapers keep the demo's dark glass theme. The light wallpaper uses
+the demo's orange accent (`#ffa056`), frost (0.65) and resolution (1.5).
+The dark wallpaper uses blue (`#0A84FF`) and the library defaults.
 The backdrop samples the same centered wallpaper crop and crossfade as the page.
 CSS sets the responsive dimensions. The mount passes them to the native height and tabWidth
-options and preserves the active screen on resize. Resolution, frost, optics
-and motion use the library defaults.
+options and preserves the active screen on resize and theme changes.
 
 See [resource credits](website/THIRD_PARTY_NOTICES.txt) and the
 [Inter license](website/fonts/Inter-OFL.txt) for the demo assets.

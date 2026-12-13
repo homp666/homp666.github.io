@@ -1,6 +1,10 @@
 // Adapted from website/glass-demo.ts for the portfolio's four screens.
 import { createLiquidTabs } from '../src/glass/index.js'
 
+// The author's demo overrides the library defaults for its light wallpaper.
+const demoGlass = { accentColor: '#ffa056', frost: 0.65, resolution: 1.5 }
+const nightGlass = { accentColor: '#0A84FF' }
+
 // Home and Playground use the demo's 24px Heroicons (MIT).
 const home = new Path2D('M11.47 3.841a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.061l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 1 0 1.061 1.06l8.69-8.689Z M12 5.432 l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z')
 const playground = new Path2D('M3 6a3 3 0 0 1 3-3h2.25a3 3 0 0 1 3 3v2.25a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6Zm9.75 0a3 3 0 0 1 3-3H18a3 3 0 0 1 3 3v2.25a3 3 0 0 1-3 3h-2.25a3 3 0 0 1-3-3V6ZM3 15.75a3 3 0 0 1 3-3h2.25a3 3 0 0 1 3 3V18a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-2.25Zm9.75 0a3 3 0 0 1 3-3H18a3 3 0 0 1 3 3V18a3 3 0 0 1-3 3h-2.25a3 3 0 0 1-3-3v-2.25Z')
@@ -16,7 +20,7 @@ export function mountTabs(stage, panels, paint, activate) {
   )]
   let active = panels.findIndex(panel => !panel.hidden)
   let tabs
-  let mountedWidth, mountedHeight
+  let mountedWidth, mountedHeight, mountedGlass
   let pointer
   let pending = active
 
@@ -45,13 +49,14 @@ export function mountTabs(stage, panels, paint, activate) {
   host.addEventListener('lostpointercapture', cancel)
   window.addEventListener('blur', cancel)
 
-  function fallback() {
+  function fallback(glass) {
     tabs?.destroy()
     tabs = undefined
     pointer = null
     pending = active
     const row = document.createElement('div')
     row.className = 'plain-tabs'
+    row.style.setProperty('--glass-accent', glass.accentColor)
     row.setAttribute('role', 'tablist')
     labels.forEach((text, index) => {
       const button = document.createElement('button')
@@ -78,8 +83,9 @@ export function mountTabs(stage, panels, paint, activate) {
     // Upstream reserves height / 16 on each side and requires tabWidth >= height.
     const height = Math.min(host.clientHeight, width / (labels.length + 1 / 8))
     if (!width || !height) return
-    if (forcedColors.matches) return fallback()
-    if (tabs && width === mountedWidth && height === mountedHeight) return
+    const glass = document.documentElement.dataset.theme === 'light' ? demoGlass : nightGlass
+    if (forcedColors.matches) return fallback(glass)
+    if (tabs && width === mountedWidth && height === mountedHeight && glass === mountedGlass) return
     const tabWidth = (width - height / 8) / labels.length
     pointer = null
     pending = active
@@ -89,7 +95,7 @@ export function mountTabs(stage, panels, paint, activate) {
       tabs = createLiquidTabs({
         host, labels, height, tabWidth, selected: active,
         theme: 'dark',
-        accentColor: '#0A84FF',
+        ...glass,
         drawIcon(ctx, index, size) {
           if (index === 3) {
             // The Radix GitHub mark has a 15px viewBox.
@@ -119,13 +125,14 @@ export function mountTabs(stage, panels, paint, activate) {
       })
       mountedWidth = width
       mountedHeight = height
+      mountedGlass = glass
       connectPanels()
       host.querySelector('canvas').addEventListener('webglcontextlost', event => {
-        if (host.contains(event.target)) fallback()
+        if (host.contains(event.target)) fallback(glass)
       }, { once: true })
     } catch (error) {
       console.warn('Liquid Tabs unavailable', error)
-      fallback()
+      fallback(glass)
     }
   }
   init()
@@ -138,5 +145,5 @@ export function mountTabs(stage, panels, paint, activate) {
     forcedColors.removeEventListener('change', init)
     tabs?.destroy()
   })
-  return { refresh() { tabs?.refresh() } }
+  return { syncTheme: init, refresh() { tabs?.refresh() } }
 }

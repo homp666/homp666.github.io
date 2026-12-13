@@ -175,7 +175,7 @@ nav {
   font-size: 13px;
 }
 .plain-tabs button { min-height: 48px; padding-inline: 12px; }
-.plain-tabs [aria-selected="true"] { color: #0A84FF; text-decoration: underline; }
+.plain-tabs [aria-selected="true"] { color: var(--glass-accent); text-decoration: underline; }
 .crystal {
   --light: 27%;
   --height: 0%;

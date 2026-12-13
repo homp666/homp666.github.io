@@ -26,7 +26,7 @@
  * photographs in assets/*.jpg are excluded and retain the Unsplash License;
  * see ASSETS.md.
  */
-import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=18';
+import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=19';
 
 (() => {
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -436,7 +436,8 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     document.documentElement.dataset.theme = useLight ? 'light' : 'dark';
     toggle.setAttribute('aria-pressed', String(useLight));
     themeColor.content = useLight ? '#e7ded4' : '#171725';
-    // Only the sampled pixels change. The glass keeps its dark tint.
+    // Accent, frost and resolution are constructor options. Keep the selected tab.
+    tabs.syncTheme();
     queueSamples();
   });
   const samples = [...surfaces.keys()].filter(element => element !== loupe && surfaces.get(element).ctx);
