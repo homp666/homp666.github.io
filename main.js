@@ -210,32 +210,57 @@
     }
   }
 
-  const tabs = [...nav.querySelectorAll('a, button')];
+  const tabs = [...nav.querySelectorAll('.tabs > *')];
+  const mirror = selection.querySelector('.mirror');
+  for (const tab of tabs) {
+    const face = document.createElement('span');
+    for (const child of tab.childNodes) face.append(child.cloneNode(true));
+    mirror.append(face);
+  }
   let active, swipe, springFrame, springTime;
   const slide = { value: 0, target: 0, velocity: 0, stiffness: 440, damping: 32 };
+  const lift = { value: 0, target: 0, velocity: 0, stiffness: 620, damping: 36 };
+  let tabWidth = 0, tabHeight = 0, firstLeft = 0;
 
   function paintSelection() {
-    const stretch = Math.min(.14, Math.abs(slide.velocity) / 5300);
-    selection.style.translate = slide.value + 'px 0';
-    selection.style.scale = nav.classList.contains('lifted') ? '1.09 1.15' :
-      (1 + stretch) + ' ' + (1 - stretch * .43);
+    const depth = Math.max(0, lift.value);
+    const stretch = Math.min(.08, Math.abs(slide.velocity) / 8600);
+    const center = slide.value + tabWidth / 2;
+    // Give the two adjoining icons room while the lens straddles a divider.
+    const between = Math.sin(Math.PI * (slide.value - firstLeft) / (tabWidth || 1)) ** 2;
+    const width = tabWidth * (1 + (.235 + .13 * between) * depth + stretch);
+    const height = tabHeight * (1 + .37 * depth - stretch * .36);
+    nav.style.setProperty('--lens-left', center - width / 2 + 'px');
+    nav.style.setProperty('--lens-center', center + 'px');
+    nav.style.setProperty('--lens-width', width + 'px');
+    nav.style.setProperty('--lens-height', height + 'px');
+    nav.style.setProperty('--zoom', 1 + .19 * depth);
+    nav.style.setProperty('--compression', 1 - .18 * depth * between);
+    nav.classList.toggle('refracting', depth > .015);
+  }
+  function step(spring, dt) {
+    advance(spring, dt);
+    if (Math.abs(spring.value - spring.target) > .01 || Math.abs(spring.velocity) > .1) return true;
+    spring.value = spring.target;
+    spring.velocity = 0;
+    return false;
   }
   function tick(now) {
-    advance(slide, clamp((now - springTime) / 1000, 0, .08));
+    const dt = clamp((now - springTime) / 1000, 0, .08);
     springTime = now;
-    if (Math.abs(slide.value - slide.target) < .06 && Math.abs(slide.velocity) < 1) {
-      slide.value = slide.target;
-      slide.velocity = springFrame = 0;
-    } else springFrame = requestAnimationFrame(tick);
+    const moving = !swipe?.dragging && step(slide, dt);
+    const rising = step(lift, dt);
+    springFrame = moving || rising ? requestAnimationFrame(tick) : 0;
     paintSelection();
   }
   function moveLens(link, snap = false, velocity = 0) {
-    selection.style.width = link.offsetWidth + 'px';
     slide.target = link.offsetLeft;
+    lift.target = swipe && !reduced.matches ? 1 : 0;
     if (snap || reduced.matches || document.hidden) {
       cancelAnimationFrame(springFrame);
       slide.value = slide.target;
-      slide.velocity = springFrame = 0;
+      lift.value = lift.target;
+      lift.velocity = slide.velocity = springFrame = 0;
       paintSelection();
       return;
     }
@@ -258,6 +283,12 @@
   updateSection();
   window.addEventListener('scroll', updateSection, { passive: true });
   function placeSelection() {
+    tabWidth = home.offsetWidth;
+    tabHeight = home.offsetHeight;
+    firstLeft = home.offsetLeft;
+    nav.style.setProperty('--rail-width', nav.offsetWidth + 'px');
+    for (const [i, tab] of tabs.entries()) mirror.children[i].hidden = tab.hidden;
+    prepareAperture(tabWidth * 1.235, tabHeight * 1.37);
     updateSection();
     moveLens(active, true);
     nav.classList.add('measured');
@@ -265,18 +296,14 @@
   new ResizeObserver(placeSelection).observe(nav);
   reduced.addEventListener('change', () => requestAnimationFrame(placeSelection));
 
-  // Keep the current tab selected on hover. Lift the lens on actual contact.
-  function preview(target) {
-    for (const tab of tabs) tab.classList.toggle('target', tab === target);
-  }
+  // Lift on contact. The optical layer follows the finger between tabs.
   nav.addEventListener('pointerdown', event => {
     const link = event.target.closest('a, button');
     if (!event.isPrimary || event.button !== 0 || !link || swipe) return;
     swipe = { id: event.pointerId, start: event.clientX, last: event.clientX,
       time: event.timeStamp, speed: 0, link, target: link };
     link.setPointerCapture(event.pointerId);
-    nav.classList.add('lifted');
-    preview(link);
+    nav.classList.toggle('lifted', !reduced.matches);
     moveLens(link);
   });
   nav.addEventListener('pointermove', event => {
@@ -288,12 +315,10 @@
     swipe.time = event.timeStamp;
     swipe.last = event.clientX;
     const visible = tabs.filter(tab => !tab.hidden);
-    cancelAnimationFrame(springFrame);
-    slide.velocity = springFrame = 0;
+    slide.velocity = 0;
     slide.value = clamp(swipe.link.offsetLeft + dx, home.offsetLeft, visible.at(-1).offsetLeft);
     swipe.target = visible.reduce((best, tab) =>
       Math.abs(tab.offsetLeft - slide.value) < Math.abs(best.offsetLeft - slide.value) ? tab : best);
-    preview(swipe.target);
     paintSelection();
   });
   function finishSwipe(event) {
@@ -301,7 +326,6 @@
     const { target, dragging, speed } = swipe;
     swipe = null;
     nav.classList.remove('lifted');
-    preview(null);
     const local = (target === home || target === lab) && event.type === 'pointerup';
     moveLens(local ? target : active, false, speed);
     if (dragging && event.type === 'pointerup') {
@@ -335,10 +359,7 @@
   const resizeGlass = new ResizeObserver(entries => {
     for (const {target} of entries) prepareGlass(target);
   });
-  function prepareGlass(target) {
-    const state = surfaces.get(target);
-    const w = target.offsetWidth, h = target.offsetHeight;
-    if (!w || !h || (state.w === w && state.h === h)) return;
+  function opticalFilter(w, h, strength, dispersion = 0) {
     const scale = Math.min(2, devicePixelRatio);
     const map = displacementMap(w, h, h/2, 'pill', scale);
     const data = document.createElement('canvas');
@@ -354,10 +375,9 @@
     image.setAttribute('width', w);
     image.setAttribute('height', h);
     image.setAttribute('href', data.toDataURL());
-    const strength = Math.min(47, h * .59);
     const displacement = filter.querySelector('feDisplacementMap');
     displacement.setAttribute('scale', strength);
-    if (target === loupe) {
+    if (dispersion) {
       // Very slight dispersion near the curved edge, zero in the center.
       displacement.remove();
       function primitive(type, attrs) {
@@ -367,7 +387,7 @@
       }
       for (const [index, channel] of ['red','green','blue'].entries()) {
         const bend = displacement.cloneNode();
-        bend.setAttribute('scale', strength + (index-1)*1.8);
+        bend.setAttribute('scale', strength + (index-1)*dispersion);
         filter.append(bend);
         const matrix = Array(20).fill(0);
         matrix[index*6] = matrix[18] = 1;
@@ -377,6 +397,30 @@
       primitive('feBlend', {in:'rg', in2:'blue', mode:'screen'});
     }
     filters.append(filter);
+    return { filter, scale, width: map.width, height: map.height };
+  }
+  let apertureFilter;
+  function prepareAperture(w, h) {
+    // Size the optical map once per layout, then stretch it with the spring.
+    const mask = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+
+      '" preserveAspectRatio="none"><rect width="100%" height="100%" rx="'+h/2+'"/></svg>';
+    nav.style.setProperty('--aperture', 'url("data:image/svg+xml,' + encodeURIComponent(mask) + '")');
+    const lens = opticalFilter(w, h, h * .135, 1.3);
+    if (!lens) return;
+    const map = lens.filter.querySelector('feImage');
+    map.setAttribute('width', '100%');
+    map.setAttribute('height', '100%');
+    selection.style.setProperty('--bend', 'url(#'+lens.filter.id+')');
+    apertureFilter?.remove();
+    apertureFilter = lens.filter;
+  }
+  function prepareGlass(target) {
+    const state = surfaces.get(target);
+    const w = target.offsetWidth, h = target.offsetHeight;
+    if (!w || !h || (state.w === w && state.h === h)) return;
+    const map = opticalFilter(w, h, Math.min(47, h * .59), target === loupe ? 1.8 : 0);
+    if (!map) return;
+    const { filter, scale } = map;
     state.layer.style.setProperty('--refraction', 'url(#'+filter.id+')');
     state.filter?.remove();
     Object.assign(state, { filter, w, h, scale });
