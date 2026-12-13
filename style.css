@@ -8,7 +8,8 @@
 :root {
   color-scheme: dark;
   --gutter: clamp(20px, 3.6vw, 96px);
-  --bar-height: 64px;
+  --bar-width: clamp(406px, 32vw, 540px);
+  --bar-height: clamp(72px, 5.3vw, 90px);
   --bar-edge: clamp(20px, 3.6vh, 52px);
   --ease: cubic-bezier(.19, 1, .22, 1);
   background: #000;
@@ -107,20 +108,25 @@ nav {
   top: 50%;
   left: 50%;
   translate: -50% -50%;
-  width: 520px;
-  height: 256px;
+  width: calc(var(--bar-width) + 3 * var(--bar-height));
+  height: calc(4 * var(--bar-height));
   display: grid;
   place-items: center;
 }
 .glass-mount {
   position: relative;
   display: grid;
+  place-items: center;
+  width: var(--bar-width);
+  height: var(--bar-height);
   font: 600 16px/1.5 Inter, sans-serif;
   -webkit-font-smoothing: subpixel-antialiased;
   pointer-events: auto;
 }
 /* Allow the complete Playground caption to fit the native pressed capsule. */
-.glass-mount .liquid-tabs > button { font-size: 9.5px; }
+.glass-mount .liquid-tabs > button {
+  font-size: min(1em, var(--bar-width) / 34);
+}
 .plain-tabs {
   display: flex;
   align-items: center;
@@ -132,9 +138,6 @@ nav {
 }
 .plain-tabs button { min-height: 48px; padding-inline: 12px; }
 .plain-tabs [aria-selected="true"] { color: #0A84FF; text-decoration: underline; }
-@media (max-width: 359px) {
-  .glass-mount { scale: .88; }
-}
 .crystal {
   --light: 27%;
   --height: 0%;
@@ -423,6 +426,8 @@ body:has(.intro:not([hidden]))::after { visibility: hidden; }
 }
 @media (max-width: 720px) {
   :root {
+    --bar-width: min(426px, 89.4vw);
+    --bar-height: clamp(62px, 15.65vw, 74px);
     --bar-edge: max(clamp(17px, 5.3vw, 25px), env(safe-area-inset-bottom));
   }
   .hero { padding-block: 0 calc(var(--bar-edge) + var(--bar-height) + 20px); }
@@ -450,7 +455,7 @@ body:has(.intro:not([hidden]))::after { visibility: hidden; }
   .sculpture { width: min(100%, 41svh); }
 }
 @media (max-height: 540px) and (orientation: landscape) {
-  :root { --bar-edge: 14px; }
+  :root { --bar-height: 52px; --bar-edge: 8px; }
   .hero { padding-block: 80px 8px; }
   nav { top: var(--bar-edge); bottom: auto; }
   .identity { width: min(74vw, 115svh); margin-block: 8px; }

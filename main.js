@@ -26,7 +26,7 @@
  * photographs in assets/*.jpg are excluded and retain the Unsplash License;
  * see ASSETS.md.
  */
-import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js';
+import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=16';
 
 (() => {
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));

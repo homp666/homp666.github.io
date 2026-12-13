@@ -9,12 +9,14 @@ export function mountTabs(stage, panels, paint, activate) {
   const image = stage.querySelector('.glass-backdrop')
   const host = stage.querySelector('.glass-mount')
   const context = image.getContext('2d', { alpha: false })
+  const forcedColors = matchMedia('(forced-colors: active)')
   const labels = panels.map(panel => panel.getAttribute('aria-label'))
   const paths = [home, playground, ...panels.slice(2).map(panel =>
     new Path2D(panel.querySelector('svg path').getAttribute('d'))
   )]
   let active = panels.findIndex(panel => !panel.hidden)
   let tabs
+  let mountedWidth, mountedHeight
   let pointer
   let pending = active
 
@@ -47,6 +49,7 @@ export function mountTabs(stage, panels, paint, activate) {
     tabs?.destroy()
     tabs = undefined
     pointer = null
+    pending = active
     const row = document.createElement('div')
     row.className = 'plain-tabs'
     row.setAttribute('role', 'tablist')
@@ -71,11 +74,20 @@ export function mountTabs(stage, panels, paint, activate) {
     })
   }
   function init() {
-    if (matchMedia('(forced-colors: active)').matches) return fallback()
+    const width = host.clientWidth
+    // Upstream reserves height / 16 on each side and requires tabWidth >= height.
+    const height = Math.min(host.clientHeight, width / (labels.length + 1 / 8))
+    if (!width || !height) return
+    if (forcedColors.matches) return fallback()
+    if (tabs && width === mountedWidth && height === mountedHeight) return
+    const tabWidth = (width - height / 8) / labels.length
+    pointer = null
+    pending = active
+    tabs?.destroy()
     host.replaceChildren()
     try {
       tabs = createLiquidTabs({
-        host, labels,
+        host, labels, height, tabWidth, selected: active,
         theme: 'auto',
         accentColor: '#0A84FF',
         drawIcon(ctx, index, size) {
@@ -105,18 +117,26 @@ export function mountTabs(stage, panels, paint, activate) {
           },
         },
       })
-      if (active) tabs.select(active, { animate: false })
+      mountedWidth = width
+      mountedHeight = height
       connectPanels()
-      host.querySelector('canvas').addEventListener('webglcontextlost', fallback, { once: true })
+      host.querySelector('canvas').addEventListener('webglcontextlost', event => {
+        if (host.contains(event.target)) fallback()
+      }, { once: true })
     } catch (error) {
       console.warn('Liquid Tabs unavailable', error)
       fallback()
     }
   }
   init()
-  matchMedia('(forced-colors: active)').addEventListener('change', init)
+  const observer = new ResizeObserver(init)
+  observer.observe(host)
+  forcedColors.addEventListener('change', init)
   window.addEventListener('pagehide', event => {
-    if (!event.persisted) tabs?.destroy()
+    if (event.persisted) return
+    observer.disconnect()
+    forcedColors.removeEventListener('change', init)
+    tabs?.destroy()
   })
   return () => tabs?.refresh()
 }
