@@ -1,21 +1,21 @@
-# h0mp — Creative Developer Portfolio
+# h0mp — Developer Portfolio
 
 A personal portfolio website built to conveniently showcase my projects, web applications, and interactive tools in one place.
 
 ### Design & Concept
-* **Inspired by Liquid Glass:** A sleek, high-contrast dark interface crafted with Liquid Glass aesthetics, liquid chrome typography, floating glassmorphic navigation, and smooth motion transitions.
+* **Inspired by Liquid Glass:** A sleek, high-contrast dark interface crafted with Liquid Glass aesthetics, a static wordmark, floating glassmorphic navigation, and smooth motion transitions.
 * **Apps and Updates** will feature projects and release notes. Both sections currently show “Soon”.
 * **Safe & Open Source:** This software is completely safe, transparent, and contains no malicious code. Built purely with clean HTML, CSS, and JavaScript.
 
 Live Site: https://homp666.github.io/ <3
 ---
 
-# h0mp — Портфолио креативного разработчика
+# h0mp — Портфолио разработчика
 
 Персональный сайт-портфолио, созданный для удобной демонстрации моих проектов, веб-приложений и интерактивных инструментов в одном месте.
 
 ### Дизайн и концепция
-* **Вдохновлено Liquid Glass:** Минималистичный контрастный темный интерфейс в эстетике Liquid Glass с эффектом жидкого хрома, полупрозрачной стеклянной навигацией и плавными анимациями.
+* **Вдохновлено Liquid Glass:** Минималистичный контрастный темный интерфейс в эстетике Liquid Glass со статичным логотипом, полупрозрачной стеклянной навигацией и плавными анимациями.
 * **Apps и Updates** — разделы для приложений и новостей. Сейчас в обоих разделах отображается «Soon».
 * **Безопасность и открытость:** Данное программное обеспечение полностью безопасно, прозрачно и не содержит вредоносного кода. Написано на чистых HTML, CSS и JavaScript.
 

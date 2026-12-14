@@ -89,9 +89,6 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
 
   const pointer = document.querySelector('.pointer');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
-  const loupe = document.querySelector('.loupe');
-  const word = document.querySelector('h1');
-  const svgNS = 'http://www.w3.org/2000/svg';
   const filters = document.querySelector('.filters defs');
   const template = filters.querySelector('filter');
   const native = CSS.supports('backdrop-filter', 'url(#refraction)') &&
@@ -110,9 +107,9 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     const ctx = data.getContext('2d');
     if (!ctx) return;
     ctx.putImageData(new ImageData(map.pixels, map.width, map.height), 0, 0);
-    return { url: data.toDataURL(), scale, width: map.width, height: map.height };
+    return data.toDataURL();
   }
-  function opticalFilter(w, h, radius, strength, dispersion = 0) {
+  function opticalFilter(w, h, radius, strength) {
     const texture = lensTexture(w, h, radius);
     if (!texture) return;
     // Fresh ids avoid stale filter caches after a resize or orientation change.
@@ -121,62 +118,33 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     const image = filter.querySelector('feImage');
     image.setAttribute('width', w);
     image.setAttribute('height', h);
-    image.setAttribute('href', texture.url);
+    image.setAttribute('href', texture);
     const displacement = filter.querySelector('feDisplacementMap');
     displacement.setAttribute('scale', strength);
-    if (dispersion) {
-      // Very slight dispersion near the curved edge, zero in the center.
-      displacement.remove();
-      function primitive(type, attrs) {
-        const node = document.createElementNS(svgNS, type);
-        for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-        filter.append(node);
-      }
-      for (const [index, channel] of ['red','green','blue'].entries()) {
-        const bend = displacement.cloneNode();
-        bend.setAttribute('scale', strength + (index-1)*dispersion);
-        filter.append(bend);
-        const matrix = Array(20).fill(0);
-        matrix[index*6] = matrix[18] = 1;
-        primitive('feColorMatrix', {values:matrix.join(' '), result:channel});
-      }
-      primitive('feBlend', {in:'red', in2:'green', mode:'screen', result:'rg'});
-      primitive('feBlend', {in:'rg', in2:'blue', mode:'screen'});
-    }
     filters.append(filter);
-    return { filter, scale: texture.scale, width: texture.width, height: texture.height };
+    return filter;
   }
   function prepareGlass(target) {
     const state = surfaces.get(target);
     const w = target.offsetWidth, h = target.offsetHeight;
     if (!w || !h || (state.w === w && state.h === h)) return;
     const radius = parseFloat(getComputedStyle(target).borderTopLeftRadius);
-    const map = opticalFilter(w, h, radius, Math.min(47, h * .59), target === loupe ? 1.8 : 0);
-    if (!map) return;
-    const { filter, scale } = map;
+    const filter = opticalFilter(w, h, radius, Math.min(47, h * .59));
+    if (!filter) return;
     state.layer.style.setProperty('--refraction', 'url(#'+filter.id+')');
     state.filter?.remove();
-    Object.assign(state, { filter, w, h, scale });
-    if (state.ctx) {
-      state.ctx.canvas.width = map.width;
-      state.ctx.canvas.height = map.height;
-    } else if (native) state.layer.classList.add('native-map');
+    Object.assign(state, { filter, w, h });
+    state.layer.classList.add('native-map');
   }
   for (const surface of document.querySelectorAll('.crystal')) {
     const layer = document.createElement('div');
     layer.className = 'optics';
     layer.setAttribute('aria-hidden', 'true');
     surface.append(layer);
-    const state = { layer };
-    if (surface === loupe) {
-      const sample = document.createElement('canvas');
-      sample.className = 'sample';
-      layer.append(sample);
-      state.ctx = sample.getContext('2d');
+    if (native) {
+      surfaces.set(surface, { layer });
+      resizeGlass.observe(surface);
     }
-    surfaces.set(surface, state);
-    resizeGlass.observe(surface);
-    if (surface === loupe) continue;
     surface.addEventListener('pointermove', event => {
       if (reduced.matches) return;
       const box = surface.getBoundingClientRect();
@@ -186,23 +154,9 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
       surface.style.setProperty('--height', y < .5 ? '0%' : '100%');
     }, { passive: true });
   }
-  const logo = word.querySelector('.word');
+  const logo = document.querySelector('.word');
   const letters = [...logo.querySelectorAll('path')].map(node => new Path2D(node.getAttribute('d')));
   const overlaps = (a,b) => a.width && b.width && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
-  function paintLoupe() {
-    const {ctx, w, h, scale} = surfaces.get(loupe);
-    if (!ctx || !w || !h) return;
-    const box = loupe.getBoundingClientRect();
-    ctx.setTransform(1,0,0,1,0,0);
-    ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
-    ctx.setTransform(scale,0,0,scale,0,0);
-    ctx.translate(w/2,h/2);
-    ctx.scale(1.42,1.42);
-    ctx.translate(-box.left-box.width/2, -box.top-box.height/2);
-    paintWallpaper(ctx);
-    paintLogo(ctx, box);
-  }
-
   function paintLogo(ctx, box) {
     if (!overlaps(box, logo.getBoundingClientRect())) return;
     const m = logo.getScreenCTM();
@@ -266,7 +220,6 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
 
   function showPanel(panel) {
     if (!panel.hidden && !scrollY) return;
-    hideLoupe();
     for (const item of panels) item.hidden = item !== panel;
     // Home and GitHub share the same footer and theme switch.
     const profileOpen = panel.id === 'github';
@@ -297,7 +250,6 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   function refreshGlass() {
     refreshFrame = 0;
     tabs.refresh();
-    if (loupe.classList.contains('on')) paintLoupe();
     if (light.getAnimations().length) queueSamples();
   }
   function queueSamples() {
@@ -309,22 +261,6 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   new ResizeObserver(queueSamples).observe(dark);
   reduced.addEventListener('change', queueSamples);
   queueSamples();
-
-  function hideLoupe() { loupe.classList.remove('on'); }
-  function magnify(e) {
-    if (reduced.matches || !surfaces.get(loupe).ctx) return;
-    if (e.pointerType !== 'mouse' && !e.buttons) return;
-    loupe.style.translate = (e.clientX-loupe.offsetWidth/2)+'px '+(e.clientY-loupe.offsetHeight/2)+'px';
-    loupe.classList.add('on');
-    paintLoupe();
-  }
-  word.addEventListener('pointermove', magnify, {passive:true});
-  word.addEventListener('pointerdown', magnify);
-  word.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') hideLoupe(); });
-  word.addEventListener('pointercancel', hideLoupe);
-  word.addEventListener('pointerleave', hideLoupe);
-  window.addEventListener('scroll', hideLoupe, {passive:true});
-  reduced.addEventListener('change', hideLoupe);
 
   window.addEventListener('pointermove', event => {
     if (reduced.matches || !fine.matches || event.pointerType !== 'mouse') return;
