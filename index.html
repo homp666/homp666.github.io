@@ -7,12 +7,10 @@
   <meta name="description" content="h0mp — Developer working on web apps, AI tools and creative coding.">
   <title>h0mp — Developer</title>
   <link rel="icon" href="./mark.svg?v=2" type="image/svg+xml">
-  <link rel="preload" href="./zero.webp" as="image">
   <link rel="preload" href="./vendor/liquid-glass-surfaces/website/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
-  <link rel="stylesheet" href="./style.css?v=22">
-  <script type="module" src="./main.js?v=22"></script>
-  <script src="./chrome.js?v=10" defer></script>
+  <link rel="stylesheet" href="./style.css?v=23">
+  <script type="module" src="./main.js?v=23"></script>
 </head>
 <body id="top">
   <picture>
@@ -43,15 +41,13 @@
     <div id="home" role="tabpanel" aria-label="Home">
       <section class="hero" aria-label="Introduction">
         <div class="identity">
-          <h1 aria-label="h0mp">
+          <h1 aria-label="homp">
             <svg class="word" viewBox="0 0 1140 380" aria-hidden="true">
               <path class="letter h" d="M0 302V8h73v103c13-24 39-37 73-37 54 0 84 34 84 94v134h-74V184c0-34-12-49-39-49-28 0-44 19-44 51v116Z"/>
+              <path class="letter o" fill-rule="evenodd" d="M367 74C440 74 489 121 489 191S440 308 367 308 245 261 245 191 294 74 367 74ZM367 132C336 132 319 154 319 191S336 250 367 250 415 228 415 191 398 132 367 132Z"/>
               <path class="letter m" d="M505 302V80h70v32c14-24 38-38 70-38 33 0 57 14 69 41 16-26 41-41 77-41 51 0 80 34 80 89v139h-74V178c0-29-11-43-35-43-25 0-38 18-38 47v120h-73V178c0-29-11-43-35-43-24 0-38 18-38 47v120Z"/>
               <path class="letter p" fill-rule="evenodd" d="M890 378V80h72v29c14-23 38-35 70-35 64 0 108 48 108 117 0 70-42 117-106 117-32 0-56-12-71-33v103ZM1014 132c-32 0-52 23-52 59 0 37 20 59 52 59s51-22 51-59c0-36-19-59-51-59Z"/>
             </svg>
-            <span class="zero" aria-hidden="true">
-              <canvas width="640" height="640"></canvas>
-            </span>
           </h1>
           <ul class="roles" aria-label="Expertise">
             <li>Developer</li>
@@ -61,38 +57,21 @@
           </ul>
         </div>
       </section>
-      <footer id="creative">
-        <h2 aria-label="Creative">
-          <svg class="creative" viewBox="0 0 1343 266" aria-hidden="true" fill-rule="evenodd">
-            <path d="M239 95h-65c-4-23-24-37-49-37-37 0-58 27-58 72s21 72 58 72c27 0 46-15 50-41h65c-6 61-50 99-116 99C50 260 0 208 0 130S50 0 124 0c65 0 110 37 115 95Z"/>
-            <path d="M248 254V67h59v36c10-27 31-41 60-39v58c-36-5-57 12-57 48v84Z"/>
-            <defs><path id="e" d="M557 177H426c3 26 17 39 40 39 16 0 27-5 33-17h56c-9 39-44 60-90 60-62 0-102-38-102-98 0-58 40-99 99-99 65 0 99 45 95 115ZM426 141h71c-2-21-15-35-35-35s-33 13-36 35Z"/></defs>
-            <use href="#e" x="6"/>
-            <g transform="translate(13)">
-            <path d="M563 125c3-43 37-63 92-63 57 0 87 20 87 67v83c0 16 1 32 5 42h-61c-2-5-3-12-4-19-12 16-33 24-59 24-40 0-65-22-65-56 0-39 26-55 78-62 35-5 45-8 45-19s-9-17-28-17c-18 0-28 7-30 20ZM682 168c-8 4-18 7-33 9-19 3-29 9-29 21s9 19 24 19c23 0 38-13 38-34Z"/>
-            <path d="M774 20h62v58h35v45h-35v75c0 16 6 21 22 21h13v45c-10 1-22 2-34 2-44 0-63-15-63-58v-85h-27V78h27Z"/>
-            <path d="M880 4h62v49h-62Zm0 63h62v187h-62Z"/>
-            <path d="M948 67h65l36 126 36-126h63l-65 187h-70Z"/>
-            </g>
-            <use href="#e" x="786"/>
-          </svg>
-        </h2>
-        <div class="credits">
-          <small>Copyright © 2027</small>
-          <div class="footer-links">
-            <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
-            <a href="./donate.html" target="_blank" rel="noopener noreferrer">Donate</a>
-            <a class="support" href="mailto:homp.project.support@gmail.com">
-              homp.project.support@gmail.com
-              <span>Bug reports &amp; support</span>
-            </a>
-            <button type="button" class="theme-toggle" aria-label="Light theme" aria-pressed="false">
-              <span>Dark</span> / <span>Light</span>
-            </button>
-          </div>
-          <small>created - homp666</small>
-          <p>Design inspired by Apple — adapting its look with every new iOS release.</p>
+      <footer class="credits">
+        <small>Copyright © 2027</small>
+        <div class="footer-links">
+          <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+          <a href="./donate.html" target="_blank" rel="noopener noreferrer">Donate</a>
+          <a class="support" href="mailto:homp.project.support@gmail.com">
+            homp.project.support@gmail.com
+            <span>Bug reports &amp; support</span>
+          </a>
+          <button type="button" class="theme-toggle" aria-label="Light theme" aria-pressed="false">
+            <span>Dark</span> / <span>Light</span>
+          </button>
         </div>
+        <small>created - homp666</small>
+        <p>Design inspired by Apple — adapting its look with every new iOS release.</p>
       </footer>
     </div>
     <section id="apps" class="coming-soon" role="tabpanel" aria-label="Apps" hidden>
@@ -103,7 +82,7 @@
     </section>
     <section id="github" role="tabpanel" aria-label="GitHub" hidden>
       <div class="profile">
-        <img class="avatar" src="./avatar.jpeg" width="120" height="120" alt="" loading="lazy">
+        <img class="avatar" src="./avatar.jpeg" width="144" height="144" alt="" loading="lazy">
         <h2>@homp666</h2>
         <p>Building web apps, AI tools &amp; experiments. Vibecoding with AI &amp; Python/JS.</p>
         <div class="profile-links">
