@@ -75,11 +75,6 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     return { width: w, height: h, pixels };
   }
 
-  const intro = document.querySelector('.intro');
-  const number = intro.querySelector('span');
-  const track = intro.querySelector('.track');
-  const sky = intro.querySelector('.starfield');
-  let drawStars;
   const panels = [...document.querySelectorAll('main > [role="tabpanel"]')];
   const stage = document.querySelector('.glass-stage');
   const dark = document.querySelector('#wallpaper-dark');
@@ -87,103 +82,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   const toggle = document.querySelector('.theme-toggle');
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const ease = 'cubic-bezier(.16, 1, .3, 1)';
-  const animations = [];
-  let frame;
-
-  function stop() {
-    cancelAnimationFrame(frame);
-    animations.splice(0).forEach(animation => animation.cancel());
-    intro.removeAttribute('data-covering');
-    intro.hidden = true;
-    intro.style.opacity = '';
-  }
-
-  function play(element, from, duration, delay = 0, to = { transform: 'none', opacity: 1 }) {
-    const animation = element.animate([from, to], { duration, delay, easing: ease, fill: 'both' });
-    animations.push(animation);
-    return animation;
-  }
-
-  function start() {
-    stop();
-    if (reduced.matches || typeof createStarScene !== 'function') return;
-    intro.hidden = false;
-    intro.setAttribute('data-covering', '');
-    let previous, t = 0, opening = false;
-    const zero = document.querySelector('.zero');
-    const target = {x:0, y:0};
-    function locateZero() {
-      const rect = zero.getBoundingClientRect();
-      const unit = Math.min(innerWidth,innerHeight);
-      target.x = (2*rect.left + rect.width - innerWidth)/unit;
-      target.y = (innerHeight - 2*rect.top - rect.height)/unit;
-    }
-    function count() {
-      const now = performance.now();
-      const dt = previous == null ? 0 : (now - previous) / 1000;
-      previous = now;
-      t += opening ? dt : Math.min(.1, dt);
-      const progress = Math.min(t/4.12, 1);
-      number.textContent = String(Math.floor(progress*100)).padStart(2,'0');
-      track.style.transform = 'scaleX(' + progress + ')';
-      if (!opening && t >= 4.02) {
-        opening = true;
-        locateZero();
-        reveal();
-      }
-      if (t >= 4.98) {
-        intro.hidden = true;
-        return;
-      }
-      if (opening) {
-        const fade = clamp((t-4.1)/.88, 0, 1);
-        intro.style.opacity = 1 - fade*fade*(3-2*fade);
-      }
-      drawStars(t, target);
-      frame = requestAnimationFrame(count);
-    }
-    number.textContent = '00';
-    track.style.transform = 'scaleX(0)';
-    try {
-      drawStars ??= createStarScene(sky);
-      if (!drawStars) return stop();
-      drawStars(0, target);
-      play(sky, {opacity: 0}, 690, 0, {opacity: 1});
-      frame = requestAnimationFrame(count);
-    } catch (error) {
-      console.warn('Star intro unavailable', error);
-      stop();
-    }
-  }
-
-  function reveal() {
-    intro.removeAttribute('data-covering');
-    play(number, { opacity: 1 }, 340, 175, { opacity: 0 });
-    play(track, { opacity: 1 }, 340, 175, { opacity: 0 });
-    document.querySelectorAll('.letter').forEach((letter, i) => {
-      play(letter, { transform: 'translateY(110%) skewY(9deg)' }, 980, 200 + i * 65);
-    });
-    const spin = play(document.querySelector('.zero'), {
-      transform: 'perspective(850px) rotateY(-91deg) rotate(-28deg) scale(.32)',
-      opacity: 0
-    }, 1120, 375);
-    document.querySelectorAll('.roles li').forEach((role, i) => {
-      play(role, { transform: 'translateY(100%)', opacity: 0 }, 680, 600 + 55 * i);
-    });
-    play(stage, { opacity: 0 }, 815, 610, { opacity: 1 });
-    play(document.querySelector('.actions'), { transform: 'translateY(60%)', opacity: 0 }, 690, 690);
-    spin.onfinish = stop;
-  }
-
-  reduced.addEventListener('change', () => { if (reduced.matches) stop(); });
-  intro.addEventListener('click', stop);
-  window.addEventListener('keydown', event => {
-    if (['Escape', 'Tab'].includes(event.key)) stop();
-  });
-  window.addEventListener('scroll', () => {
-    if (scrollY > 0 && !intro.hidden) stop();
-  }, { passive: true });
+  const footerLinks = toggle.parentElement;
 
   const pointer = document.querySelector('.pointer');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
@@ -360,7 +259,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
 
   // Draw the visible slice of the portfolio in viewport coordinates. The tabs
   // sample this separate canvas, so they never refract their own previous frame.
-  const captions = document.querySelectorAll('.roles li, .credits > *, .coming-soon h2, .destination h2, main .source, .scroll span');
+  const captions = document.querySelectorAll('.roles li, .credits small, .credits a, .credits span, .credits p, .theme-toggle, .coming-soon h2, .destination h2, main .source');
   const range = document.createRange();
   function paintBackdrop(ctx, box) {
     ctx.fillStyle = getComputedStyle(document.documentElement).backgroundColor;
@@ -384,9 +283,10 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
 
   function showPanel(panel) {
     if (!panel.hidden && !scrollY) return;
-    stop();
     hideLoupe();
     for (const item of panels) item.hidden = item !== panel;
+    // Keep the switch available while Home and its footer are hidden.
+    (panels[0].hidden ? document.body : footerLinks).append(toggle);
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     window.scrollTo({ top: 0, behavior: 'instant' });
     queueSamples();
@@ -449,7 +349,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   });
   function hideLoupe() { loupe.classList.remove('on'); }
   function magnify(e) {
-    if (reduced.matches || !intro.hidden || !surfaces.get(loupe).ctx) return;
+    if (reduced.matches || !surfaces.get(loupe).ctx) return;
     if (e.pointerType !== 'mouse' && !e.buttons) return;
     loupe.style.translate = (e.clientX-loupe.offsetWidth/2)+'px '+(e.clientY-loupe.offsetHeight/2)+'px';
     loupe.classList.add('on');
@@ -486,14 +386,4 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     pointer.classList.toggle('over', !!event.target.closest('a,button,canvas,.creative'));
   }, { passive: true });
   document.addEventListener('pointerleave', () => { pointer.hidden = true; });
-  for (const link of document.querySelectorAll('.actions > *')) {
-    link.addEventListener('pointermove', event => {
-      if (reduced.matches || !fine.matches) return;
-      const box = link.getBoundingClientRect();
-      link.style.translate = `${(event.clientX-box.left-box.width/2)*.19}px ${(event.clientY-box.top-box.height/2)*.24}px`;
-    });
-    link.addEventListener('pointerleave', () => { link.style.translate = ''; });
-  }
-  document.documentElement.classList.remove('starting');
-  if (!location.hash && !scrollY) start();
 })();

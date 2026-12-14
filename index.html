@@ -10,11 +10,9 @@
   <link rel="preload" href="./zero.webp" as="image">
   <link rel="preload" href="./vendor/liquid-glass-surfaces/website/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
-  <link rel="stylesheet" href="./style.css?v=20">
-  <script>if (!location.hash) document.documentElement.classList.add('starting');</script>
-  <script src="./stars.js?v=8" defer></script>
-  <script type="module" src="./main.js?v=20"></script>
-  <script src="./chrome.js?v=9" defer></script>
+  <link rel="stylesheet" href="./style.css?v=21">
+  <script type="module" src="./main.js?v=21"></script>
+  <script src="./chrome.js?v=10" defer></script>
 </head>
 <body id="top">
   <picture>
@@ -39,15 +37,8 @@
       <div class="glass-mount"></div>
     </div>
   </nav>
-  <button type="button" class="theme-toggle" aria-label="Light theme" aria-pressed="false">
-    <span>Dark</span> · <span>Light</span>
-  </button>
   <div class="pointer" aria-hidden="true"></div>
   <div class="loupe crystal" aria-hidden="true"></div>
-  <div class="intro" aria-hidden="true" hidden>
-    <canvas class="starfield"></canvas>
-    <div class="meter"><div class="track"></div><span>00</span></div>
-  </div>
   <main>
     <div id="home" role="tabpanel" aria-label="Home">
       <section class="hero" aria-label="Introduction">
@@ -69,12 +60,6 @@
             <li>Creative Coding</li>
           </ul>
         </div>
-        <div class="actions">
-          <a href="#creative" class="scroll crystal">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-8-8 8 8 8-8"/></svg>
-            <span>Scroll down</span>
-          </a>
-        </div>
       </section>
       <footer id="creative">
         <h2 aria-label="Creative">
@@ -93,8 +78,20 @@
           </svg>
         </h2>
         <div class="credits">
-          <small>Copyright © 2026</small>
-          <a href="#top" aria-label="h0mp — Back to top">h0mp</a>
+          <small>Copyright © 2027</small>
+          <div class="footer-links">
+            <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+            <a href="./donate.html" target="_blank" rel="noopener noreferrer">Donate</a>
+            <a class="support" href="mailto:homp.project.support@gmail.com">
+              homp.project.support@gmail.com
+              <span>Bug reports &amp; support</span>
+            </a>
+            <button type="button" class="theme-toggle" aria-label="Light theme" aria-pressed="false">
+              <span>Dark</span> / <span>Light</span>
+            </button>
+          </div>
+          <small>created - homp666</small>
+          <p>Design inspired by Apple — adapting its look with every new iOS release.</p>
         </div>
       </footer>
     </div>

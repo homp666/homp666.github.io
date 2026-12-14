@@ -1,7 +1,6 @@
 // A rippled elliptical tube lit by a virtual studio.
 function createChrome(canvas) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const intro = document.querySelector('.intro');
   let frame, visible = false, previous = 0, phase = 0;
   const container = canvas.parentNode;
   const gl = canvas.getContext('webgl', { alpha: true, antialias: true });
@@ -159,8 +158,7 @@ function createChrome(canvas) {
   }
   function sync() {
     cancelAnimationFrame(frame);
-    if (visible && !document.hidden && !intro.hasAttribute('data-covering') &&
-        !motion.matches && !gl.isContextLost()) frame = requestAnimationFrame(draw);
+    if (visible && !document.hidden && !motion.matches && !gl.isContextLost()) frame = requestAnimationFrame(draw);
     else container.classList.remove('live');
   }
   canvas.addEventListener('webglcontextlost', () => {
@@ -180,7 +178,6 @@ function createChrome(canvas) {
   resize();
   motion.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
-  new MutationObserver(sync).observe(intro, { attributes: true, attributeFilter: ['data-covering'] });
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();
