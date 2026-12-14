@@ -187,7 +187,11 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
 
   // Draw the visible slice of the portfolio in viewport coordinates. The tabs
   // sample this separate canvas, so they never refract their own previous frame.
-  const captions = document.querySelectorAll('.roles li, .credits small, .credits a, .credits span, .credits p, .theme-toggle, .coming-soon h2, .profile h2, .profile p, .profile a, .profile-links span');
+  const captions = document.querySelectorAll(
+    '.roles li, .credits small, .credits a, .credits span, .credits p, .theme-toggle, .coming-soon h2, ' +
+    '.profile h2, .profile p, .profile a, .profile-links span, ' +
+    '.changelog :is(span, h2, p, time, h3, li, a)'
+  );
   const range = document.createRange();
   function paintBackdrop(ctx, box) {
     ctx.fillStyle = getComputedStyle(document.documentElement).backgroundColor;
@@ -221,10 +225,10 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   function showPanel(panel) {
     if (!panel.hidden && !scrollY) return;
     for (const item of panels) item.hidden = item !== panel;
-    // Home and GitHub share the same footer and theme switch.
-    const profileOpen = panel.id === 'github';
-    (profileOpen ? panel : home).append(credits);
-    (panel.id === 'home' || profileOpen ? footerLinks : document.body).append(toggle);
+    // Apps keeps the standalone theme switch. The other screens share a footer.
+    const standalone = panel.id === 'apps';
+    (standalone ? home : panel).append(credits);
+    (standalone ? document.body : footerLinks).append(toggle);
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     window.scrollTo({ top: 0, behavior: 'instant' });
     queueSamples();

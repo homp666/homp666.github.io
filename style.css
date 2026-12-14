@@ -90,7 +90,7 @@ canvas { display: block; width: 100%; height: 100%; }
   margin: 0 .8em;
   font-weight: 400;
 }
-/* SVG displacement for the Apps card. */
+/* SVG displacement for the glass cards. */
 .filters { position: absolute; width: 0; height: 0; pointer-events: none; }
 /* The demo stage covers the WebGL canvas including its transparent margins. */
 nav {
@@ -194,15 +194,117 @@ nav {
   border-radius: clamp(32px, 5vw, 52px);
 }
 .app-card h2 { font-size: clamp(34px, 4vw, 60px); }
-.app-card .optics {
+.crystal .optics {
   -webkit-backdrop-filter: blur(var(--frost)) saturate(150%);
   backdrop-filter: blur(var(--frost)) saturate(150%);
 }
-.app-card .optics.native-map {
+.crystal .optics.native-map {
   backdrop-filter: blur(var(--frost)) var(--refraction) saturate(150%);
 }
 
-#home, #github {
+.changelog {
+  width: min(100%, 600px);
+  place-self: center;
+  padding-block: clamp(24px, 4svh, 56px);
+  font: 400 14px/1.45 Inter, sans-serif;
+  letter-spacing: -.015em;
+}
+.changelog header {
+  text-align: center;
+  margin-bottom: clamp(22px, 4.2svh, 38px);
+  text-shadow: 0 1px 5px #0006;
+}
+.changelog header span, .release-meta span {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font: 600 11.5px/1.2 Inter, sans-serif;
+  box-shadow: inset 0 0 0 1px #ffffff26;
+}
+.changelog header span {
+  color: #81beff;
+  background: #348bff29;
+  box-shadow: inset 0 0 0 1px #62acff47;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .065em;
+}
+.changelog h2 {
+  margin-block: 12px 7px;
+  font-size: clamp(34px, 3vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+.changelog header p { margin: 0; opacity: .8; text-wrap: balance; }
+.release {
+  --shade: rgb(20 21 37 / 39%);
+  --frost: 10px;
+  --dot: #b5b8cc99;
+  padding: 18px 20px;
+  border-radius: 17px;
+  box-shadow: 0 5px 20px #0002;
+}
+.release::before { box-shadow: inset 0 1px 2px #ffffff0a; }
+.release::after { opacity: .48; }
+.release + .release { margin-top: 18px; }
+.release-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.release-meta span { background: #ffffff21; }
+.release-meta time { font-size: 11.5px; opacity: .72; }
+.release:first-of-type { --dot: #459aff; }
+.release:first-of-type .release-meta span {
+  color: #fff;
+  background: linear-gradient(#3d9aff, #096fdc);
+}
+.release h3 {
+  margin: 11px 0 9px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+}
+.release ul { list-style: none; }
+.release li {
+  position: relative;
+  padding-left: 15px;
+  font-size: 13.5px;
+  color: color-mix(in srgb, currentColor 89%, transparent);
+}
+.release li + li { margin-top: 5px; }
+.release li::before {
+  content: "";
+  position: absolute;
+  top: .72em;
+  left: 0;
+  translate: 0 -50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+.release a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+}
+.release a:hover { text-decoration-color: currentColor; }
+[data-theme="light"] .changelog header { text-shadow: 0 1px 5px #fffc, 0 0 14px #fff9; }
+[data-theme="light"] .changelog header span { color: #004a98; background: #e3f1ffbd; }
+[data-theme="light"] .release {
+  --shade: rgb(255 255 255 / 66%);
+  --dot: #61647499;
+  color: #171720;
+  text-shadow: none;
+}
+[data-theme="light"] .release:first-of-type { --dot: #0071e3; }
+[data-theme="light"] .release:last-of-type .release-meta span { background: #14142614; }
+
+#home, #github, #updates {
   min-height: 100svh;
   min-height: 100dvh;
   padding: calc(var(--bar-edge) + var(--bar-height)) var(--gutter) 0;
@@ -289,20 +391,23 @@ nav {
 [data-theme="light"] .profile { text-shadow: 0 1px 4px #fff9; }
 [data-theme="light"] .profile-links { color: #003e78; }
 @media (min-width: 941px) {
-  #github .credits {
+  :is(#github, #updates) .credits {
     padding-block: 12px 20px;
     row-gap: 12px;
     font-size: clamp(12px, .875vw, 15px);
     font-weight: 400;
     color: color-mix(in srgb, currentColor 82%, transparent);
   }
-  #github .footer-links { gap: 14px; }
-  #github .footer-links > * + *::before {
+  :is(#github, #updates) .footer-links { gap: 14px; }
+  :is(#github, #updates) .footer-links > * + *::before {
     content: "·";
     margin-right: 14px;
     opacity: .65;
   }
-  #github .footer-links .theme-toggle::before { margin-right: 10px; }
+  :is(#github, #updates) .footer-links .theme-toggle::before { margin-right: 10px; }
+  #updates .credits { padding-block: 6px 10px; row-gap: 0; }
+  #updates .footer-links > * { min-height: 30px; }
+  #updates .support span { display: none; }
 }
 @media (max-height: 680px) {
   #github .profile { padding-block: 16px; }
@@ -404,7 +509,7 @@ body::after {
   font-size: .83em;
   opacity: .78;
 }
-[data-theme="light"] :is(.roles, #updates h2) {
+[data-theme="light"] .roles {
   text-shadow: 0 1px 4px #fffa, 0 0 12px #fff8;
 }
 [data-theme="light"] .roles li + li::before { color: #32303b; }
@@ -431,7 +536,12 @@ body::after {
     --bar-edge: calc(42px + env(safe-area-inset-bottom));
   }
   nav { top: auto; bottom: var(--bar-edge); }
-  #home, #github { padding-block: 0 calc(var(--bar-height) + var(--bar-edge) + 14px); }
+  #home, #github, #updates { padding-block: 0 calc(var(--bar-height) + var(--bar-edge) + 14px); }
+  .changelog { padding-block: 24px 20px; }
+  .changelog header { margin-bottom: 22px; }
+  .release { padding: 16px; }
+  .release li { font-size: 14px; text-wrap: pretty; }
+  .release + .release { margin-top: 14px; }
   .profile p { text-wrap: balance; }
   .profile { padding-block: 32px; }
   .identity { width: 100%; }
@@ -451,7 +561,7 @@ body::after {
 @media (max-height: 540px) and (orientation: landscape) {
   :root { --bar-height: 52px; --bar-edge: 8px; }
   nav { top: var(--bar-edge); bottom: auto; }
-  #home, #github { padding-block: 60px 0; }
+  #home, #github, #updates { padding-block: 60px 0; }
   .hero { padding-block: 4px; }
   .identity { width: min(74vw, 115svh); margin-block: 8px; }
   .roles { margin-top: 14px; font-size: 15px; }
@@ -466,8 +576,11 @@ body::after {
 
 @media (prefers-reduced-transparency: reduce) {
   .crystal.app-card { --shade: rgb(18 18 24 / 50%); --frost: 12px; }
+  .release { --shade: rgb(20 21 37 / 56%); }
+  [data-theme="light"] .release { --shade: rgb(255 255 255 / 80%); }
 }
 @media (prefers-contrast: more) {
-  .app-card::before { background: #121212; }
-  .app-card .optics { display: none; }
+  .crystal::before { background: #121212; }
+  [data-theme="light"] .release::before { background: #fff; }
+  .crystal .optics { display: none; }
 }
