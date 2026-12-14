@@ -26,7 +26,7 @@
  * photographs in assets/*.jpg are excluded and retain the Unsplash License;
  * see ASSETS.md.
  */
-import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=20';
+import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=22';
 
 (() => {
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -83,6 +83,9 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const footerLinks = toggle.parentElement;
+  const credits = document.querySelector('.credits');
+  const homeFooter = credits.parentElement;
+  const avatar = document.querySelector('.avatar');
 
   const pointer = document.querySelector('.pointer');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
@@ -185,7 +188,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
       surface.style.setProperty('--height', y < .5 ? '0%' : '100%');
     }, { passive: true });
   }
-  const artwork = [...document.querySelectorAll('.word, .creative, .github-mark')].map(svg => ({
+  const artwork = [...document.querySelectorAll('.word, .creative')].map(svg => ({
     svg,
     paths: [...svg.querySelectorAll('path:not(defs path), use')].map(node => ({
       node,
@@ -259,13 +262,22 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
 
   // Draw the visible slice of the portfolio in viewport coordinates. The tabs
   // sample this separate canvas, so they never refract their own previous frame.
-  const captions = document.querySelectorAll('.roles li, .credits small, .credits a, .credits span, .credits p, .theme-toggle, .coming-soon h2, .destination h2, main .source');
+  const captions = document.querySelectorAll('.roles li, .credits small, .credits a, .credits span, .credits p, .theme-toggle, .coming-soon h2, .profile h2, .profile p, .profile a, .profile-links span');
   const range = document.createRange();
   function paintBackdrop(ctx, box) {
     ctx.fillStyle = getComputedStyle(document.documentElement).backgroundColor;
     ctx.fillRect(box.left, box.top, box.width, box.height);
     paintWallpaper(ctx);
     paintArtwork(ctx, box);
+    const face = avatar.getBoundingClientRect();
+    if (avatar.naturalWidth && overlaps(box, face)) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(face.left + face.width / 2, face.top + face.height / 2, face.width / 2, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(avatar, face.left, face.top, face.width, face.height);
+      ctx.restore();
+    }
     ctx.textBaseline = 'middle';
     for (const element of captions) {
       if (!overlaps(box, element.getBoundingClientRect())) continue;
@@ -285,8 +297,10 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     if (!panel.hidden && !scrollY) return;
     hideLoupe();
     for (const item of panels) item.hidden = item !== panel;
-    // Keep the switch available while Home and its footer are hidden.
-    (panels[0].hidden ? document.body : footerLinks).append(toggle);
+    // Home and GitHub share the same footer and theme switch.
+    const profileOpen = panel.id === 'github';
+    (profileOpen ? panel : homeFooter).append(credits);
+    (panel.id === 'home' || profileOpen ? footerLinks : document.body).append(toggle);
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     window.scrollTo({ top: 0, behavior: 'instant' });
     queueSamples();
@@ -326,7 +340,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     if (!refreshFrame) refreshFrame = requestAnimationFrame(locateSamples);
   }
   for (const event of ['scroll', 'resize']) window.addEventListener(event, queueSamples, {passive:true});
-  for (const image of [dark, light]) image.addEventListener('load', queueSamples);
+  for (const image of [dark, light, avatar]) image.addEventListener('load', queueSamples);
   light.addEventListener('transitionend', queueSamples);
   new ResizeObserver(queueSamples).observe(dark);
   reduced.addEventListener('change', queueSamples);

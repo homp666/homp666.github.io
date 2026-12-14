@@ -227,8 +227,6 @@ nav {
 .loupe::after { padding: 1.5px; }
 .loupe.on ~ main h1 { cursor: none; }
 body:has(.loupe.on) .pointer { display: none; }
-.source { padding: 0 19px; }
-.source:active { scale: .94; }
 
 .coming-soon {
   min-height: 100svh;
@@ -260,36 +258,115 @@ body:has(.loupe.on) .pointer { display: none; }
   backdrop-filter: blur(var(--frost)) var(--refraction) saturate(150%);
 }
 
-.destination {
-  display: grid;
-  place-items: center;
-  text-align: center;
+#github {
   min-height: 100svh;
-  padding: calc(var(--bar-height) + var(--bar-edge) + 32px) var(--gutter);
+  min-height: 100dvh;
+  padding: calc(var(--bar-edge) + var(--bar-height)) var(--gutter) 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
 }
-.destination h2 {
-  margin-bottom: 32px;
-  font-size: min(15vw, 20svh);
-  letter-spacing: -.065em;
-  line-height: 1;
+.profile {
+  place-self: center;
+  position: relative;
+  isolation: isolate;
+  padding-block: 40px;
+  text-align: center;
+  font-family: -apple-system, BlinkMacSystemFont, Inter, sans-serif;
+  text-shadow: 0 1px 6px #0006;
 }
-.github-mark { width: clamp(52px, 6vw, 108px); margin: 0 auto 24px; }
+.profile::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 24% 0 0;
+  border-radius: 50%;
+  background: #fff9;
+  filter: blur(55px);
+  opacity: 0;
+  transition: opacity var(--theme-fade);
+  pointer-events: none;
+}
+.avatar {
+  display: block;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 24px;
+  object-fit: cover;
+  border-radius: 50%;
+  outline: 1px solid #ffffff52;
+  outline-offset: -1px;
+  box-shadow: 0 6px 22px #0003, 0 1px 4px #0002;
+}
+.profile h2 {
+  font-size: clamp(34px, 3.3vw, 48px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+.profile p {
+  max-width: min(480px, 25em);
+  margin: 12px auto 0;
+  font-size: clamp(16px, 1.25vw, 18px);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -.018em;
+  opacity: .82;
+}
 .profile-links {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 0 clamp(22px, 3vw, 44px);
+  margin-top: 20px;
+  color: #c2e3ff;
+  font-size: clamp(14px, 1.06vw, 16px);
+  letter-spacing: -.015em;
 }
-.destination .source {
+.profile-links a {
   display: inline-flex;
   align-items: center;
-  min-height: 48px;
+  min-height: 44px;
   gap: .45em;
-  font-size: clamp(14px, 1.2vw, 22px);
-  letter-spacing: -.035em;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 4px;
+  transition: text-decoration-color .25s;
 }
-.destination .source svg { width: 1.2em; }
-.profile-links svg { fill: none; stroke: currentColor; stroke-width: 2; }
+.profile-links span {
+  font-size: 1.14em;
+  text-decoration: none;
+  transition: translate .3s var(--ease);
+}
+.profile-links a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+.profile-links a:is(:hover, :focus-visible) span { translate: 3px -3px; }
+[data-theme="light"] .avatar { outline-color: #0002; }
+[data-theme="light"] .profile::before { opacity: 1; }
+[data-theme="light"] .profile { text-shadow: 0 1px 4px #fff9; }
+[data-theme="light"] .profile-links { color: #003e78; }
+#github .credits { margin-top: 0; }
+@media (min-width: 941px) {
+  #github .credits {
+    padding-block: 12px 20px;
+    row-gap: 12px;
+    font-size: clamp(12px, .875vw, 15px);
+    font-weight: 400;
+    color: color-mix(in srgb, currentColor 82%, transparent);
+  }
+  #github .footer-links { gap: 14px; }
+  #github .footer-links > * + *::before {
+    content: "·";
+    margin-right: 14px;
+    opacity: .65;
+  }
+  #github .footer-links .theme-toggle::before { margin-right: 10px; }
+}
+@media (max-height: 680px) {
+  #github .profile { padding-block: 16px; }
+  .avatar { width: 96px; height: 96px; margin-bottom: 14px; }
+  .profile h2 { font-size: 31px; }
+  .profile p { margin-top: 8px; font-size: 15px; line-height: 1.4; }
+  .profile-links { margin-top: 8px; }
+}
 
 body::after {
   content: "";
@@ -412,6 +489,9 @@ body::after {
   }
   .hero { padding-block: 0 calc(var(--bar-edge) + var(--bar-height) + 20px); }
   nav { top: auto; bottom: var(--bar-edge); }
+  #github { padding-block: 0 calc(var(--bar-height) + var(--bar-edge) + 14px); }
+  .profile p { text-wrap: balance; }
+  .profile { padding-block: 32px; }
   .identity { width: 100%; margin-block: 6rem 2rem; }
   .roles { font-size: 3.62vw; margin-top: 7vw; }
   .roles li + li::before { margin: 0 .48em; }
@@ -422,10 +502,17 @@ body::after {
   }
   footer { padding-bottom: calc(var(--bar-height) + var(--bar-edge) + 14px); }
 }
+@media (max-width: 720px) and (max-height: 680px) {
+  .profile p { font-size: 14px; }
+  #github .profile { padding-bottom: 8px; }
+  #github .credits { row-gap: 12px; padding-block: 4px 8px; }
+  #github .credits p { margin-top: 6px; }
+}
 @media (max-height: 540px) and (orientation: landscape) {
   :root { --bar-height: 52px; --bar-edge: 8px; }
   .hero { padding-block: 80px 8px; }
   nav { top: var(--bar-edge); bottom: auto; }
+  #github { padding-block: 60px 0; }
   .identity { width: min(74vw, 115svh); margin-block: 8px; }
   .roles { margin-top: 14px; font-size: 15px; }
   footer { padding-bottom: 0; }
