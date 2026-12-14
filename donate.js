@@ -2,8 +2,6 @@ const statusMessage = document.querySelector('.status');
 
 for (const row of document.querySelectorAll('.wallets li')) {
   const code = row.querySelector('code');
-  if (!code) continue;
-
   const address = code.textContent;
   const copy = row.querySelector('button');
   if (!navigator.clipboard?.writeText) continue;
@@ -16,12 +14,10 @@ for (const row of document.querySelectorAll('.wallets li')) {
     clearTimeout(reset);
     try {
       await navigator.clipboard.writeText(address);
-      copy.textContent = '✓ Copied';
-      copy.classList.add('copied');
+      copy.textContent = 'Copied';
       statusMessage.textContent = row.querySelector('h2').firstChild.textContent + 'address copied.';
       reset = setTimeout(() => {
         copy.textContent = 'Copy';
-        copy.classList.remove('copied');
       }, 2000);
     } catch {
       code.textContent = address;

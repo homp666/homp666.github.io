@@ -5,54 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Donate — homp666</title>
   <link rel="icon" href="./mark.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="./pages.css?v=1">
-  <script src="./donate.js?v=1" defer></script>
+  <link rel="stylesheet" href="./pages.css?v=2">
+  <script src="./donate.js?v=2" defer></script>
 </head>
 <body>
   <main class="donate">
     <header>
-      <svg class="symbol" viewBox="0 0 56 52" aria-hidden="true">
-        <path d="M28 49C25 49 2 30 2 16 2 7 8 2 16 2c5 0 9 3 12 8 3-5 7-8 12-8 8 0 14 5 14 14 0 14-23 33-26 33Z"/>
-      </svg>
       <h1>Donate to homp666</h1>
-      <p>All desktop apps and web tools are free and open-source. If you enjoy using them and want to support future updates in 2027, you can send a crypto tip below.</p>
+      <p>Thank you for supporting my work. Choose a network and copy the matching address.</p>
     </header>
     <ul class="wallets">
       <li>
-        <span class="card ton" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M3 5.6C2.3 4.3 3.1 3 4.6 3h14.8c1.5 0 2.3 1.3 1.6 2.6l-8.2 14.6a.92.92 0 0 1-1.6 0ZM12 3v17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg>
-          TON
-        </span>
         <div class="wallet">
-          <h2>TON / Gram <span>TON</span></h2>
-          <span>Temporarily unavailable</span>
+          <h2>TON / Gram <span>• TON</span></h2>
+          <code>UQDW322pB9K9aAs8AAh_0YhWNKC8QmkFr7emM2a6qMRwdj2p</code>
+          <p class="warning" id="ton-warning">Invalid address. Do not send TON.</p>
         </div>
-        <button type="button" disabled>Copy</button>
+        <button type="button" aria-label="Copy TON address" aria-describedby="ton-warning" hidden>Copy</button>
       </li>
       <li>
-        <span class="card trc20" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M4 2h16v4H4zm6 3h4v8.3a22 22 0 0 1-4 0zm0 10h4v7h-4z"/><ellipse cx="12" cy="12" rx="10.5" ry="2.5" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
-          TRC20
-        </span>
         <div class="wallet">
-          <h2>Tether USDT <span>TRC20</span></h2>
+          <h2>Tether USDT <span>• TRC20</span></h2>
           <code>TLFg7jHxtHmQmo9xgZsgcsiAzVozZiC27b</code>
         </div>
         <button type="button" aria-label="Copy Tether USDT address" hidden>Copy</button>
       </li>
       <li>
-        <span class="card btc" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path transform="rotate(14 12 12)" fill-rule="evenodd" d="M9 1h1.7v3h2V1h1.7v3.2c5.8.6 6.1 6.2 2.8 7.3 4.2 1.2 3.7 8-2.8 8.3V23h-1.7v-3h-2v3H9v-3H4l.6-2.5H6q1 0 1-1v-9q0-1-1-1H4V4h5Zm1.7 5.4v4.3c6.5.3 6.5-4.6 0-4.3Zm0 6.5v4.7c7.5.4 7.5-5 0-4.7Z"/></svg>
-          BTC
-        </span>
         <div class="wallet">
-          <h2>Bitcoin <span>BTC</span></h2>
+          <h2>Bitcoin <span>• BTC</span></h2>
           <code>bc1q4z7t8d0s06r3g97mzq8rn2tk3ygp25s5sfv3kz</code>
         </div>
         <button type="button" aria-label="Copy Bitcoin address" hidden>Copy</button>
       </li>
     </ul>
-    <p class="note">Always double-check the network before sending. Transactions cannot be reversed.</p>
     <p class="status" role="status"></p>
   </main>
 </body>

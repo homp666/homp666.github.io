@@ -9,8 +9,8 @@
   <link rel="icon" href="./mark.svg?v=2" type="image/svg+xml">
   <link rel="preload" href="./vendor/liquid-glass-surfaces/website/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
-  <link rel="stylesheet" href="./style.css?v=25">
-  <script type="module" src="./main.js?v=25"></script>
+  <link rel="stylesheet" href="./style.css?v=26">
+  <script type="module" src="./main.js?v=26"></script>
 </head>
 <body id="top">
   <picture>
@@ -35,7 +35,6 @@
       <div class="glass-mount"></div>
     </div>
   </nav>
-  <div class="pointer" aria-hidden="true"></div>
   <main>
     <div id="home" role="tabpanel" aria-label="Home">
       <section class="hero" aria-label="Introduction">
@@ -77,34 +76,29 @@
     </section>
     <section id="updates" role="tabpanel" aria-label="Updates" hidden>
       <div class="changelog">
-        <header>
-          <span>Changelog</span>
-          <h2>What’s New</h2>
-          <p>Design changes and new features on homp666.</p>
-        </header>
-        <article class="release crystal">
+        <h2>What’s New</h2>
+        <article class="release">
           <div class="release-meta">
-            <span>Redesign</span>
+            <span>Version 1.1</span>
             <time datetime="2026-12-14">December 14, 2026</time>
           </div>
-          <h3>A new look for homp666</h3>
+          <h3>Profile and donations</h3>
           <ul>
-            <li>A simple logo replaces the animated intro and its soundtrack.</li>
-            <li>Tap or swipe the Liquid Glass bar to switch tabs.</li>
-            <li>Scrolling now keeps you on the same tab.</li>
-            <li>Light and dark wallpapers adapt to your screen size.</li>
+            <li>Open Donate from the GitHub tab.</li>
+            <li>Copy a wallet address in one tap.</li>
+            <li>Find support and theme settings on Home.</li>
           </ul>
         </article>
-        <article class="release crystal">
+        <article class="release">
           <div class="release-meta">
-            <span>New features</span>
+            <span>Version 1.0</span>
             <time datetime="2026-12-14">December 14, 2026</time>
           </div>
-          <h3>Profile, support, and donations</h3>
+          <h3>Portfolio redesign</h3>
           <ul>
-            <li>The GitHub tab links to my profile and the site’s source code.</li>
-            <li>Read the <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a> or <a href="mailto:homp.project.support@gmail.com">email me</a> to report a bug.</li>
-            <li>Visit <a href="./donate.html" target="_blank" rel="noopener noreferrer">Donate</a> to copy a Bitcoin or USDT (TRC20) address.</li>
+            <li>Tap or swipe the glass bar to switch tabs.</li>
+            <li>Choose a light or dark wallpaper.</li>
+            <li>New tools will appear in <button type="button" class="apps-link" aria-controls="apps">Apps</button>.</li>
           </ul>
         </article>
       </div>
@@ -113,6 +107,12 @@
       <div class="profile">
         <img class="avatar" src="./avatar.jpeg" width="144" height="144" alt="" loading="lazy">
         <h2>@homp666</h2>
+        <a class="sponsor" href="./donate.html" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 21C10 19 2 13.8 2 8a5.4 5.4 0 0 1 10-2.8A5.4 5.4 0 0 1 22 8c0 5.8-8 11-10 13Z"/>
+          </svg>
+          Donate
+        </a>
         <p>Building web apps, AI tools &amp; experiments. Vibecoding with AI &amp; Python/JS.</p>
         <div class="profile-links">
           <a href="https://github.com/homp666" target="_blank" rel="noopener noreferrer">

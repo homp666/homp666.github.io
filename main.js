@@ -82,13 +82,8 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   const toggle = document.querySelector('.theme-toggle');
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const footerLinks = toggle.parentElement;
-  const credits = document.querySelector('.credits');
-  const home = credits.parentElement;
   const avatar = document.querySelector('.avatar');
 
-  const pointer = document.querySelector('.pointer');
-  const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const filters = document.querySelector('.filters defs');
   const template = filters.querySelector('filter');
   const native = CSS.supports('backdrop-filter', 'url(#refraction)') &&
@@ -190,7 +185,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   const captions = document.querySelectorAll(
     '.roles li, .credits small, .credits a, .credits span, .credits p, .theme-toggle, .coming-soon h2, ' +
     '.profile h2, .profile p, .profile a, .profile-links span, ' +
-    '.changelog :is(span, h2, p, time, h3, li, a)'
+    '.changelog :is(span, h2, time, h3, li, button)'
   );
   const range = document.createRange();
   function paintBackdrop(ctx, box) {
@@ -225,15 +220,16 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   function showPanel(panel) {
     if (!panel.hidden && !scrollY) return;
     for (const item of panels) item.hidden = item !== panel;
-    // Apps keeps the standalone theme switch. The other screens share a footer.
-    const standalone = panel.id === 'apps';
-    (standalone ? home : panel).append(credits);
-    (standalone ? document.body : footerLinks).append(toggle);
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     window.scrollTo({ top: 0, behavior: 'instant' });
     queueSamples();
   }
   const tabs = mountTabs(stage, panels, paintBackdrop, showPanel);
+  document.querySelector('.apps-link').addEventListener('click', () => {
+    const tab = stage.querySelector('[role="tab"][aria-controls="apps"]');
+    tab.click();
+    tab.focus({ preventScroll: true });
+  });
   toggle.addEventListener('click', async () => {
     const useLight = document.documentElement.dataset.theme === 'dark';
     const next = useLight ? light : dark;
@@ -265,12 +261,4 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   new ResizeObserver(queueSamples).observe(dark);
   reduced.addEventListener('change', queueSamples);
   queueSamples();
-
-  window.addEventListener('pointermove', event => {
-    if (reduced.matches || !fine.matches || event.pointerType !== 'mouse') return;
-    pointer.hidden = false;
-    pointer.style.transform = `translate3d(${event.clientX}px,${event.clientY}px,0)`;
-    pointer.classList.toggle('over', !!event.target.closest('a,button,canvas'));
-  }, { passive: true });
-  document.addEventListener('pointerleave', () => { pointer.hidden = true; });
 })();
