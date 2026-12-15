@@ -1,30 +1,20 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="midnight">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#171725">
   <meta name="description" content="Open-source web apps, AI tools, and utilities for Windows. Follow development and explore the source code on GitHub.">
+  <meta name="theme-color" content="#1B222B">
+  <script src="./theme.js?v=1"></script>
   <title>homp — Open-source software</title>
   <link rel="icon" href="./mark.svg?v=2" type="image/svg+xml">
   <link rel="preload" href="./vendor/liquid-glass-surfaces/website/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
-  <link rel="stylesheet" href="./typography.css?v=1">
-  <link rel="stylesheet" href="./style.css?v=31">
-  <script type="module" src="./main.js?v=28"></script>
+  <link rel="stylesheet" href="./typography.css?v=2">
+  <link rel="stylesheet" href="./style.css?v=32">
+  <script type="module" src="./main.js?v=29"></script>
 </head>
 <body id="top">
-  <picture>
-    <source media="(max-width: 768px)" srcset="./iphone-black.webp?v=2">
-    <img class="wallpaper" id="wallpaper-dark" src="./pc-black.webp?v=2" alt="" fetchpriority="high">
-  </picture>
-  <div class="wallpaper" id="wallpaper-tide" aria-hidden="true"></div>
-  <template id="light-source">
-    <picture>
-      <source media="(max-width: 768px)" srcset="./iphone-white.webp?v=2">
-      <img class="wallpaper" id="wallpaper-light" src="./pc-white.webp?v=2" alt="" decoding="async">
-    </picture>
-  </template>
   <svg class="filters" width="0" height="0" aria-hidden="true">
     <defs>
       <filter id="refraction" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
@@ -59,22 +49,9 @@
           <a href="./donate.html" target="_blank" rel="noopener noreferrer">Donate</a>
         </div>
         <div class="themes" role="group" aria-label="Appearance">
-          <button type="button" data-mode="dark" aria-label="Dark" title="Dark" aria-pressed="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M20.9 14.3a9.3 9.3 0 0 1-11.2-11 9.4 9.4 0 1 0 11.2 11Z"/>
-            </svg>
-          </button>
-          <button type="button" data-mode="light" aria-label="Light" title="Light" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="4"/>
-              <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1m10.6 10.6 2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>
-            </svg>
-          </button>
-          <button type="button" data-mode="tide" aria-label="Tide (Beta)" title="Tide (Beta)" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 7q2.5 2 5 0t5 0 5 0 5 0M2 12q2.5 2 5 0t5 0 5 0 5 0M2 17q2.5 2 5 0t5 0 5 0 5 0"/>
-            </svg>
-          </button>
+          <button type="button" data-mode="cream" aria-pressed="false">Soft Cream</button>
+          <button type="button" data-mode="graphite" aria-pressed="false">Graphite</button>
+          <button type="button" data-mode="midnight" aria-pressed="true">Midnight</button>
         </div>
       </footer>
     </div>
@@ -93,7 +70,7 @@
           <ul>
             <li>Open Donate from the GitHub tab.</li>
             <li>Copy a wallet address in one tap.</li>
-            <li>Find support and theme settings on Home.</li>
+            <li>Switch themes from the Home footer.</li>
           </ul>
         </article>
         <article class="release">
@@ -104,7 +81,7 @@
           <h3>Portfolio redesign</h3>
           <ul>
             <li>Tap or swipe the glass bar to switch tabs.</li>
-            <li>Choose a light or dark wallpaper.</li>
+            <li>Choose Soft Cream, Graphite or Midnight.</li>
             <li>New tools will appear in <button type="button" class="apps-link" aria-controls="apps">Apps</button>.</li>
           </ul>
         </article>

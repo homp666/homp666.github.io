@@ -1,7 +1,7 @@
 // Adapted from website/glass-demo.ts for the portfolio's four screens.
 import { createLiquidTabs } from '../src/glass/index.js'
 
-// The author's demo overrides the library defaults for its light wallpaper.
+// Keep the demo's warm accent and frost for Soft Cream.
 const demoGlass = { accentColor: '#ffa056', frost: 0.65, resolution: 1.5 }
 const nightGlass = { accentColor: '#0A84FF' }
 
@@ -103,7 +103,7 @@ export function mountTabs(stage, panels, paint, activate) {
     // Upstream reserves height / 16 on each side and requires tabWidth >= height.
     const height = Math.min(host.clientHeight, width / (labels.length + 1 / 8))
     if (!width || !height) return
-    const glass = document.documentElement.dataset.theme === 'light' ? demoGlass : nightGlass
+    const glass = document.documentElement.dataset.theme === 'cream' ? demoGlass : nightGlass
     if (forcedColors.matches) return fallback(glass)
     if (tabs && width === mountedWidth && height === mountedHeight && glass === mountedGlass) return
     const tabWidth = (width - height / 8) / labels.length
