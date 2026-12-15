@@ -335,58 +335,67 @@ nav {
 [data-theme="light"] .avatar { outline-color: #0002; }
 
 .credits {
-  text-align: center;
-  width: min(100%, 620px);
-  font-size: var(--link-size);
+  --link: #e3e3e8;
+  --link-hover: #fff;
+  --active-icon: #121522;
+  color: #d1d1d6;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: 100%;
+  font-size: clamp(15px, 1.1vw, 16px);
   line-height: 1.4;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+[data-theme="light"] .credits {
+  --link: #232329;
+  --link-hover: #000;
+  --active-icon: #fff;
+  color: #303036;
+}
+/* The desktop wallpaper has a darker lower edge, even in light mode. */
+@media (min-width: 769px) and (orientation: landscape) {
+  [data-theme="light"] .credits {
+    --link: #f1f1f3;
+    --link-hover: #fff;
+    --active-icon: #121522;
+    --readable: #11111a;
+    --shade-text: 0 1px 4px #0009;
+    color: #ebebed;
+  }
+  [data-theme="light"] .credits::before { opacity: .46; inset: -18svh -90%; }
+}
+.byline {
+  justify-self: start;
+  font-size: clamp(13px, 1vw, 15px);
+  --link: currentColor;
 }
 .footer-links {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--link-gap);
+  gap: clamp(20px, 2vw, 32px);
 }
-.footer-links a, .support {
+.footer-links a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
 }
-.support {
-  font-size: .9em;
-  min-height: 38px;
-}
-.byline {
-  display: flex;
-  justify-content: center;
-  align-items: baseline;
-  margin-top: 6px;
-  color: color-mix(in srgb, currentColor 72%, transparent);
-  font-size: clamp(13px, 1vw, 14px);
-  letter-spacing: -.005em;
-}
-.byline span + span::before { content: "·"; margin-inline: .7em; }
 
 .themes {
-  --slot: 38px;
+  --slot: 40px;
+  justify-self: end;
   display: flex;
   position: relative;
   isolation: isolate;
-  border-radius: 24px;
 }
-.themes::before, .themes::after {
+.themes::after {
   content: "";
   position: absolute;
   z-index: -1;
-  border-radius: inherit;
-}
-.themes::before {
-  inset: 3px 0;
-  background: color-mix(in srgb, currentColor 15%, transparent);
-}
-.themes::after {
-  inset: 6px auto 6px calc((var(--slot) - 32px) / 2);
-  width: 32px;
-  background: currentColor;
+  border-radius: 50%;
+  inset: 7px auto 7px calc((var(--slot) - 30px) / 2);
+  width: 30px;
+  background: var(--link);
   transition: translate .3s var(--ease);
 }
 [data-theme="light"] .themes::after { translate: var(--slot); }
@@ -396,13 +405,13 @@ nav {
   height: 44px;
   display: grid;
   place-items: center;
-  border-radius: inherit;
+  border-radius: 50%;
+  color: var(--link);
   transition: color .2s, opacity .2s;
 }
+.themes button[aria-pressed="false"]:hover { color: var(--link-hover); }
 .themes button:focus-visible { outline-offset: 0; }
-.themes button[aria-pressed="true"] { color: #121522; }
-.themes button[data-mode="light"][aria-pressed="true"] { color: white; }
-.themes button[data-mode="tide"][aria-pressed="true"] { color: #006964; }
+.themes button[aria-pressed="true"] { color: var(--active-icon); }
 .themes[aria-busy] button[data-mode="light"] { opacity: .55; cursor: progress; }
 .themes svg { width: 18px; height: 18px; }
 .themes [data-mode="dark"] svg { translate: .5px -.5px; }
@@ -429,6 +438,17 @@ nav {
   }
   .identity h1 { width: min(66vw, 380px); }
   .identity p { font-size: clamp(17px, 4.62vw, 19px); }
+  .credits {
+    grid-template-columns: auto auto;
+    justify-content: center;
+    gap: 4px clamp(14px, 5vw, 26px);
+  }
+  .byline {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
+  .footer-links { gap: clamp(12px, 4.5vw, 20px); }
   #updates {
     padding-block: clamp(38px, 12svh, 124px) calc(var(--bar-edge) + var(--bar-height) + 36px);
     padding-inline: max(24px, 7vw);
@@ -436,8 +456,11 @@ nav {
 }
 @media (max-width: 440px) {
   :root { --link-gap: clamp(10px, 3.7vw, 16px); --link-size: min(4.16vw, 16px); }
-  .themes { --slot: 36px; }
+  .themes { --slot: clamp(36px, 10vw, 40px); }
   .profile-links a { gap: .2em; }
+}
+@media (max-width: 360px) {
+  .credits { font-size: 14px; column-gap: 10px; }
 }
 @media (max-height: 680px) {
   .avatar { width: 116px; margin-bottom: 14px; }
@@ -464,8 +487,6 @@ nav {
   .profile h2 { font-size: 28px; }
   .identity h1 { width: min(46vw, 72svh); }
   .identity p { font-size: 16px; margin-top: 6px; }
-  .support { min-height: 28px; }
-  .byline { margin-top: 0; }
 }
 @media (min-width: 540px) and (max-height: 450px) {
   #updates { padding-block: 74px 12px; }
