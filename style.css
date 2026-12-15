@@ -369,7 +369,6 @@ nav {
 .byline {
   justify-self: start;
   font-size: clamp(13px, 1vw, 15px);
-  --link: currentColor;
 }
 .footer-links {
   display: flex;
