@@ -1,0 +1,45 @@
+@font-face {
+  font-family: Inter;
+  src: url('./vendor/liquid-glass-surfaces/website/fonts/inter-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  --link: #075da8;
+  --link-hover: #003b73;
+  --selection: rgb(73 137 216 / 23%);
+}
+
+::selection { background: var(--selection); text-shadow: none; }
+
+main :is(a, .apps-link, .wallets button) {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: .22em;
+  transition: color .2s ease, text-decoration-color .2s ease;
+}
+main :is(a, .apps-link, .wallets button):is(:hover, :focus-visible) {
+  color: var(--link-hover);
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+}
+main :focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main { animation: reveal .38s ease-out; }
+  @keyframes reveal {
+    from { opacity: .15; }
+    to { opacity: 1; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}

@@ -1,10 +1,3 @@
-@font-face {
-  font-family: Inter;
-  src: url('./vendor/liquid-glass-surfaces/website/fonts/inter-latin.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-}
 :root {
   color-scheme: dark;
   --gutter: clamp(20px, 3.6vw, 96px);
@@ -18,19 +11,24 @@
   --text-size: clamp(16px, 1.18vw, 18px);
   --link-size: clamp(16px, 1.25vw, 18px);
   --link: #c1e1ff;
+  --link-hover: #fff;
+  --description: #d1d1d6;
+  --selection: rgb(168 199 255 / 26%);
   --readable: #060713;
   --shade-text: 0 1px 4px #0009;
   --link-gap: clamp(18px, 1.9vw, 30px);
   transition: color var(--theme-fade);
-  font: 400 16px/1.25 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+  line-height: 1.25;
   letter-spacing: -.015em;
-  -webkit-font-smoothing: antialiased;
 }
 :root[data-theme="light"] {
   color-scheme: light;
   background: #e7ded4;
   color: #101017;
   --link: #00487e;
+  --link-hover: #001f42;
+  --description: #303038;
+  --selection: rgb(53 106 164 / 22%);
   --readable: #fff;
   --shade-text: 0 1px 4px #fffb;
 }
@@ -38,6 +36,7 @@
   background: #0b2327;
   color: #f3fffd;
   --link: #a3f5e8;
+  --selection: rgb(123 226 211 / 24%);
   --readable: #001b1e;
 }
 .wallpaper {
@@ -59,10 +58,10 @@ a, button { color: inherit; font: inherit; text-decoration: none; letter-spacing
 button { border: 0; padding: 0; background: none; cursor: pointer; }
 [hidden] { display: none !important; }
 svg { display: block; width: 100%; fill: currentColor; }
-:focus-visible { outline: 2px solid; outline-offset: 7px; }
-::selection { background: #fff; color: #000; }
-
-main { overflow: clip; }
+main { overflow: clip; overflow-anchor: none; }
+/* Keep a single centerline when a tall tab needs a classic scrollbar. */
+html, body { overflow-x: clip; }
+main, nav { width: 100vw; }
 main > [role="tabpanel"] {
   min-height: 100svh;
   min-height: 100dvh;
@@ -167,7 +166,7 @@ nav {
 }
 .app-card h2 {
   font-size: clamp(27px, 2.8vw, 38px);
-  font-weight: 600;
+  font-weight: 550;
   letter-spacing: -.035em;
 }
 .crystal .optics {
@@ -186,7 +185,7 @@ nav {
 .changelog h2 {
   margin-bottom: clamp(28px, 4.5svh, 46px);
   font-size: clamp(27px, 2.4vw, 34px);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -.038em;
   text-align: center;
@@ -208,11 +207,10 @@ nav {
   font-variant-numeric: tabular-nums;
   letter-spacing: -.005em;
 }
-.release-meta span { font-weight: 450; }
 .release h3 {
   margin: 6px 0 12px;
   font-size: clamp(19px, 1.5vw, 22px);
-  font-weight: 575;
+  font-weight: 550;
   line-height: 1.25;
   letter-spacing: -.025em;
 }
@@ -224,13 +222,10 @@ nav {
 .release li { padding-left: .15em; text-wrap: pretty; }
 .release li::marker { font-size: .72em; }
 .release li + li { margin-top: 6px; }
-.apps-link, .footer-links a, .profile-links a, .support {
-  color: var(--link);
-  font-weight: 500;
+.apps-link, .footer-links a, .profile-links a {
+  font-weight: 450;
   text-shadow: inherit;
-  transition: color var(--theme-fade);
 }
-main a:hover, .apps-link:hover { text-decoration: underline; text-underline-offset: .2em; }
 
 #github, #updates {
   display: grid;
@@ -257,13 +252,14 @@ main a:hover, .apps-link:hover { text-decoration: underline; text-underline-offs
 }
 .identity h1 { width: min(49vw, 83svh, 820px); margin: 0 auto; }
 .identity p {
-  font-size: clamp(18px, 1.55vw, 25px);
-  line-height: 1.42;
-  font-weight: 450;
-  letter-spacing: -.024em;
+  font-size: clamp(21px, 1.5vw, 22px);
+  line-height: 1.4;
+  color: var(--description);
+  transition: color var(--theme-fade);
+  letter-spacing: -.018em;
   width: min(100%, 30em);
   text-wrap: balance;
-  margin: clamp(20px, 3.4svh, 38px) auto 0;
+  margin: clamp(6px, 3.4svh - 17px, 20px) auto 0;
 }
 .identity, .profile, .changelog, .credits {
   position: relative;
@@ -303,7 +299,7 @@ main a:hover, .apps-link:hover { text-decoration: underline; text-underline-offs
 }
 .profile h2 {
   font-size: clamp(34px, 3.35vw, 46px);
-  font-weight: 600;
+  font-weight: 575;
   line-height: 1.12;
   letter-spacing: -.043em;
 }
@@ -329,8 +325,13 @@ main a:hover, .apps-link:hover { text-decoration: underline; text-underline-offs
   white-space: nowrap;
   gap: .3em;
 }
-.profile-links span { transition: translate .25s var(--ease); }
-.profile-links a:is(:hover, :focus-visible) span { translate: 2px -2px; }
+.profile-links span {
+  line-height: 1;
+  font-size: 1.08em;
+  translate: 0 -.04em;
+  transition: translate .22s var(--ease);
+}
+.profile-links a:is(:hover, :focus-visible) span { translate: 2px calc(-.04em - 2px); }
 [data-theme="light"] .avatar { outline-color: #0002; }
 
 .credits {
@@ -351,8 +352,7 @@ main a:hover, .apps-link:hover { text-decoration: underline; text-underline-offs
   min-height: 44px;
 }
 .support {
-  font-size: .94em;
-  font-weight: 425;
+  font-size: .9em;
   min-height: 38px;
 }
 .byline {
@@ -360,7 +360,7 @@ main a:hover, .apps-link:hover { text-decoration: underline; text-underline-offs
   justify-content: center;
   align-items: baseline;
   margin-top: 6px;
-  color: color-mix(in srgb, currentColor 76%, transparent);
+  color: color-mix(in srgb, currentColor 72%, transparent);
   font-size: clamp(13px, 1vw, 14px);
   letter-spacing: -.005em;
 }
@@ -405,6 +405,7 @@ main a:hover, .apps-link:hover { text-decoration: underline; text-underline-offs
 .themes button[data-mode="tide"][aria-pressed="true"] { color: #006964; }
 .themes[aria-busy] button[data-mode="light"] { opacity: .55; cursor: progress; }
 .themes svg { width: 18px; height: 18px; }
+.themes [data-mode="dark"] svg { translate: .5px -.5px; }
 .themes button:not([data-mode="dark"]) svg {
   fill: none;
   stroke: currentColor;
@@ -427,6 +428,7 @@ main a:hover, .apps-link:hover { text-decoration: underline; text-underline-offs
     padding-block: calc(var(--bar-height) + var(--bar-edge) + 6svh) calc(var(--bar-height) + var(--bar-edge) + 3svh);
   }
   .identity h1 { width: min(66vw, 380px); }
+  .identity p { font-size: clamp(17px, 4.62vw, 19px); }
   #updates {
     padding-block: clamp(38px, 12svh, 124px) calc(var(--bar-edge) + var(--bar-height) + 36px);
     padding-inline: max(24px, 7vw);
@@ -461,7 +463,7 @@ main a:hover, .apps-link:hover { text-decoration: underline; text-underline-offs
   .avatar { width: 86px; margin-bottom: 8px; }
   .profile h2 { font-size: 28px; }
   .identity h1 { width: min(46vw, 72svh); }
-  .identity p { font-size: 16px; margin-top: 10px; }
+  .identity p { font-size: 16px; margin-top: 6px; }
   .support { min-height: 28px; }
   .byline { margin-top: 0; }
 }
@@ -490,12 +492,6 @@ main a:hover, .apps-link:hover { text-decoration: underline; text-underline-offs
   .profile h2 { font-size: 25px; }
   .profile p { margin-top: 4px; font-size: 14px; }
   .profile-links { margin-top: 0; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::after, *::before { transition: none !important; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
