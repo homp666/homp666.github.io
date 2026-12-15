@@ -78,8 +78,10 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   const panels = [...document.querySelectorAll('main > [role="tabpanel"]')];
   const stage = document.querySelector('.glass-stage');
   const dark = document.querySelector('#wallpaper-dark');
-  const light = document.querySelector('#wallpaper-light');
-  const toggle = document.querySelector('.theme-toggle');
+  const lightSource = document.querySelector('#light-source');
+  const light = lightSource.content.querySelector('img');
+  const tide = document.querySelector('#wallpaper-tide');
+  const themes = document.querySelector('.themes');
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const avatar = document.querySelector('.avatar');
@@ -163,38 +165,48 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     ctx.restore();
   }
 
-  // Match object-fit: cover and the centered position of both fixed images.
-  // The canvas is already transformed to the sampled area of the viewport.
+  // Mirror the page's wallpaper layers, including the Tide tint.
   function paintWallpaper(ctx) {
     const {left, top, width, height} = dark.getBoundingClientRect();
-    const mix = Number(getComputedStyle(light).opacity);
-    for (const image of [dark, light]) {
-      if (!image.naturalWidth || !image.naturalHeight) continue;
-      if (image === dark && mix === 1 && light.naturalWidth) continue;
-      if (image === light && mix === 0) continue;
+    const mix = light.naturalWidth ? Number(getComputedStyle(light).opacity) : 0;
+    function cover(image) {
       const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
       const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
-      ctx.globalAlpha = image === light ? mix : 1;
       ctx.drawImage(image, left + (width - w) / 2, top + (height - h) / 2, w, h);
     }
-    ctx.globalAlpha = 1;
+    if (mix < 1 && dark.naturalWidth) {
+      cover(dark);
+      const tint = getComputedStyle(tide);
+      if (Number(tint.opacity)) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'color';
+        ctx.globalAlpha = Number(tint.opacity);
+        ctx.fillStyle = tint.backgroundColor;
+        ctx.fillRect(left, top, width, height);
+        ctx.restore();
+      }
+    }
+    if (mix > 0) {
+      ctx.globalAlpha = mix;
+      cover(light);
+      ctx.globalAlpha = 1;
+    }
   }
 
   // Draw the visible slice of the portfolio in viewport coordinates. The tabs
   // sample this separate canvas, so they never refract their own previous frame.
-  const captions = document.querySelectorAll(
-    '.footer-links a, .byline span, .coming-soon h2, ' +
-    '.profile h2, .profile p, .profile a, .profile-links span, ' +
-    '.changelog :is(span, h2, time, h3, li, button)'
-  );
+  const captions = new Map(panels.map(panel => [
+    panel, panel.querySelectorAll('p, h2, h3, a, span, time, li, .apps-link')
+  ]));
+  let visiblePanel = panels.find(panel => !panel.hidden);
   const range = document.createRange();
   function paintBackdrop(ctx, box) {
     ctx.fillStyle = getComputedStyle(document.documentElement).backgroundColor;
     ctx.fillRect(box.left, box.top, box.width, box.height);
     paintWallpaper(ctx);
-    paintLogo(ctx, box);
-    const face = avatar.getBoundingClientRect();
-    if (avatar.naturalWidth && overlaps(box, face)) {
+    if (visiblePanel.id === 'home') paintLogo(ctx, box);
+    const face = visiblePanel.id === 'github' && avatar.getBoundingClientRect();
+    if (face && avatar.naturalWidth && overlaps(box, face)) {
       ctx.save();
       ctx.beginPath();
       ctx.arc(face.left + face.width / 2, face.top + face.height / 2, face.width / 2, 0, Math.PI * 2);
@@ -203,7 +215,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
       ctx.restore();
     }
     ctx.textBaseline = 'middle';
-    for (const element of captions) {
+    for (const element of captions.get(visiblePanel)) {
       if (!overlaps(box, element.getBoundingClientRect())) continue;
       const style = getComputedStyle(element);
       ctx.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
@@ -219,7 +231,9 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
 
   function showPanel(panel) {
     if (!panel.hidden && !scrollY) return;
-    for (const item of panels) item.hidden = item !== panel;
+    visiblePanel.hidden = true;
+    visiblePanel = panel;
+    panel.hidden = false;
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     window.scrollTo({ top: 0, behavior: 'instant' });
     queueSamples();
@@ -230,18 +244,34 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     tab.click();
     tab.focus({ preventScroll: true });
   });
-  toggle.addEventListener('click', async () => {
-    const useLight = document.documentElement.dataset.theme === 'dark';
-    const next = useLight ? light : dark;
-    try {
-      await next.decode();
-    } catch (error) {
-      console.warn('Wallpaper unavailable', error);
-      return;
+  // Keep the light image out of the initial download. Only the last choice
+  // should take effect if the visitor switches again during decoding.
+  let requestedTheme;
+  themes.addEventListener('click', async event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const mode = button.dataset.mode;
+    requestedTheme = mode;
+    const root = document.documentElement;
+    if (mode === root.dataset.theme) return;
+    if (mode === 'light') {
+      if (!light.isConnected) lightSource.replaceWith(lightSource.content);
+      themes.setAttribute('aria-busy', 'true');
+      try {
+        await light.decode();
+      } catch (error) {
+        console.warn('Wallpaper unavailable', error);
+        return;
+      } finally {
+        themes.removeAttribute('aria-busy');
+      }
+      if (mode !== requestedTheme || mode === root.dataset.theme) return;
     }
-    document.documentElement.dataset.theme = useLight ? 'light' : 'dark';
-    toggle.setAttribute('aria-pressed', String(useLight));
-    themeColor.content = useLight ? '#e7ded4' : '#171725';
+    root.dataset.theme = mode;
+    for (const option of themes.children) {
+      option.setAttribute('aria-pressed', String(option === button));
+    }
+    themeColor.content = getComputedStyle(root).backgroundColor;
     // Accent, frost and resolution are constructor options. Keep the selected tab.
     tabs.syncTheme();
     queueSamples();
@@ -250,7 +280,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   function refreshGlass() {
     refreshFrame = 0;
     tabs.refresh();
-    if (light.getAnimations().length) queueSamples();
+    if (tide.getAnimations().length || (light.isConnected && light.getAnimations().length)) queueSamples();
   }
   function queueSamples() {
     if (!refreshFrame) refreshFrame = requestAnimationFrame(refreshGlass);
@@ -258,6 +288,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   for (const event of ['scroll', 'resize']) window.addEventListener(event, queueSamples, {passive:true});
   for (const image of [dark, light, avatar]) image.addEventListener('load', queueSamples);
   light.addEventListener('transitionend', queueSamples);
+  tide.addEventListener('transitionend', queueSamples);
   new ResizeObserver(queueSamples).observe(dark);
   reduced.addEventListener('change', queueSamples);
   queueSamples();

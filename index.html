@@ -4,23 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171725">
-  <meta name="description" content="h0mp — Developer working on web apps and AI tools.">
-  <title>h0mp — Developer</title>
+  <meta name="description" content="Open-source web apps, AI tools, and utilities for Windows. Follow development and explore the source code on GitHub.">
+  <title>homp — Open-source software</title>
   <link rel="icon" href="./mark.svg?v=2" type="image/svg+xml">
   <link rel="preload" href="./vendor/liquid-glass-surfaces/website/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
-  <link rel="stylesheet" href="./style.css?v=27">
-  <script type="module" src="./main.js?v=27"></script>
+  <link rel="stylesheet" href="./style.css?v=28">
+  <script type="module" src="./main.js?v=28"></script>
 </head>
 <body id="top">
   <picture>
     <source media="(max-width: 768px)" srcset="./iphone-black.webp?v=2">
     <img class="wallpaper" id="wallpaper-dark" src="./pc-black.webp?v=2" alt="" fetchpriority="high">
   </picture>
-  <picture>
-    <source media="(max-width: 768px)" srcset="./iphone-white.webp?v=2">
-    <img class="wallpaper" id="wallpaper-light" src="./pc-white.webp?v=2" alt="" fetchpriority="low" decoding="sync">
-  </picture>
+  <div class="wallpaper" id="wallpaper-tide" aria-hidden="true"></div>
+  <template id="light-source">
+    <picture>
+      <source media="(max-width: 768px)" srcset="./iphone-white.webp?v=2">
+      <img class="wallpaper" id="wallpaper-light" src="./pc-white.webp?v=2" alt="" decoding="async">
+    </picture>
+  </template>
   <svg class="filters" width="0" height="0" aria-hidden="true">
     <defs>
       <filter id="refraction" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
@@ -37,33 +40,44 @@
   </nav>
   <main>
     <div id="home" role="tabpanel" aria-label="Home">
-      <h1 class="identity" aria-label="homp">
-        <svg class="word" viewBox="0 0 1140 380" aria-hidden="true">
-          <path class="letter h" d="M0 302V8h73v103c13-24 39-37 73-37 54 0 84 34 84 94v134h-74V184c0-34-12-49-39-49-28 0-44 19-44 51v116Z"/>
-          <path class="letter o" fill-rule="evenodd" d="M367 74C440 74 489 121 489 191S440 308 367 308 245 261 245 191 294 74 367 74ZM367 132C336 132 319 154 319 191S336 250 367 250 415 228 415 191 398 132 367 132Z"/>
-          <path class="letter m" d="M505 302V80h70v32c14-24 38-38 70-38 33 0 57 14 69 41 16-26 41-41 77-41 51 0 80 34 80 89v139h-74V178c0-29-11-43-35-43-25 0-38 18-38 47v120h-73V178c0-29-11-43-35-43-24 0-38 18-38 47v120Z"/>
-          <path class="letter p" fill-rule="evenodd" d="M890 378V80h72v29c14-23 38-35 70-35 64 0 108 48 108 117 0 70-42 117-106 117-32 0-56-12-71-33v103ZM1014 132c-32 0-52 23-52 59 0 37 20 59 52 59s51-22 51-59c0-36-19-59-51-59Z"/>
-        </svg>
-      </h1>
+      <header class="identity">
+        <h1 aria-label="homp">
+          <svg class="word" viewBox="0 0 1140 380" aria-hidden="true">
+            <path class="letter h" d="M0 302V8h73v103c13-24 39-37 73-37 54 0 84 34 84 94v134h-74V184c0-34-12-49-39-49-28 0-44 19-44 51v116Z"/>
+            <path class="letter o" fill-rule="evenodd" d="M367 74C440 74 489 121 489 191S440 308 367 308 245 261 245 191 294 74 367 74ZM367 132C336 132 319 154 319 191S336 250 367 250 415 228 415 191 398 132 367 132Z"/>
+            <path class="letter m" d="M505 302V80h70v32c14-24 38-38 70-38 33 0 57 14 69 41 16-26 41-41 77-41 51 0 80 34 80 89v139h-74V178c0-29-11-43-35-43-25 0-38 18-38 47v120h-73V178c0-29-11-43-35-43-24 0-38 18-38 47v120Z"/>
+            <path class="letter p" fill-rule="evenodd" d="M890 378V80h72v29c14-23 38-35 70-35 64 0 108 48 108 117 0 70-42 117-106 117-32 0-56-12-71-33v103ZM1014 132c-32 0-52 23-52 59 0 37 20 59 52 59s51-22 51-59c0-36-19-59-51-59Z"/>
+          </svg>
+        </h1>
+        <p>Open-source apps and AI tools for the web and Windows.</p>
+      </header>
       <footer class="credits">
         <div class="footer-links">
           <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
           <a href="./donate.html" target="_blank" rel="noopener noreferrer">Donate</a>
-          <a class="support" href="mailto:homp.project.support@gmail.com" title="Bug reports and support">homp.project.support@gmail.com</a>
-          <button type="button" class="theme-toggle" aria-label="Light mode" aria-pressed="false">
-            <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M20.9 14.3a9.3 9.3 0 0 1-11.2-11 9.4 9.4 0 1 0 11.2 11Z"/>
-            </svg>
-            <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="4"/>
-              <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1m10.6 10.6 2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>
-            </svg>
-          </button>
+          <div class="themes" role="group" aria-label="Appearance">
+            <button type="button" data-mode="dark" aria-label="Dark" title="Dark" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.9 14.3a9.3 9.3 0 0 1-11.2-11 9.4 9.4 0 1 0 11.2 11Z"/>
+              </svg>
+            </button>
+            <button type="button" data-mode="light" aria-label="Light" title="Light" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1m10.6 10.6 2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>
+              </svg>
+            </button>
+            <button type="button" data-mode="tide" aria-label="Tide (Beta)" title="Tide (Beta)" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 7q2.5 2 5 0t5 0 5 0 5 0M2 12q2.5 2 5 0t5 0 5 0 5 0M2 17q2.5 2 5 0t5 0 5 0 5 0"/>
+              </svg>
+            </button>
+          </div>
         </div>
+        <a class="support" href="mailto:homp.project.support@gmail.com" title="Bug reports and support">homp.project.support@gmail.com</a>
         <small class="byline">
           <span>© 2027</span>
           <span>Created by homp666</span>
-          <span>Inspired by Apple</span>
         </small>
       </footer>
     </div>
@@ -101,9 +115,9 @@
     </section>
     <section id="github" role="tabpanel" aria-label="GitHub" hidden>
       <div class="profile">
-        <img class="avatar" src="./avatar.jpeg" width="144" height="144" alt="" loading="lazy">
+        <img class="avatar" src="./avatar.jpeg" width="168" height="168" alt="" loading="lazy" decoding="async">
         <h2>@homp666</h2>
-        <p>Building web apps, AI tools &amp; experiments. Vibecoding with AI &amp; Python/JS.</p>
+        <p>I develop open-source software in Python and JavaScript.</p>
         <div class="profile-links">
           <a href="https://github.com/homp666" target="_blank" rel="noopener noreferrer">
             GitHub Profile <span aria-hidden="true">↗</span>
