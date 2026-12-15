@@ -1,36 +1,39 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  padding: clamp(36px, 8svh, 96px) clamp(18px, 5vw, 28px);
+  padding: clamp(32px, 6svh, 72px) clamp(20px, 6vw, 40px);
   background: #fff;
   color: #1d1d1f;
-  font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
-  letter-spacing: -.015em;
+  font: 400 clamp(16px, 1.18vw, 17px)/1.58 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  letter-spacing: -.01em;
   -webkit-font-smoothing: antialiased;
 }
 main { margin-inline: auto; }
 h1, h2, p { margin: 0; }
 header { text-align: center; }
 h1 {
-  font-size: clamp(34px, 6vw, 52px);
-  line-height: 1.07;
-  letter-spacing: -.045em;
+  font-size: clamp(30px, 4.3vw, 40px);
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -.035em;
   text-wrap: balance;
 }
-header p { margin-top: 16px; color: #68686d; text-wrap: pretty; }
+header p { margin-top: 12px; color: #68686d; text-wrap: balance; }
 .symbol { display: block; margin-inline: auto; fill: #0071e3; }
 a { color: #06c; text-decoration: none; overflow-wrap: anywhere; }
 a:hover { text-decoration: underline; }
 :focus-visible { outline: 3px solid #0071e3; outline-offset: 4px; }
 
-.privacy { max-width: 720px; }
-.privacy header { margin: 0 auto 28px; }
-.privacy .symbol { width: 68px; margin-top: 36px; }
+.privacy { max-width: 680px; }
+.privacy header { margin-bottom: 24px; }
+.privacy header p { font-size: .88em; }
+.privacy .symbol { width: 54px; margin-top: 22px; }
 .privacy h2 {
-  font-size: clamp(22px, 3vw, 27px);
-  letter-spacing: -.03em;
-  line-height: 1.18;
-  margin: 36px 0 10px;
+  font-size: clamp(20px, 2vw, 23px);
+  font-weight: 600;
+  letter-spacing: -.025em;
+  line-height: 1.25;
+  margin: 30px 0 8px;
   text-wrap: balance;
   text-align: center;
 }
@@ -43,15 +46,14 @@ body:has(.donate) {
   min-height: 100dvh;
 }
 .donate { width: 100%; max-width: 560px; }
-.donate h1 { font-size: clamp(29px, 5vw, 40px); }
+.donate h1 { font-size: clamp(27px, 4vw, 36px); }
 .donate header p {
-  max-width: 440px;
-  margin: 12px auto 0;
-  line-height: 1.45;
-  text-wrap: balance;
+  max-width: 410px;
+  margin-inline: auto;
+  line-height: 1.5;
 }
 .wallets {
-  margin: clamp(24px, 5svh, 44px) 0 0;
+  margin: clamp(20px, 3.5svh, 32px) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -60,7 +62,7 @@ body:has(.donate) {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  padding-block: 18px;
+  padding-block: 16px;
 }
 .wallets li + li { border-top: 1px solid #dedee3; }
 .wallet h2 {
@@ -100,7 +102,7 @@ body:has(.donate) {
 .warning { margin-top: 5px; font-size: 13px; line-height: 1.35; color: #ac341e; }
 .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 470px) {
-  .donate { font-size: 16px; }
+  .donate header p { font-size: 15px; }
   .wallets li { gap: 8px; }
 }
 @media (max-height: 480px) and (orientation: landscape) {

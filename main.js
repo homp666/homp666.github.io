@@ -183,7 +183,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   // Draw the visible slice of the portfolio in viewport coordinates. The tabs
   // sample this separate canvas, so they never refract their own previous frame.
   const captions = document.querySelectorAll(
-    '.roles li, .credits small, .credits a, .credits span, .credits p, .theme-toggle, .coming-soon h2, ' +
+    '.footer-links a, .byline span, .coming-soon h2, ' +
     '.profile h2, .profile p, .profile a, .profile-links span, ' +
     '.changelog :is(span, h2, time, h3, li, button)'
   );
