@@ -308,30 +308,22 @@ main .release .apps-link {
   min-height: 44px;
 }
 
-/* The visible rail is smaller than the three button targets. */
 .themes {
   position: relative;
   justify-self: end;
   display: flex;
-  height: 44px;
-  width: 120px;
-  font-size: 13px;
-  font-weight: 500;
-}
-.themes::before {
-  content: "";
-  position: absolute;
-  inset: 3px 0;
-  border-radius: 24px;
-  background: var(--picker);
-  border: 1px solid var(--picker-edge);
-  pointer-events: none;
+  width: 84px;
+  height: 32px;
+  font-size: 12px;
+  line-height: 14px;
+  color: var(--secondary);
 }
 .themes button {
   flex: 1;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 3px;
   touch-action: manipulation;
 }
 .themes [data-mode="cream"] { --swatch: var(--cream); }
@@ -339,42 +331,37 @@ main .release .apps-link {
 .themes [data-mode="midnight"] { --swatch: var(--midnight); }
 .themes button::before {
   content: "";
-  z-index: 1;
-  width: 20px;
-  height: 20px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: var(--swatch) center / 13px no-repeat;
-  box-shadow: inset 0 0 0 1px #ffffff80;
-  transition: transform .16s ease;
-}
-.themes [aria-pressed="true"]::before {
-  outline: 1.5px solid var(--ink);
-  outline-offset: 3px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8l3.3 3.3L13 4.6' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px #ffffff78;
 }
 .themes [data-mode="cream"]::before { box-shadow: inset 0 0 0 1px #0003; }
-.themes [data-mode="cream"][aria-pressed="true"]::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8l3.3 3.3L13 4.6' fill='none' stroke='%231d1d1f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+.themes [aria-pressed="true"]::before {
+  outline: 1px solid var(--muted);
+  outline-offset: 2px;
 }
 .themes button:focus-visible { outline: none; }
 .themes button:focus-visible::before {
   outline: 2px solid var(--ink);
-  outline-offset: 5px;
+  outline-offset: 2px;
 }
-.themes button::after, .themes[data-preview]::after {
+
+/* Share one caption slot so different name lengths never move the footer. */
+.themes button::after {
   position: absolute;
-  bottom: calc(100% + 3px);
-  left: 50%;
-  transform: translateX(-50%);
-  color: var(--ink);
+  inset: auto 0 0;
   pointer-events: none;
-  line-height: 1.4;
+  text-align: center;
 }
-.themes[data-preview]::after { content: attr(data-preview); }
-.themes:not([data-preview]) button:focus-visible::after { content: attr(aria-label); }
+.themes [aria-pressed="true"]::after { content: attr(aria-label); }
+.themes:has(:focus-visible) button:not(:focus-visible)::after { content: none; }
+.themes button:focus-visible::after { content: attr(aria-label); }
 @media (hover: hover) {
-  .themes button:not([aria-pressed="true"]):hover::before { transform: scale(1.12); }
-  .themes:not([data-preview], :has(:focus-visible)) button:hover::after { content: attr(aria-label); }
+  .themes:has(button:hover) button:not(:hover)::after { content: none; }
+  .themes:has(button:hover) button:hover::after { content: attr(aria-label); }
+  .themes button:hover::before { box-shadow: inset 0 0 0 1px var(--secondary); }
 }
 @media (max-width: 720px) {
   .credits {
@@ -388,7 +375,6 @@ main .release .apps-link {
 }
 @media (max-width: 360px) {
   .credits { font-size: 14px; column-gap: 12px; }
-  .themes { width: 108px; }
 }
 
 @media (orientation: portrait) {

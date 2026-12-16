@@ -21,16 +21,9 @@
       document.dispatchEvent(new Event('themechange'));
     }
     apply(root.dataset.theme);
-    let labelTimer;
     picker?.addEventListener('click', event => {
       const button = event.target.closest('button[data-mode]');
-      if (!button) return;
-      if (event.pointerType === 'touch' || matchMedia('(hover: none)').matches) {
-        clearTimeout(labelTimer);
-        picker.dataset.preview = button.getAttribute('aria-label');
-        labelTimer = setTimeout(() => delete picker.dataset.preview, 1500);
-      }
-      if (button.dataset.mode === root.dataset.theme) return;
+      if (!button || button.dataset.mode === root.dataset.theme) return;
       apply(button.dataset.mode);
       try { localStorage.setItem(key, root.dataset.theme); } catch { /* Keep the in-page choice. */ }
     });
