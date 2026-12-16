@@ -80,6 +80,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const avatar = document.querySelector('.avatar');
+  const knot = document.querySelector('#knot');
 
   const filters = document.querySelector('.filters defs');
   const template = filters.querySelector('filter');
@@ -163,7 +164,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   // Draw the visible slice of the portfolio in viewport coordinates. The tabs
   // sample this separate canvas, so they never refract their own previous frame.
   const captions = new Map(panels.map(panel => [
-    panel, panel.querySelectorAll('p, h2, h3, a, span, time, li, .apps-link, .byline, .themes button')
+    panel, panel.querySelectorAll('p, h2, h3, a, span, time, li, summary, button[aria-controls], .byline')
   ]));
   let visiblePanel = panels.find(panel => !panel.hidden);
   const range = document.createRange();
@@ -171,7 +172,11 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     const style = getComputedStyle(root);
     ctx.fillStyle = style.getPropertyValue('--glass-base') || style.getPropertyValue('--surface');
     ctx.fillRect(box.left, box.top, box.width, box.height);
-    if (visiblePanel.id === 'home') paintLogo(ctx, box);
+    if (visiblePanel.id === 'home') {
+      paintLogo(ctx, box);
+      const model = knot.getBoundingClientRect();
+      if (overlaps(box, model)) ctx.drawImage(knot, model.left, model.top, model.width, model.height);
+    }
     const face = visiblePanel.id === 'github' && avatar.getBoundingClientRect();
     if (face && avatar.naturalWidth && overlaps(box, face)) {
       ctx.save();
@@ -190,8 +195,19 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
       for (const node of element.childNodes) {
         if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue;
         range.selectNodeContents(node);
-        const rect = range.getBoundingClientRect();
-        ctx.fillText(node.textContent.trim(), rect.left, rect.top + rect.height / 2, rect.width);
+        const lines = range.getClientRects();
+        if (lines.length === 1) {
+          const rect = lines[0];
+          ctx.fillText(node.textContent.trim(), rect.left, rect.top + rect.height / 2, rect.width);
+          continue;
+        }
+        // Keep wrapped text on its actual lines as it passes behind the bar.
+        for (const word of node.textContent.matchAll(/\S+/g)) {
+          range.setStart(node, word.index);
+          range.setEnd(node, word.index + word[0].length);
+          const rect = range.getBoundingClientRect();
+          if (overlaps(box, rect)) ctx.fillText(word[0], rect.left, rect.top + rect.height / 2, rect.width);
+        }
       }
     }
   }
@@ -227,6 +243,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     if (!refreshFrame) refreshFrame = requestAnimationFrame(refreshGlass);
   }
   for (const event of ['scroll', 'resize']) window.addEventListener(event, queueSamples, {passive:true});
+  document.querySelector('.notes').addEventListener('toggle', queueSamples, true);
   avatar.addEventListener('load', queueSamples);
   root.addEventListener('transitionend', event => {
     if (event.target === root) queueSamples();

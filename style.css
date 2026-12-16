@@ -204,22 +204,22 @@ main .release .apps-link {
   padding-block: calc(var(--bar-edge) + var(--bar-height) + clamp(34px, 7svh, 80px)) 40px;
 }
 #home {
+  --footer-space: clamp(26px, 5.2svh, 68px);
   display: flex;
   isolation: isolate;
   flex-direction: column;
   align-items: center;
-  padding: calc(var(--bar-edge) + var(--bar-height) + 20px) var(--gutter) clamp(26px, 5.2svh, 68px);
-  gap: 20px;
+  padding: calc(var(--bar-edge) + var(--bar-height) + 20px) var(--gutter) var(--footer-space);
 }
 .hero {
   width: min(100%, 1500px, 86vw);
-  margin-block: auto;
+  min-height: calc(100svh - var(--bar-height) - var(--bar-edge) - 112px);
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: clamp(32px, 6vw, 112px);
 }
-.identity h1 { width: min(100%, 73svh); }
+.identity h1 { width: min(100%, 87svh); }
 .identity p {
   font-size: clamp(20px, 1.65vw, 29px);
   line-height: 1.38;
@@ -274,16 +274,68 @@ main .hero-actions a:is(:hover, :focus-visible) {
   border-radius: 50%;
 }
 #knot:active { cursor: grabbing; }
-.sculpture figcaption {
+.explore {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 13px;
-  letter-spacing: 0;
+  gap: 9px;
+  min-height: 44px;
+  margin-bottom: 48px;
+  font-size: 15px;
+  --link: var(--secondary);
+  --link-hover: var(--ink);
 }
-.sculpture svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.explore span { font-size: 1.3em; transition: translate .2s ease; }
+.explore:hover span { translate: 0 3px; }
+.inside {
+  width: min(100%, 1280px, 86vw);
+  display: grid;
+  grid-template-columns: .9fr 1.1fr;
+  align-items: start;
+  align-content: center;
+  gap: clamp(44px, 8vw, 140px);
+  min-height: calc(100svh - var(--footer-space) - 44px);
+  padding-block: calc(var(--bar-edge) + var(--bar-height) + 42px) clamp(56px, 10svh, 120px);
+  outline: none;
+}
+.inside h2 {
+  font-size: clamp(36px, 3.6vw, 60px);
+  font-weight: 590;
+  letter-spacing: -.045em;
+  line-height: 1.08;
+}
+.inside p {
+  font-size: var(--text-size);
+  line-height: 1.55;
+  color: var(--secondary);
+  text-wrap: pretty;
+  margin: 0;
+}
+.inside header p { margin-top: 18px; max-width: 34ch; }
+.notes details { border-top: 1px solid var(--divider); }
+.notes details[open] { padding-bottom: 16px; }
+.notes summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  padding-block: 18px;
+  cursor: pointer;
+  list-style: none;
+  font-size: clamp(18px, 1.55vw, 24px);
+  font-weight: 540;
+  letter-spacing: -.02em;
+}
+.notes summary::-webkit-details-marker { display: none; }
+.notes summary::after { content: "+"; color: var(--muted); font-size: 1.1em; font-weight: 400; }
+.notes details[open] summary::after { content: "−"; }
+.notes a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 6px;
+  font-size: clamp(15px, 1.2vw, 17px);
+}
 .hero:has(.sculpture[hidden]) { grid-template-columns: 1fr; text-align: center; }
 .hero:has(.sculpture[hidden]) :is(h1,p) { margin-inline: auto; }
 .hero:has(.sculpture[hidden]) .hero-actions { justify-content: center; }
@@ -372,10 +424,10 @@ main .hero-actions a:is(:hover, :focus-visible) {
   position: relative;
   justify-self: end;
   display: flex;
-  width: 84px;
-  height: 32px;
-  font-size: 12px;
-  line-height: 14px;
+  width: 114px;
+  height: 44px;
+  font-size: 1em;
+  line-height: 18px;
   color: var(--secondary);
 }
 .themes button {
@@ -391,8 +443,8 @@ main .hero-actions a:is(:hover, :focus-visible) {
 .themes [data-mode="midnight"] { --swatch: var(--midnight); }
 .themes button::before {
   content: "";
-  width: 12px;
-  height: 12px;
+  width: 17px;
+  height: 17px;
   border-radius: 50%;
   background: var(--swatch);
   box-shadow: inset 0 0 0 1px #ffffff78;
@@ -435,13 +487,13 @@ main .hero-actions a:is(:hover, :focus-visible) {
 }
 @media (max-width: 360px) {
   .credits { font-size: 14px; column-gap: 12px; }
+  .themes { width: 104px; }
 }
 
 @media (max-aspect-ratio: 9/10), (max-width: 720px) {
-  .hero { width: 100%; grid-template-columns: 1fr; gap: clamp(16px, 3svh, 32px); text-align: center; }
+  .hero { width: 100%; grid-template-columns: 1fr; align-content: center; gap: clamp(16px, 3svh, 32px); text-align: center; }
   .sculpture { grid-row: 1; width: min(68vw, 34svh); }
-  .sculpture figcaption { display: none; }
-  .identity h1 { width: min(66vw, 380px); margin-inline: auto; }
+  .identity h1 { width: min(78vw, 450px); margin-inline: auto; }
   .identity p { font-size: clamp(17px, 4.62vw, 21px); margin: 14px auto 0; max-width: 20em; }
   .hero-actions { justify-content: center; margin-top: 20px; }
 }
@@ -454,8 +506,17 @@ main .hero-actions a:is(:hover, :focus-visible) {
   nav { top: auto; bottom: var(--bar-edge); }
   #home {
     padding-block: max(18px, 4svh, env(safe-area-inset-top)) calc(var(--bar-height) + var(--bar-edge) + 3svh);
-    gap: 3svh;
   }
+  .hero { min-height: calc(90svh - var(--bar-height) - var(--bar-edge) - 44px); }
+  .explore { margin-bottom: calc(var(--bar-edge) + var(--bar-height) + 6svh); }
+  .inside {
+    width: min(100%, 540px);
+    grid-template-columns: 1fr;
+    gap: 32px;
+    min-height: calc(97svh - var(--bar-edge) - var(--bar-height) - 68px);
+    padding-block: clamp(40px, 7svh, 84px);
+  }
+  .inside header p { margin-top: 12px; max-width: 42ch; }
   /* Leave space for the wordmark, actions and fixed bottom navigation. */
   .sculpture {
     width: min(68vw, 34svh, max(125px, 87svh - 330px - min(22vw, 127px) - env(safe-area-inset-bottom)));
@@ -503,15 +564,16 @@ main .hero-actions a:is(:hover, :focus-visible) {
 @media (max-height: 540px) and (orientation: landscape) {
   :root { --bar-height: 52px; --bar-edge: 8px; }
   nav { top: var(--bar-edge); bottom: auto; }
-  #home { padding-block: 72px 12px; gap: 8px; }
+  #home { padding-block: 72px 16px; }
   #updates { align-items: start; padding-block: 84px 24px; }
   #github { padding-block: 68px 12px; }
   .avatar { width: 107.5px; margin-bottom: 10px; }
   .profile h2 { font-size: 35px; }
-  .hero { grid-template-columns: 1.2fr 1fr; text-align: left; gap: 12px; }
+  .hero { min-height: calc(100svh - 122px); grid-template-columns: 1.2fr 1fr; text-align: left; gap: 12px; }
+  .explore { margin-bottom: 6px; }
+  .inside { padding-top: 80px; }
   .hero-actions { justify-content: flex-start; font-size: 14px; margin-top: 12px; }
   .sculpture { grid-area: 1 / 2; width: min(100%, 49svh); }
-  .sculpture figcaption { display: none; }
   .identity h1 { width: min(100%, 64svh); margin: 0; }
   .identity p { font-size: 16px; margin-top: 6px; }
 }

@@ -1,7 +1,8 @@
 // A trefoil swept with a circular section. Draw only on interaction or resize.
 const canvas = document.querySelector('#knot');
 const figure = canvas.closest('figure');
-const gl = canvas.getContext('webgl2', { alpha: true, antialias: true });
+// The glass can sample the last frame while Home scrolls, even when the knot is still.
+const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true });
 
 const vertex = `#version 300 es
 precision highp float;

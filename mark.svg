@@ -1,13 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <defs>
-    <linearGradient id="silver" x2=".65" y2="1">
-      <stop stop-color="#888"/>
-      <stop offset=".24" stop-color="white"/>
-      <stop offset=".48" stop-color="#999"/>
-      <stop offset=".71" stop-color="white"/>
-      <stop offset="1" stop-color="#777"/>
-    </linearGradient>
-  </defs>
-  <rect width="48" height="48" rx="13" fill="black"/>
-  <ellipse cx="24" cy="24" rx="10" ry="15" transform="rotate(18 24 24)" stroke="url(#silver)" stroke-width="9" fill="none"/>
+  <title>littlekit</title>
+  <rect width="48" height="48" rx="12" fill="#1B222B"/>
+  <path fill="#F5F5F7" d="M8 9H15V39H8Z"/>
+  <path fill="#62DFCF" d="M19 9H26V26L33 17H41L32.5 26.5L41.5 39H33L28 31.3L26 33.8V39H19Z"/>
 </svg>

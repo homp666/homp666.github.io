@@ -1,12 +1,15 @@
 // Read the preference before the first paint, including on standalone pages.
 (() => {
-  const key = 'homp-theme';
+  const key = 'littlekit-theme';
   const root = document.documentElement;
   const meta = document.querySelector('meta[name="theme-color"]');
   const modes = ['cream', 'graphite', 'midnight'];
   const normalize = value => modes.includes(value) ? value : 'midnight';
   try {
-    root.dataset.theme = normalize(localStorage.getItem(key));
+    const saved = localStorage.getItem(key);
+    const previous = saved ?? localStorage.getItem('homp-theme');
+    root.dataset.theme = normalize(previous);
+    if (!saved && modes.includes(previous)) localStorage.setItem(key, previous);
   } catch { /* Storage is optional. */ }
 
   document.addEventListener('DOMContentLoaded', () => {
