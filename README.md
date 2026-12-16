@@ -6,7 +6,7 @@ Open-source apps and AI tools for the web and Windows. Created by [homp666](http
 
 Serve the repository root over HTTP to preview the site locally. Home includes an interactive WebGL monogram, the latest website update and links to the source. The Apps tab previews the layout with Apple apps. These examples are not littlekit releases.
 
-The welcome dialog and footer settings share the same preferences. Language (English or Russian), theme (Midnight or Graphite) and accent color are saved in local storage on this device. The site serves [Golos Text](./fonts/golos/LICENSE) locally and keeps [Onest](./fonts/LICENSE) for Liquid Glass navigation.
+The welcome dialog and footer settings share the same preferences. Language (English or Russian), theme (Midnight or Graphite) and accent color are saved in local storage on this device. The [Onest](./fonts/LICENSE) and [Nunito](./fonts/nunito/LICENSE) fonts are served locally.
 
 ## littlekit на русском
 

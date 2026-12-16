@@ -11,16 +11,15 @@
   <meta name="author" content="homp666">
   <meta name="application-name" content="littlekit">
   <meta name="theme-color" content="#1B222B">
-  <script src="./theme.js?v=7"></script>
+  <script src="./theme.js?v=8"></script>
   <title data-ru="littlekit — Программы с открытым кодом">littlekit — Open-source software</title>
-  <link rel="icon" href="./mark.svg?v=4" type="image/svg+xml">
+  <link rel="icon" href="./mark.svg?v=5" type="image/svg+xml">
   <link rel="preload" href="./fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./fonts/golos/golos-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
-  <link rel="stylesheet" href="./typography.css?v=7">
-  <link rel="stylesheet" href="./style.css?v=39">
-  <script type="module" src="./main.js?v=33"></script>
-  <script type="module" src="./knot.js?v=5"></script>
+  <link rel="stylesheet" href="./typography.css?v=8">
+  <link rel="stylesheet" href="./style.css?v=40">
+  <script type="module" src="./main.js?v=34"></script>
+  <script type="module" src="./knot.js?v=6"></script>
 </head>
 <body id="top">
   <nav aria-label="Main" data-ru-label="Навигация">
@@ -29,49 +28,62 @@
       <div class="glass-mount"></div>
     </div>
   </nav>
-  <header class="masthead">
-    <button class="word" type="button" aria-controls="home">littlekit</button>
-    <button type="button" class="settings shortcut" aria-label="Settings" data-ru-label="Настройки" aria-haspopup="dialog" aria-controls="preferences">
-      <span data-ru="Настройки">Settings</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h10m6 0h4M2 17h4m6 0h10"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>
-    </button>
-  </header>
   <main>
     <div id="home" role="tabpanel" aria-label="Home" data-ru-label="Главная">
       <div class="hero">
-        <figure class="sculpture">
-          <button type="button" class="rotate" data-turn="-30" aria-label="Rotate left" data-ru-label="Повернуть влево"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 22c-4.2-1-7-3-7-5.7C3 12.8 9 10 16 10s13 2.8 13 6.3c0 3.1-4.6 5.7-11 6.1m4-4.7-4.5 4.7 5 4"/></svg></button>
-          <canvas id="knot" tabindex="0" role="slider" aria-label="Rotate the littlekit monogram" data-ru-label="Вращение монограммы littlekit" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"></canvas>
-          <button type="button" class="rotate" data-turn="30" aria-label="Rotate right" data-ru-label="Повернуть вправо"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 22c-4.2-1-7-3-7-5.7C3 12.8 9 10 16 10s13 2.8 13 6.3c0 3.1-4.6 5.7-11 6.1m4-4.7-4.5 4.7 5 4"/></svg></button>
-        </figure>
-        <div class="lead">
-          <h1><span data-ru="Приложения и инструменты ИИ">Open-source apps and AI tools</span> <span data-ru="с открытым кодом для веба и Windows.">for the web and Windows.</span></h1>
+        <header class="identity">
+          <h1 aria-label="littlekit">
+            <svg class="word" viewBox="0 0 864 206" aria-hidden="true">
+              <path d="M0 4H46V149Q46 161 50 166V202H42Q0 202 0 160Z"/>
+              <path d="M62 56H108V202H62ZM61 24a24 24 0 1 0 48 0 24 24 0 1 0-48 0Z"/>
+              <path d="M137 18H183V56H216V91H183V151Q183 168 201 168H216V202H185Q137 202 137 155V91H118V56H137Z"/>
+              <path d="M242 18H288V56H321V91H288V151Q288 168 306 168H321V202H290Q242 202 242 155V91H223V56H242Z"/>
+              <path d="M334 4H380V149Q380 161 384 166V202H376Q334 202 334 160Z"/>
+              <path fill-rule="evenodd" d="M542 140H438C440 161 451 172 469 172Q489 172 496 158H540C533 188 506 206 468 206C420 206 392 176 392 129C392 83 422 52 468 52C516 52 542 84 542 131ZM438 113H497C495 95 485 85 468 85C452 85 441 95 438 113Z"/>
+              <path d="M554 4H600V115L648 56H702L646 119L704 202H649L615 151L600 168V202H554Z"/>
+              <path d="M710 56H756V202H710ZM709 24a24 24 0 1 0 48 0 24 24 0 1 0-48 0Z"/>
+              <path d="M785 18H831V56H864V91H831V151Q831 168 849 168H864V202H833Q785 202 785 155V91H766V56H785Z"/>
+            </svg>
+          </h1>
+          <p data-ru="Приложения и инструменты ИИ с открытым кодом для веба и Windows.">Open-source apps and AI tools for the web and Windows.</p>
           <div class="hero-actions">
             <a href="https://github.com/homp666/homp666.github.io" target="_blank" rel="noopener noreferrer">
-              <span data-ru="Код на GitHub">View on GitHub</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg>
+              <svg viewBox="0 0 15 15" aria-hidden="true"><path d="M7.49933 0.25C3.49635 0.25 0.25 3.49593 0.25 7.50024C0.25 10.703 2.32715 13.4206 5.2081 14.3797C5.57084 14.446 5.70302 14.2222 5.70302 14.0299C5.70302 13.8576 5.69679 13.4019 5.69323 12.797C3.67661 13.235 3.25112 11.825 3.25112 11.825C2.92132 10.9874 2.44599 10.7644 2.44599 10.7644C1.78773 10.3149 2.49584 10.3238 2.49584 10.3238C3.22353 10.375 3.60629 11.0711 3.60629 11.0711C4.25298 12.1788 5.30335 11.8588 5.71638 11.6732C5.78225 11.205 5.96962 10.8854 6.17658 10.7043C4.56675 10.5209 2.87415 9.89918 2.87415 7.12104C2.87415 6.32925 3.15677 5.68257 3.62053 5.17563C3.54576 4.99226 3.29697 4.25521 3.69174 3.25691C3.69174 3.25691 4.30015 3.06196 5.68522 3.99973C6.26337 3.83906 6.8838 3.75895 7.50022 3.75583C8.1162 3.75895 8.73619 3.83906 9.31523 3.99973C10.6994 3.06196 11.3069 3.25691 11.3069 3.25691C11.7026 4.25521 11.4538 4.99226 11.3795 5.17563C11.8441 5.68257 12.1245 6.32925 12.1245 7.12104C12.1245 9.9063 10.4292 10.5192 8.81452 10.6985C9.07444 10.9224 9.30633 11.3648 9.30633 12.0413C9.30633 13.0102 9.29742 13.7922 9.29742 14.0299C9.29742 14.2239 9.42828 14.4496 9.79591 14.3788C12.6746 13.4179 14.75 10.7025 14.75 7.50024C14.75 3.49593 11.5036 0.25 7.49933 0.25Z"/></svg>
+              <span data-ru="Код на GitHub">View on GitHub</span>
             </a>
-            <a href="#inside"><span data-ru="Что нового">What’s new</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
+            <a href="#inside"><span data-ru="Что нового">What’s new</span> <span aria-hidden="true">↓</span></a>
           </div>
-        </div>
+        </header>
+        <figure class="sculpture">
+          <canvas id="knot" tabindex="0" role="slider" aria-label="Rotate the littlekit monogram" data-ru-label="Вращение монограммы littlekit" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"></canvas>
+        </figure>
       </div>
 
-      <div class="index-grid">
-        <section class="editorial" id="inside" tabindex="-1">
-          <header>
-            <h2 data-ru="Последнее обновление">Latest update</h2>
-            <time datetime="2026-12-16" data-ru="16 декабря 2026 г.">December 16, 2026</time>
-          </header>
-          <h3 data-ru="Новый облик littlekit">A new look for littlekit</h3>
-          <p data-ru="Язык, тему и цвет монограммы теперь можно менять на любой вкладке.">You can now change the language, theme and monogram color from any tab.</p>
+      <section class="editorial" id="inside" tabindex="-1">
+        <header>
+          <h2 data-ru="Последнее обновление">Latest update</h2>
+          <time datetime="2026-12-16" data-ru="16 декабря 2026 г.">December 16, 2026</time>
+        </header>
+        <div>
+          <h3 data-ru="Язык и оформление">Language and appearance</h3>
+          <p data-ru="Теперь littlekit доступен на английском и русском. Выберите тему Midnight или Graphite и один из шести акцентных цветов. Изменить выбор можно внизу страницы.">littlekit is now available in English and Russian. Choose Midnight or Graphite and one of six accent colors. Revisit Settings in the footer at any time.</p>
           <button type="button" aria-controls="updates"><span data-ru="Все обновления">All updates</span> <span aria-hidden="true">→</span></button>
-        </section>
+        </div>
+      </section>
 
-        <section class="editorial source">
-          <header>
-            <h2 data-ru="Открытый код">Open source</h2>
-            <a href="https://github.com/homp666" target="_blank" rel="noopener noreferrer">@homp666 ↗</a>
-          </header>
-          <div class="file-links">
+      <!-- Show this section once a published app has a download or source link. -->
+      <section class="editorial" id="published-apps" hidden>
+        <h2 data-ru="Приложения">Apps</h2>
+        <div></div>
+      </section>
+
+      <section class="editorial source">
+        <header>
+          <h2 data-ru="Открытый код">Open source</h2>
+          <p data-ru="Сайт littlekit разработал homp666. Весь код сайта доступен на GitHub.">Built by homp666. The full source for this site is on GitHub.</p>
+          <a href="https://github.com/homp666" target="_blank" rel="noopener noreferrer"><span data-ru="Профиль автора">GitHub profile</span> ↗</a>
+        </header>
+        <div class="file-links">
             <a href="https://github.com/homp666/homp666.github.io/blob/main/knot.js" target="_blank" rel="noopener noreferrer">
               <span data-ru="3D-монограмма">3D monogram</span><span>knot.js ↗</span>
             </a>
@@ -81,9 +93,8 @@
             <a href="https://github.com/homp666/homp666.github.io/blob/main/theme.js" target="_blank" rel="noopener noreferrer">
               <span data-ru="Настройки">Preferences</span><span>theme.js ↗</span>
             </a>
-          </div>
-        </section>
-      </div>
+        </div>
+      </section>
       <footer class="credits">
         <small class="byline">© 2026 littlekit · homp666</small>
         <div class="footer-links">
@@ -97,9 +108,9 @@
     </div>
     <section id="apps" role="tabpanel" aria-label="Apps" data-ru-label="Приложения" hidden>
       <div class="catalog">
-        <header class="section-title">
+        <header>
           <h2 data-ru="Приложения">Apps</h2>
-          <p data-ru="Пример каталога с иконками из App Store">Catalog preview with App Store icons</p>
+          <p data-ru="Макет · Иконки из App Store">Preview · App Store icons</p>
         </header>
         <ul>
           <li>
@@ -156,25 +167,10 @@
     </section>
     <section id="updates" role="tabpanel" aria-label="Updates" data-ru-label="Новости" hidden>
       <div class="changelog">
-        <header class="section-title">
-          <h2 data-ru="Что нового">What’s new</h2>
-        </header>
+        <h2 data-ru="Что нового">What’s new</h2>
         <article class="release">
           <div class="release-meta">
             <span data-ru="Последнее обновление">Latest update</span>
-            <time datetime="2026-12-16" data-ru="16 декабря 2026 г.">December 16, 2026</time>
-          </div>
-          <div>
-            <h3 data-ru="Новый облик littlekit">A new look for littlekit</h3>
-            <ul>
-              <li data-ru="На главной странице можно вращать новую монограмму littlekit.">Rotate the new littlekit monogram on Home.</li>
-              <li data-ru="Язык, тема и акцент теперь доступны в верхней части каждой вкладки.">Change the language, theme and accent from the top of any tab.</li>
-            </ul>
-          </div>
-        </article>
-        <article class="release">
-          <div class="release-meta">
-            <span data-ru="Настройки">Settings</span>
             <time datetime="2026-12-16" data-ru="16 декабря 2026 г.">December 16, 2026</time>
           </div>
           <h3 data-ru="Язык и оформление">Language and appearance</h3>
@@ -220,16 +216,9 @@
     </section>
     <section id="github" role="tabpanel" aria-label="GitHub" hidden>
       <div class="profile">
-        <header class="section-title">
-          <h2>GitHub</h2>
-        </header>
-        <div class="author">
-          <img class="avatar" src="./avatar.jpeg" width="210" height="210" alt="" loading="lazy" decoding="async">
-          <div>
-            <h3>@homp666</h3>
-            <p data-ru="Я разрабатываю программы с открытым кодом на Python и JavaScript.">I develop open-source software in Python and JavaScript.</p>
-          </div>
-        </div>
+        <img class="avatar" src="./avatar.jpeg" width="210" height="210" alt="" loading="lazy" decoding="async">
+        <h2>@homp666</h2>
+        <p data-ru="Я разрабатываю программы с открытым кодом на Python и JavaScript.">I develop open-source software in Python and JavaScript.</p>
         <div class="profile-links">
           <a href="https://github.com/homp666" target="_blank" rel="noopener noreferrer">
             <span data-ru="Профиль">GitHub profile</span> <span aria-hidden="true">↗</span>

@@ -1,97 +1,94 @@
-// A shallow extrusion of the same lowercase ligature used in mark.svg.
+// Extruded lowercase “lk” from the littlekit mark. Draw only on demand.
 const canvas = document.querySelector('#knot');
 const figure = canvas.closest('figure');
+// The glass can sample the last frame while Home scrolls, even when the knot is still.
 const limited = navigator.connection?.saveData || navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4;
-const gl = canvas.getContext('webgl2', { alpha: true, antialias: !limited, preserveDrawingBuffer: true });
-
-function makeMark() {
-  const vertices = [];
-  const cross = (a,b,c) => (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]);
-  const unit = (x,y) => [x / Math.hypot(x,y), y / Math.hypot(x,y)];
-  // Clip the ears of a counterclockwise profile, including the inside corners of k.
-  function cap(points, side) {
-    const ring = points.slice();
-    while (ring.length >= 3) {
-      const idx = ring.findIndex((b,i) => {
-        const a = ring.at(i-1), c = ring[(i+1)%ring.length];
-        if (cross(a,b,c) <= 0) return false;
-        return !ring.some(p => p!==a && p!==b && p!==c &&
-          cross(a,b,p)>=0 && cross(b,c,p)>=0 && cross(c,a,p)>=0);
-      });
-      if (idx < 0) throw Error('Invalid letter profile');
-      for (const p of [ring.at(idx-1),ring[idx],ring[(idx+1)%ring.length]]) {
-        vertices.push(...p,side*.084,0,0,side);
-      }
-      ring.splice(idx,1);
-    }
-  }
-
-  function extrude(points) {
-    const normals = points.map(([x,y],i) => {
-      const [u,v] = points[(i+1)%points.length];
-      return unit(v-y,x-u);
-    });
-    const inset = points.map(([x,y],i) => {
-      const a = normals.at(i-1), b = normals[i];
-      const d = .009/(1+a[0]*b[0]+a[1]*b[1]);
-      return [x-d*(a[0]+b[0]), y-d*(a[1]+b[1])];
-    });
-    function vertex(index, normal, theta, side) {
-      const [x,y] = points[index], [u,v] = inset[index];
-      const c = Math.cos(theta), s = Math.sin(theta);
-      return [u+(x-u)*c, v+(y-v)*c, side*(.075+.009*s), normal[0]*c, normal[1]*c, side*s];
-    }
-    function quad(a,b,c,d) { vertices.push(...a,...b,...c,...c,...d,...a); }
-    for (const side of [-1,1]) cap(inset,side);
-    normals.forEach((n,i) => {
-      const j = (i+1)%points.length;
-      quad(vertex(i,n,0,-1),vertex(j,n,0,-1),vertex(j,n,0,1),vertex(i,n,0,1));
-      for (const side of [-1,1]) {
-        for (let step=0;step<5;step++) {
-          const a=step*Math.PI/10, b=(step+1)*Math.PI/10;
-          quad(vertex(i,n,a,side),vertex(j,n,a,side),vertex(j,n,b,side),vertex(i,n,b,side));
-        }
-      }
-    });
-  }
-  // The profile uses the favicon's 136 × 124 coordinate system.
-  const profile = points => extrude(points.map(([x,y]) => [(x-68)/80, (62-y)/80]));
-  const elbow = radius => Array.from({length: 25}, (_, i) => {
-    const t = i * Math.PI / 48;
-    return [34 - radius*Math.cos(t), 90 + radius*Math.sin(t)];
-  });
-  profile([[0,0], ...elbow(34), [39,124], [39,108], ...elbow(18).reverse(), [16,0]]);
-  profile([[50,0],[50,124],[66,124],[66,82],[112,124],[136,124],
-           [85,78],[132,35],[109,35],[66,74],[66,0]]);
-  return new Float32Array(vertices);
-}
+const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: true });
 
 const vertex = `#version 300 es
-layout(location=0) in vec3 position;
-layout(location=1) in vec3 normal;
-uniform float angle;
-out vec3 n;
-out vec3 p;
+out vec2 uv;
 void main() {
-  mat2 yaw = mat2(cos(angle),sin(angle),-sin(angle),cos(angle));
-  n = normal;
-  p = position;
-  n.xz = yaw*n.xz;
-  p.xz = yaw*p.xz;
-  gl_Position = vec4(p.xy*.79, -p.z*.5, 1.);
+  uv = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.);
+  gl_Position = vec4(uv, 0., 1.);
 }`;
 
 const fragment = `#version 300 es
 precision highp float;
-in vec3 n;
-in vec3 p;
+in vec2 uv;
+uniform float angle;
 uniform vec3 tint;
 out vec4 color;
+
+mat2 rotation(float a) {
+  float c = cos(a), s = sin(a);
+  return mat2(c,s,-s,c);
+}
+float stroke(vec2 p, vec2 a, vec2 b) {
+  vec2 segment = b-a;
+  return length(p-a-segment*clamp(dot(p-a,segment)/dot(segment,segment),0.,1.));
+}
+float joinStrokes(float a, float b) {
+  float overlap = max(.11-abs(a-b),0.);
+  return min(a,b) - overlap*overlap/.44;
+}
+float shape(vec3 p) {
+  // Round the foot of the l through a quarter circle into its terminal.
+  vec2 ql = p.xy - vec2(-.455,-.42);
+  float elbow = ql.y > 0. ? length(vec2(ql.x+.18, max(ql.y-1.02,0.)))
+              : ql.x < 0. ? abs(length(ql)-.18) : length(ql-vec2(0.,-.18));
+  float stem = length(vec2(p.x+.01, max(abs(p.y)-.60,0.)));
+  float arm = stroke(p.xy,vec2(.086,-.126),vec2(.586,.34));
+  float leg = stroke(p.xy,vec2(.232,.01),vec2(.65,-.60));
+  float outline = min(elbow,joinStrokes(stem,joinStrokes(arm,leg)))-.162;
+  // Roll the rim into the side walls, retaining a gently convex face.
+  float bend = clamp(outline+.162,0.,.162);
+  vec2 q = vec2(outline,abs(p.z)-.16 + .49*bend*bend)+.083;
+  return min(max(q.x,q.y),0.)+length(max(q,0.))-.083;
+}
+vec3 normalAt(vec3 p) {
+  vec2 d = vec2(.0007,0.);
+  return normalize(vec3(
+    shape(p+d.xyy)-shape(p-d.xyy),
+    shape(p+d.yxy)-shape(p-d.yxy),
+    shape(p+d.yyx)-shape(p-d.yyx)));
+}
+float softbox(float x, float center, float width) {
+  float d = (x-center)/width;
+  return exp(-d*d);
+}
+
 void main() {
-  vec3 normal = normalize(n);
-  float softLight = dot(normal,normalize(vec3(.28,.57,.82)));
-  float diffuse = .53+.53*max(softLight,0.);
-  color = vec4(tint*diffuse,1.);
+  // Rotate the viewing rays rather than each point of the letterforms.
+  mat2 yaw = rotation(angle-.29), pitch = rotation(.15);
+  vec3 ray = normalize(vec3(uv*.16,-1.));
+  vec3 p = vec3(uv*.81,1.1);
+  p.yz = pitch*p.yz;
+  ray.yz = pitch*ray.yz;
+  p.xz = yaw*p.xz;
+  ray.xz = yaw*ray.xz;
+  float dist = 1.;
+  for (int i=0;i<46;i++) {
+    dist = shape(p);
+    if (dist < .00045 || dist > 2.1) break;
+    p += (.91*dist)*ray;
+  }
+  if (dist>.002) discard;
+  vec3 n = normalAt(p);
+  vec3 r = reflect(ray,n);
+  r.xz = transpose(yaw)*r.xz;
+  r.yz = transpose(pitch)*r.yz;
+  float band = dot(r,vec3(.32,.92,.24)) + .26*p.y - .07*p.x;
+  float edge = pow(1.-max(0.,dot(-ray,n)),3.);
+  float face = abs(n.z);
+  float reflection = .19+.32*smoothstep(-.32,.16,band)
+                   + .42*softbox(band,.62,.37)
+                   + .27*softbox(band,-.47,.17);
+  float highlight = .65*softbox(band,.88,.067)+.48*softbox(band,-.59,.042)
+                  + .60*softbox(r.x,-.87,.09)+.32*softbox(r.x,.81,.12);
+  float ao = clamp(shape(p+n*.14)/.14,.35,1.);
+  vec3 metal = tint*reflection*(.74+.31*face);
+  metal += vec3(.87,.94,1.)*(highlight+.58*edge);
+  color = vec4(metal*ao,1.);
 }`;
 
 function start() {
@@ -107,15 +104,6 @@ function start() {
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
-  const mesh = makeMark();
-  const buffer = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, mesh, gl.STATIC_DRAW);
-  for (const index of [0,1]) {
-    gl.enableVertexAttribArray(index);
-    gl.vertexAttribPointer(index, 3, gl.FLOAT, false, 24, 12*index);
-  }
-  gl.enable(gl.DEPTH_TEST);
   const rotation = gl.getUniformLocation(program, 'angle');
   const tint = gl.getUniformLocation(program, 'tint');
   const root = document.documentElement;
@@ -124,19 +112,19 @@ function start() {
   let degrees = 0, drag, frame;
   function draw(time) {
     frame = 0;
-    const scale = limited ? Math.min(1.5, devicePixelRatio) : Math.max(2, devicePixelRatio);
-    const cap = limited ? 720 : 1536;
+    const scale = limited ? Math.min(1.5, devicePixelRatio) : Math.max(1.5, devicePixelRatio);
+    const cap = limited ? 640 : 1280;
     const size = Math.min(drag ? cap * .65 : cap, Math.round(canvas.clientWidth * scale)) | 0;
     if (!size) return;
     if (canvas.width !== size) canvas.width = canvas.height = size;
     gl.viewport(0,0,size,size);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(rotation, degrees*Math.PI/180);
     const progress = changed ? Math.max(0, Math.min(1, (time - changed) / 200)) : 1;
     current = from.map((v, i) => v + (target[i] - v) * progress);
     gl.uniform3fv(tint, current);
     if (progress < 1) refresh();
-    gl.drawArrays(gl.TRIANGLES, 0, mesh.length/6);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
     canvas.setAttribute('aria-valuenow', Math.round(degrees));
   }
   function refresh() {
@@ -159,12 +147,6 @@ function start() {
     refresh();
   });
   canvas.addEventListener('lostpointercapture', () => { drag = null; refresh(); });
-  for (const button of figure.querySelectorAll('[data-turn]')) {
-    button.addEventListener('click', () => {
-      degrees = (degrees + Number(button.dataset.turn) + 360) % 360;
-      refresh();
-    });
-  }
   canvas.addEventListener('keydown', e => {
     const changes = { ArrowLeft: -10, ArrowDown: -10, ArrowRight: 10, ArrowUp: 10, Home: -degrees, End: 360-degrees };
     if (!Object.hasOwn(changes,e.key)) return;

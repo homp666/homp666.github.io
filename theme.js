@@ -40,9 +40,11 @@
 
   function init() {
     const forms = [];
-    const mark = `<svg class="app-mark" viewBox="0 0 136 124" aria-hidden="true">
-      <path d="M0 0h16v90a18 18 0 0 0 18 18h5v16h-5A34 34 0 0 1 0 90ZM50 0h16v74l43-39h23L85 78l51 46h-24L66 82v42H50Z"/>
+    const mark = `<svg class="app-mark" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M9.5 10.5v22.75a4.25 4.25 0 0 0 4.25 4.25"/>
+      <path d="M24 10.5v27m0-8.7 13.4-12.5M29.4 23.75 38.6 37.5"/>
     </svg>`;
+    document.querySelector('.sculpture')?.insertAdjacentHTML('beforeend', mark);
     function createWindow(firstRun) {
       const dialog = document.createElement('dialog');
       dialog.id = firstRun ? 'onboarding' : 'preferences';
@@ -53,11 +55,9 @@
       const close = '<button type="button" class="close" aria-label="Cancel" data-ru-label="Отменить"></button>';
       dialog.innerHTML = `
       <form>
-        <header>${firstRun ? '' : close}${title}
-          ${firstRun ? mark : ''}
+        <header>${firstRun ? mark : close}${title}
           ${firstRun ? '' : '<button type="submit" data-ru="Готово">Done</button>'}
         </header>
-        <div class="options">
         <fieldset>
           <legend data-ru="Язык">Language</legend>
           <div class="segments">
@@ -76,8 +76,7 @@
           <legend data-ru="Акцент">Accent color</legend>
           <div class="palette"></div>
         </fieldset>
-        ${firstRun ? '<button type="submit"><span data-ru="Продолжить">Continue</span><span aria-hidden="true">→</span></button>' : ''}
-        </div>
+        ${firstRun ? '<button type="submit" data-ru="Продолжить">Continue</button>' : ''}
       </form>`;
       const form = dialog.querySelector('form');
       form.querySelector('h2').id = dialog.id + '-title';
@@ -114,16 +113,6 @@
     }
     const settings = createWindow(false);
     const welcome = saved ? null : createWindow(true);
-
-    // Preview the actual interactive mark without creating another WebGL context.
-    const sculpture = document.querySelector('.sculpture');
-    sculpture?.insertAdjacentHTML('beforeend', mark);
-    if (welcome && sculpture) {
-      const slot = document.createComment('monogram');
-      sculpture.replaceWith(slot);
-      welcome.querySelector('.app-mark').replaceWith(sculpture);
-      welcome.addEventListener('close', () => slot.replaceWith(sculpture), { once: true });
-    }
 
     // Use the existing Liquid Glass module for the continuous window contours.
     import('./vendor/liquid-glass-surfaces/src/geometry.js').then(({getSvgPath}) => {
