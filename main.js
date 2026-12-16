@@ -26,7 +26,7 @@
  * photographs in assets/*.jpg are excluded and retain the Unsplash License;
  * see ASSETS.md.
  */
-import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=23';
+import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=24';
 
 (() => {
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -206,11 +206,14 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     queueSamples();
   }
   const tabs = mountTabs(stage, panels, paintBackdrop, showPanel);
-  document.querySelector('.apps-link').addEventListener('click', () => {
-    const tab = stage.querySelector('[role="tab"][aria-controls="apps"]');
-    tab.click();
-    tab.focus({ preventScroll: true });
-  });
+  for (const link of document.querySelectorAll('main button[aria-controls]')) {
+    link.addEventListener('click', () => {
+      const id = link.getAttribute('aria-controls');
+      const tab = stage.querySelector('[role="tab"][aria-controls="' + id + '"]');
+      tab.click();
+      tab.focus({ preventScroll: true });
+    });
+  }
   document.addEventListener('themechange', () => {
     tabs.syncTheme();
     queueSamples();

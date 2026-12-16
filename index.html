@@ -11,8 +11,9 @@
   <link rel="preload" href="./vendor/liquid-glass-surfaces/website/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
   <link rel="stylesheet" href="./typography.css?v=4">
-  <link rel="stylesheet" href="./style.css?v=34">
-  <script type="module" src="./main.js?v=29"></script>
+  <link rel="stylesheet" href="./style.css?v=35">
+  <script type="module" src="./main.js?v=30"></script>
+  <script type="module" src="./knot.js?v=1"></script>
 </head>
 <body id="top">
   <svg class="filters" width="0" height="0" aria-hidden="true">
@@ -31,17 +32,32 @@
   </nav>
   <main>
     <div id="home" role="tabpanel" aria-label="Home">
-      <header class="identity">
-        <h1 aria-label="homp">
-          <svg class="word" viewBox="0 0 1140 380" aria-hidden="true">
-            <path class="letter h" d="M0 302V8h73v103c13-24 39-37 73-37 54 0 84 34 84 94v134h-74V184c0-34-12-49-39-49-28 0-44 19-44 51v116Z"/>
-            <path class="letter o" fill-rule="evenodd" d="M367 74C440 74 489 121 489 191S440 308 367 308 245 261 245 191 294 74 367 74ZM367 132C336 132 319 154 319 191S336 250 367 250 415 228 415 191 398 132 367 132Z"/>
-            <path class="letter m" d="M505 302V80h70v32c14-24 38-38 70-38 33 0 57 14 69 41 16-26 41-41 77-41 51 0 80 34 80 89v139h-74V178c0-29-11-43-35-43-25 0-38 18-38 47v120h-73V178c0-29-11-43-35-43-24 0-38 18-38 47v120Z"/>
-            <path class="letter p" fill-rule="evenodd" d="M890 378V80h72v29c14-23 38-35 70-35 64 0 108 48 108 117 0 70-42 117-106 117-32 0-56-12-71-33v103ZM1014 132c-32 0-52 23-52 59 0 37 20 59 52 59s51-22 51-59c0-36-19-59-51-59Z"/>
-          </svg>
-        </h1>
-        <p>Open-source apps and AI tools for the web and Windows.</p>
-      </header>
+      <div class="hero">
+        <header class="identity">
+          <h1 aria-label="homp">
+            <svg class="word" viewBox="0 0 1140 380" aria-hidden="true">
+              <path class="letter h" d="M0 302V8h73v103c13-24 39-37 73-37 54 0 84 34 84 94v134h-74V184c0-34-12-49-39-49-28 0-44 19-44 51v116Z"/>
+              <path class="letter o" fill-rule="evenodd" d="M367 74C440 74 489 121 489 191S440 308 367 308 245 261 245 191 294 74 367 74ZM367 132C336 132 319 154 319 191S336 250 367 250 415 228 415 191 398 132 367 132Z"/>
+              <path class="letter m" d="M505 302V80h70v32c14-24 38-38 70-38 33 0 57 14 69 41 16-26 41-41 77-41 51 0 80 34 80 89v139h-74V178c0-29-11-43-35-43-25 0-38 18-38 47v120h-73V178c0-29-11-43-35-43-24 0-38 18-38 47v120Z"/>
+              <path class="letter p" fill-rule="evenodd" d="M890 378V80h72v29c14-23 38-35 70-35 64 0 108 48 108 117 0 70-42 117-106 117-32 0-56-12-71-33v103ZM1014 132c-32 0-52 23-52 59 0 37 20 59 52 59s51-22 51-59c0-36-19-59-51-59Z"/>
+            </svg>
+          </h1>
+          <p>I build open-source apps and AI&nbsp;tools for the web and Windows.</p>
+          <div class="hero-actions">
+            <a href="https://github.com/homp666/homp666.github.io" target="_blank" rel="noopener noreferrer">
+              View source <span aria-hidden="true">↗</span>
+            </a>
+            <button type="button" aria-controls="updates">What’s new <span aria-hidden="true">→</span></button>
+          </div>
+        </header>
+        <figure class="sculpture">
+          <canvas id="knot" tabindex="0" role="slider" aria-label="Rotate the trefoil knot" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0" aria-describedby="rotate-hint"></canvas>
+          <figcaption id="rotate-hint">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8.2C4 8.8 1.8 10.3 1.8 12c0 2.3 4.5 4.2 10.2 4.2s10.2-1.9 10.2-4.2c0-1.7-2.3-3.2-6.3-3.8M5.2 5.7 8.5 8l-2.2 3.1"/></svg>
+            Drag to rotate
+          </figcaption>
+        </figure>
+      </div>
       <footer class="credits">
         <small class="byline">© 2027 · Created by homp666</small>
         <div class="footer-links">
@@ -89,7 +105,7 @@
     </section>
     <section id="github" role="tabpanel" aria-label="GitHub" hidden>
       <div class="profile">
-        <img class="avatar" src="./avatar.jpeg" width="168" height="168" alt="" loading="lazy" decoding="async">
+        <img class="avatar" src="./avatar.jpeg" width="210" height="210" alt="" loading="lazy" decoding="async">
         <h2>@homp666</h2>
         <p>I develop open-source software in Python and JavaScript.</p>
         <div class="profile-links">
