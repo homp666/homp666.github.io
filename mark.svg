@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-25 -31 186 186">
   <title>littlekit</title>
-  <rect width="48" height="48" rx="12" fill="#1B222B"/>
-  <path fill="#F5F5F7" d="M8 9H15V39H8Z"/>
-  <path fill="#62DFCF" d="M19 9H26V26L33 17H41L32.5 26.5L41.5 39H33L28 31.3L26 33.8V39H19Z"/>
+  <rect x="-25" y="-31" width="186" height="186" rx="32" fill="#1b222b"/>
+  <path fill="#f5f6f8" d="M0 0h16v90a18 18 0 0 0 18 18h5v16h-5A34 34 0 0 1 0 90ZM50 0h16v74l43-39h23L85 78l51 46h-24L66 82v42H50Z"/>
 </svg>

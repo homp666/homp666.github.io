@@ -8,20 +8,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   const avatar = document.querySelector('.avatar');
   const knot = document.querySelector('#knot');
 
-  const logo = document.querySelector('.word');
-  const letters = [...logo.querySelectorAll('path')].map(node => new Path2D(node.getAttribute('d')));
   const overlaps = (a,b) => a.width && b.width && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
-  function paintLogo(ctx, box) {
-    if (!overlaps(box, logo.getBoundingClientRect())) return;
-    const m = logo.getScreenCTM();
-    if (!m) return;
-    ctx.save();
-    ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f);
-    ctx.fillStyle = getComputedStyle(logo).color;
-    for (const letter of letters) ctx.fill(letter, 'evenodd');
-    ctx.restore();
-  }
-
   // Draw the visible slice of the portfolio in viewport coordinates. The tabs
   // sample this separate canvas, so they never refract their own previous frame.
   const captions = new Map(panels.map(panel => [
@@ -34,7 +21,6 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     ctx.fillStyle = style.backgroundColor;
     ctx.fillRect(box.left, box.top, box.width, box.height);
     if (visiblePanel.id === 'home') {
-      paintLogo(ctx, box);
       const model = knot.getBoundingClientRect();
       if (overlaps(box, model)) ctx.drawImage(knot, model.left, model.top, model.width, model.height);
     }
@@ -83,11 +69,12 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     queueSamples();
   }
   const tabs = mountTabs(stage, panels, paintBackdrop, showPanel);
-  for (const link of document.querySelectorAll('main button[aria-controls]:not([aria-haspopup])')) {
+  for (const link of document.querySelectorAll('button[aria-controls]:not([aria-haspopup])')) {
     link.addEventListener('click', () => {
       const id = link.getAttribute('aria-controls');
       const tab = stage.querySelector('[role="tab"][aria-controls="' + id + '"]');
-      tab.click();
+      if (tab.getAttribute('aria-selected') === 'true') showPanel(document.getElementById(id));
+      else tab.click();
       tab.focus({ preventScroll: true });
     });
   }
