@@ -2,7 +2,8 @@
 const canvas = document.querySelector('#knot');
 const figure = canvas.closest('figure');
 // The glass can sample the last frame while Home scrolls, even when the knot is still.
-const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true });
+const limited = navigator.connection?.saveData || navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4;
+const gl = canvas.getContext('webgl2', { alpha: true, antialias: !limited, preserveDrawingBuffer: true });
 
 const vertex = `#version 300 es
 precision highp float;
@@ -87,17 +88,23 @@ function start() {
   gl.enable(gl.DEPTH_TEST);
   const rotation = gl.getUniformLocation(program, 'angle');
   const tint = gl.getUniformLocation(program, 'tint');
-  const colors = { midnight: [.32,.94,.88], cream: [1.,.64,.32], graphite: [.72,.58,1.] };
+  const root = document.documentElement;
+  const color = () => root.style.getPropertyValue('--accent').slice(1).match(/../g).map(hex => parseInt(hex, 16) / 255);
+  let current = color(), from = current, target = current, changed = 0;
   let degrees = 0, drag, frame;
-  function draw() {
+  function draw(time) {
     frame = 0;
-    const size = Math.min(1440, Math.round(canvas.clientWidth * Math.max(1.5, devicePixelRatio)));
+    const scale = limited ? Math.min(1.5, devicePixelRatio) : Math.max(1.5, devicePixelRatio);
+    const size = Math.min(limited ? 720 : 1440, Math.round(canvas.clientWidth * scale));
     if (!size) return;
     if (canvas.width !== size) canvas.width = canvas.height = size;
     gl.viewport(0,0,size,size);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(rotation, degrees*Math.PI/180);
-    gl.uniform3fv(tint, colors[document.documentElement.dataset.theme]);
+    const progress = changed ? Math.max(0, Math.min(1, (time - changed) / 200)) : 1;
+    current = from.map((v, i) => v + (target[i] - v) * progress);
+    gl.uniform3fv(tint, current);
+    if (progress < 1) refresh();
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 162, 384);
     canvas.setAttribute('aria-valuenow', Math.round(degrees));
   }
@@ -107,10 +114,16 @@ function start() {
   canvas.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId);
-    drag = { x: e.clientX, start: degrees, width: canvas.clientWidth };
+    drag = { x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch', start: degrees, width: canvas.clientWidth };
   });
   canvas.addEventListener('pointermove', e => {
     if (!drag || !canvas.hasPointerCapture(e.pointerId)) return;
+    if (drag.touch) {
+      const dx = Math.abs(e.clientX - drag.x), dy = Math.abs(e.clientY - drag.y);
+      if (Math.max(dx, dy) < 7) return;
+      if (dy > dx) { drag = null; return; }
+      drag.touch = false;
+    }
     degrees = ((drag.start + 270*(e.clientX-drag.x)/drag.width)%360 + 360)%360;
     refresh();
   });
@@ -123,7 +136,14 @@ function start() {
     refresh();
   });
   new ResizeObserver(refresh).observe(canvas);
-  document.addEventListener('themechange', refresh);
+  document.addEventListener('themechange', () => {
+    const next = color();
+    if (next.every((v, i) => v === target[i])) return;
+    from = current;
+    target = next;
+    changed = limited || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : performance.now();
+    refresh();
+  });
   canvas.addEventListener('webglcontextlost', () => { figure.hidden = true; });
   draw();
 }

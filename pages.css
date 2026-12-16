@@ -1,7 +1,7 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  padding: clamp(32px, 6svh, 72px) clamp(20px, 6vw, 40px);
+  padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-left), env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom));
   font-size: clamp(16px, 1.18vw, 17px);
   line-height: 1.6;
   letter-spacing: -.01em;
@@ -36,6 +36,8 @@ a { overflow-wrap: anywhere; }
 
 body:has(.donate) {
   display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   min-height: 100svh;
   min-height: 100dvh;
@@ -96,12 +98,26 @@ body:has(.donate) {
 .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 470px) {
   .donate header p { font-size: 15px; }
-  .wallets li { gap: 8px; }
+  .wallets li { gap: 6px; }
 }
 @media (max-height: 480px) and (orientation: landscape) {
-  body:has(.donate) { padding-block: 12px; }
   .donate h1 { font-size: 28px; }
   .donate header p { margin-top: 6px; font-size: 15px; }
   .wallets { margin-top: 12px; }
   .wallets li { padding-block: 10px; }
+}
+.back, .page-settings {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  min-height: 44px;
+  color: var(--secondary);
+  font-size: 15px;
+}
+main { padding-block: clamp(26px, 5svh, 54px); }
+.privacy a { text-decoration: underline; text-underline-offset: .16em; }
+@media (max-width: 390px) {
+  .wallets button { font-size: 14px; }
+  .wallet code { font-size: 13px; }
 }

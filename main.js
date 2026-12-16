@@ -1,80 +1,6 @@
-/*!
- * Optical geometry from https://github.com/kwlck/liquid-glass-web/blob/a77866771c280eb3edfc108111a01541db6634dc/src/geometry.js
- * MIT License
- *
- * Copyright (c) 2026 kwlck
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- *
- * The original code and documentation are covered by this license. The
- * photographs in assets/*.jpg are excluded and retain the Unsplash License;
- * see ASSETS.md.
- */
-import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=24';
+import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=25';
 
 (() => {
-  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-
-  /** Signed distance in CSS pixels; negative values are inside the surface. */
-  function distance(x, y, width, height, radius, shape) {
-    const a = width / 2;
-    const b = height / 2;
-    if (shape === 'ellipse') {
-      if (x === 0 && y === 0) return -Math.min(a, b);
-      const k0 = Math.hypot(x / a, y / b);
-      const k1 = Math.hypot(x / (a * a), y / (b * b));
-      return k0 * (k0 - 1) / k1;
-    }
-    const r = shape === 'pill' ? Math.min(a, b) : clamp(radius, 0, Math.min(a, b));
-    const qx = Math.abs(x) - a + r;
-    const qy = Math.abs(y) - b + r;
-    return Math.min(Math.max(qx, qy), 0) + Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - r;
-  }
-
-  /** R/G encode the sampling offset. Each channel's neutral value is 128. */
-  function displacementMap(width, height, radius, shape, resolution = 1) {
-    const w = Math.max(1, Math.round(width * resolution));
-    const h = Math.max(1, Math.round(height * resolution));
-    const pixels = new Uint8ClampedArray(w * h * 4);
-    const bevel = Math.min(32, Math.min(width, height) * .16);
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const px = (x + 0.5) / w * width - width / 2;
-        const py = (y + 0.5) / h * height - height / 2;
-        const sdf = distance(px, py, width, height, radius, shape);
-        const gx = distance(px + 0.5, py, width, height, radius, shape) - distance(px - 0.5, py, width, height, radius, shape);
-        const gy = distance(px, py + 0.5, width, height, radius, shape) - distance(px, py - 0.5, width, height, radius, shape);
-        const length = Math.hypot(gx, gy) || 1;
-        const t = clamp(-sdf / bevel, 0, 1);
-        const falloff = 1 - t * t * (3 - 2 * t);
-        const curvature = Math.pow(falloff, 1.65);
-        const inside = sdf <= 0 ? 1 : 0;
-        const index = (y * w + x) * 4;
-        pixels[index] = 128 - gx / length * curvature * inside * 127;
-        pixels[index + 1] = 128 - gy / length * curvature * inside * 127;
-        pixels[index + 2] = 128;
-        pixels[index + 3] = 255;
-      }
-    }
-    return { width: w, height: h, pixels };
-  }
-
   const panels = [...document.querySelectorAll('main > [role="tabpanel"]')];
   const stage = document.querySelector('.glass-stage');
   const root = document.documentElement;
@@ -82,71 +8,6 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   const avatar = document.querySelector('.avatar');
   const knot = document.querySelector('#knot');
 
-  const filters = document.querySelector('.filters defs');
-  const template = filters.querySelector('filter');
-  const native = CSS.supports('backdrop-filter', 'url(#refraction)') &&
-    /Chrom(e|ium)\//.test(navigator.userAgent);
-  const surfaces = new Map();
-  let nextFilter = 0;
-  const resizeGlass = new ResizeObserver(entries => {
-    for (const {target} of entries) prepareGlass(target);
-  });
-  function lensTexture(w, h, radius) {
-    const scale = Math.min(2, devicePixelRatio);
-    const map = displacementMap(w, h, radius, 'rounded', scale);
-    const data = document.createElement('canvas');
-    data.width = map.width;
-    data.height = map.height;
-    const ctx = data.getContext('2d');
-    if (!ctx) return;
-    ctx.putImageData(new ImageData(map.pixels, map.width, map.height), 0, 0);
-    return data.toDataURL();
-  }
-  function opticalFilter(w, h, radius, strength) {
-    const texture = lensTexture(w, h, radius);
-    if (!texture) return;
-    // Fresh ids avoid stale filter caches after a resize or orientation change.
-    const filter = template.cloneNode(true);
-    filter.id = 'lens-' + (++nextFilter);
-    const image = filter.querySelector('feImage');
-    image.setAttribute('width', w);
-    image.setAttribute('height', h);
-    image.setAttribute('href', texture);
-    const displacement = filter.querySelector('feDisplacementMap');
-    displacement.setAttribute('scale', strength);
-    filters.append(filter);
-    return filter;
-  }
-  function prepareGlass(target) {
-    const state = surfaces.get(target);
-    const w = target.offsetWidth, h = target.offsetHeight;
-    if (!w || !h || (state.w === w && state.h === h)) return;
-    const radius = parseFloat(getComputedStyle(target).borderTopLeftRadius);
-    const filter = opticalFilter(w, h, radius, Math.min(47, h * .59));
-    if (!filter) return;
-    state.layer.style.setProperty('--refraction', 'url(#'+filter.id+')');
-    state.filter?.remove();
-    Object.assign(state, { filter, w, h });
-    state.layer.classList.add('native-map');
-  }
-  for (const surface of document.querySelectorAll('.crystal')) {
-    const layer = document.createElement('div');
-    layer.className = 'optics';
-    layer.setAttribute('aria-hidden', 'true');
-    surface.append(layer);
-    if (native) {
-      surfaces.set(surface, { layer });
-      resizeGlass.observe(surface);
-    }
-    surface.addEventListener('pointermove', event => {
-      if (reduced.matches) return;
-      const box = surface.getBoundingClientRect();
-      const x = clamp((event.clientX - box.left)/box.width, 0, 1);
-      const y = clamp((event.clientY - box.top)/box.height, 0, 1);
-      surface.style.setProperty('--light', x*100 + '%');
-      surface.style.setProperty('--height', y < .5 ? '0%' : '100%');
-    }, { passive: true });
-  }
   const logo = document.querySelector('.word');
   const letters = [...logo.querySelectorAll('path')].map(node => new Path2D(node.getAttribute('d')));
   const overlaps = (a,b) => a.width && b.width && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
@@ -170,7 +31,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   const range = document.createRange();
   function paintBackdrop(ctx, box) {
     const style = getComputedStyle(root);
-    ctx.fillStyle = style.getPropertyValue('--glass-base') || style.getPropertyValue('--surface');
+    ctx.fillStyle = style.backgroundColor;
     ctx.fillRect(box.left, box.top, box.width, box.height);
     if (visiblePanel.id === 'home') {
       paintLogo(ctx, box);
@@ -222,7 +83,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     queueSamples();
   }
   const tabs = mountTabs(stage, panels, paintBackdrop, showPanel);
-  for (const link of document.querySelectorAll('main button[aria-controls]')) {
+  for (const link of document.querySelectorAll('main button[aria-controls]:not([aria-haspopup])')) {
     link.addEventListener('click', () => {
       const id = link.getAttribute('aria-controls');
       const tab = stage.querySelector('[role="tab"][aria-controls="' + id + '"]');
@@ -243,7 +104,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     if (!refreshFrame) refreshFrame = requestAnimationFrame(refreshGlass);
   }
   for (const event of ['scroll', 'resize']) window.addEventListener(event, queueSamples, {passive:true});
-  document.querySelector('.notes').addEventListener('toggle', queueSamples, true);
+  document.fonts.ready.then(queueSamples);
   avatar.addEventListener('load', queueSamples);
   root.addEventListener('transitionend', event => {
     if (event.target === root) queueSamples();

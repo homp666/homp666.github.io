@@ -2,42 +2,34 @@
 <html lang="en" data-theme="midnight">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Open-source apps and AI tools for the web and Windows.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" data-ru="Приложения и инструменты ИИ с открытым кодом для веба и Windows." content="Open-source apps and AI tools for the web and Windows.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="littlekit">
   <meta property="og:title" content="littlekit">
-  <meta property="og:description" content="Open-source apps and AI tools for the web and Windows.">
+  <meta property="og:description" data-ru="Приложения и инструменты ИИ с открытым кодом для веба и Windows." content="Open-source apps and AI tools for the web and Windows.">
   <meta name="author" content="homp666">
   <meta name="application-name" content="littlekit">
   <meta name="theme-color" content="#1B222B">
-  <script src="./theme.js?v=4"></script>
-  <title>littlekit — Open-source software</title>
+  <script src="./theme.js?v=5"></script>
+  <title data-ru="littlekit — Программы с открытым кодом">littlekit — Open-source software</title>
   <link rel="icon" href="./mark.svg?v=3" type="image/svg+xml">
-  <link rel="preload" href="./vendor/liquid-glass-surfaces/website/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
-  <link rel="stylesheet" href="./typography.css?v=4">
-  <link rel="stylesheet" href="./style.css?v=36">
-  <script type="module" src="./main.js?v=31"></script>
-  <script type="module" src="./knot.js?v=2"></script>
+  <link rel="stylesheet" href="./typography.css?v=5">
+  <link rel="stylesheet" href="./style.css?v=37">
+  <script type="module" src="./main.js?v=32"></script>
+  <script type="module" src="./knot.js?v=3"></script>
 </head>
 <body id="top">
-  <svg class="filters" width="0" height="0" aria-hidden="true">
-    <defs>
-      <filter id="refraction" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-        <feImage preserveAspectRatio="none" result="lens"/>
-        <feDisplacementMap in="SourceGraphic" in2="lens" scale="38" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-    </defs>
-  </svg>
-  <nav aria-label="Main">
+  <nav aria-label="Main" data-ru-label="Навигация">
     <div class="glass-stage">
       <canvas class="glass-backdrop" hidden aria-hidden="true"></canvas>
       <div class="glass-mount"></div>
     </div>
   </nav>
   <main>
-    <div id="home" role="tabpanel" aria-label="Home">
+    <div id="home" role="tabpanel" aria-label="Home" data-ru-label="Главная">
       <div class="hero">
         <header class="identity">
           <h1 aria-label="littlekit">
@@ -53,83 +45,119 @@
               <path d="M785 18H831V56H864V91H831V151Q831 168 849 168H864V202H833Q785 202 785 155V91H766V56H785Z"/>
             </svg>
           </h1>
-          <p>Open-source apps and AI tools for the web and Windows.</p>
+          <p data-ru="Приложения и инструменты ИИ с открытым кодом для веба и Windows.">Open-source apps and AI tools for the web and Windows.</p>
           <div class="hero-actions">
             <a href="https://github.com/homp666/homp666.github.io" target="_blank" rel="noopener noreferrer">
-              View source <span aria-hidden="true">↗</span>
+              <svg viewBox="0 0 15 15" aria-hidden="true"><path d="M7.49933 0.25C3.49635 0.25 0.25 3.49593 0.25 7.50024C0.25 10.703 2.32715 13.4206 5.2081 14.3797C5.57084 14.446 5.70302 14.2222 5.70302 14.0299C5.70302 13.8576 5.69679 13.4019 5.69323 12.797C3.67661 13.235 3.25112 11.825 3.25112 11.825C2.92132 10.9874 2.44599 10.7644 2.44599 10.7644C1.78773 10.3149 2.49584 10.3238 2.49584 10.3238C3.22353 10.375 3.60629 11.0711 3.60629 11.0711C4.25298 12.1788 5.30335 11.8588 5.71638 11.6732C5.78225 11.205 5.96962 10.8854 6.17658 10.7043C4.56675 10.5209 2.87415 9.89918 2.87415 7.12104C2.87415 6.32925 3.15677 5.68257 3.62053 5.17563C3.54576 4.99226 3.29697 4.25521 3.69174 3.25691C3.69174 3.25691 4.30015 3.06196 5.68522 3.99973C6.26337 3.83906 6.8838 3.75895 7.50022 3.75583C8.1162 3.75895 8.73619 3.83906 9.31523 3.99973C10.6994 3.06196 11.3069 3.25691 11.3069 3.25691C11.7026 4.25521 11.4538 4.99226 11.3795 5.17563C11.8441 5.68257 12.1245 6.32925 12.1245 7.12104C12.1245 9.9063 10.4292 10.5192 8.81452 10.6985C9.07444 10.9224 9.30633 11.3648 9.30633 12.0413C9.30633 13.0102 9.29742 13.7922 9.29742 14.0299C9.29742 14.2239 9.42828 14.4496 9.79591 14.3788C12.6746 13.4179 14.75 10.7025 14.75 7.50024C14.75 3.49593 11.5036 0.25 7.49933 0.25Z"/></svg>
+              <span data-ru="Код на GitHub">View on GitHub</span>
             </a>
-            <button type="button" aria-controls="updates">What’s new <span aria-hidden="true">→</span></button>
+            <a href="#inside"><span data-ru="Что нового">What’s new</span> <span aria-hidden="true">↓</span></a>
           </div>
         </header>
         <figure class="sculpture">
-          <canvas id="knot" tabindex="0" role="slider" aria-label="Rotate the trefoil knot" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"></canvas>
+          <canvas id="knot" tabindex="0" role="slider" aria-label="Rotate the trefoil knot" data-ru-label="Вращение трёхлистного узла" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"></canvas>
         </figure>
       </div>
-      <a class="explore" href="#inside">Inside littlekit <span aria-hidden="true">↓</span></a>
-      <section class="inside" id="inside" aria-labelledby="inside-title" tabindex="-1">
+
+      <section class="editorial" id="inside" tabindex="-1">
         <header>
-          <h2 id="inside-title">Inside littlekit</h2>
-          <p>I’m homp666. I build open-source software in Python and JavaScript. Here’s how I made this site.</p>
+          <h2 data-ru="Последнее обновление">Latest update</h2>
+          <time datetime="2026-12-16" data-ru="16 декабря 2026 г.">December 16, 2026</time>
         </header>
-        <div class="notes">
-          <details open>
-            <summary>The 3D knot</summary>
-            <p>The knot is a single tube that loops over and under itself. WebGL draws the ridges and reflections as you turn it with a finger, a mouse or the arrow keys.</p>
-            <a href="https://github.com/homp666/homp666.github.io/blob/main/knot.js" target="_blank" rel="noopener noreferrer">View knot.js <span aria-hidden="true">↗</span></a>
-          </details>
-          <details>
-            <summary>Liquid Glass navigation</summary>
-            <p>The glass samples the page behind it. Slide across the tabs to preview a selection, then release to open it. Scrolling keeps you on the same tab.</p>
-            <a href="https://github.com/homp666/homp666.github.io/blob/main/vendor/liquid-glass-surfaces/website/glass-demo.js" target="_blank" rel="noopener noreferrer">View glass-demo.js <span aria-hidden="true">↗</span></a>
-          </details>
-          <details>
-            <summary>Three color themes</summary>
-            <p>Choose Soft Cream, Graphite or Midnight in the footer. The knot and tab accents change together. Your browser remembers your choice on this device.</p>
-            <a href="https://github.com/homp666/homp666.github.io/blob/main/theme.js" target="_blank" rel="noopener noreferrer">View theme.js <span aria-hidden="true">↗</span></a>
-          </details>
+        <div>
+          <h3 data-ru="Язык и оформление">Language and appearance</h3>
+          <p data-ru="Теперь littlekit доступен на английском и русском. Выберите тему Midnight или Graphite и один из шести акцентных цветов. Изменить выбор можно внизу страницы.">littlekit is now available in English and Russian. Choose Midnight or Graphite and one of six accent colors. Revisit Settings in the footer at any time.</p>
+          <button type="button" aria-controls="updates"><span data-ru="Все обновления">All updates</span> <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <!-- Show this section once a published app has a download or source link. -->
+      <section class="editorial" id="published-apps" hidden>
+        <h2 data-ru="Приложения">Apps</h2>
+        <div></div>
+      </section>
+
+      <section class="editorial source">
+        <header>
+          <h2 data-ru="Открытый код">Open source</h2>
+          <p data-ru="Сайт littlekit разработал homp666. Весь код сайта доступен на GitHub.">Built by homp666. The full source for this site is on GitHub.</p>
+          <a href="https://github.com/homp666" target="_blank" rel="noopener noreferrer"><span data-ru="Профиль автора">GitHub profile</span> ↗</a>
+        </header>
+        <div class="file-links">
+            <a href="https://github.com/homp666/homp666.github.io/blob/main/knot.js" target="_blank" rel="noopener noreferrer">
+              <span data-ru="3D-узел">3D knot</span><span>knot.js ↗</span>
+            </a>
+            <a href="https://github.com/homp666/homp666.github.io/blob/main/vendor/liquid-glass-surfaces/website/glass-demo.js" target="_blank" rel="noopener noreferrer">
+              <span data-ru="Liquid Glass">Liquid Glass</span><span>glass-demo.js ↗</span>
+            </a>
+            <a href="https://github.com/homp666/homp666.github.io/blob/main/theme.js" target="_blank" rel="noopener noreferrer">
+              <span data-ru="Настройки">Preferences</span><span>theme.js ↗</span>
+            </a>
         </div>
       </section>
       <footer class="credits">
-        <small class="byline">© 2027 littlekit · by homp666</small>
+        <small class="byline">© 2026 littlekit · homp666</small>
         <div class="footer-links">
-          <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
-          <a href="./donate.html" target="_blank" rel="noopener noreferrer">Donate</a>
+          <a href="./privacy.html" target="_blank" rel="noopener noreferrer" data-ru="Конфиденциальность">Privacy Policy</a>
+          <a href="./donate.html" target="_blank" rel="noopener noreferrer" data-ru="Поддержать">Donate</a>
         </div>
-        <div class="themes" role="group" aria-label="Appearance">
-          <button type="button" data-mode="cream" aria-pressed="false" aria-label="Soft Cream"></button>
-          <button type="button" data-mode="graphite" aria-pressed="false" aria-label="Graphite"></button>
-          <button type="button" data-mode="midnight" aria-pressed="true" aria-label="Midnight"></button>
-        </div>
+        <button type="button" class="settings" aria-haspopup="dialog" aria-controls="preferences">
+          <span data-ru="Настройки">Settings</span><span class="current"></span>
+        </button>
       </footer>
     </div>
-    <section id="apps" class="coming-soon" role="tabpanel" aria-label="Apps" hidden>
-      <div class="app-card crystal"><h2>Soon</h2></div>
+    <section id="apps" role="tabpanel" aria-label="Apps" data-ru-label="Приложения" hidden>
+      <div>
+        <h2 data-ru="Приложения">Apps</h2>
+        <p data-ru="Пока нет опубликованных приложений.">No apps have been released yet.</p>
+        <button type="button" aria-controls="updates"><span data-ru="Обновления проекта">Project updates</span> →</button>
+      </div>
     </section>
-    <section id="updates" role="tabpanel" aria-label="Updates" hidden>
+    <section id="updates" role="tabpanel" aria-label="Updates" data-ru-label="Новости" hidden>
       <div class="changelog">
-        <h2>What’s New</h2>
+        <h2 data-ru="Что нового">What’s new</h2>
         <article class="release">
           <div class="release-meta">
-            <span>Version 1.1</span>
-            <time datetime="2026-12-14">December 14, 2026</time>
+            <span data-ru="Последнее обновление">Latest update</span>
+            <time datetime="2026-12-16" data-ru="16 декабря 2026 г.">December 16, 2026</time>
           </div>
-          <h3>Profile and donations</h3>
+          <h3 data-ru="Язык и оформление">Language and appearance</h3>
           <ul>
-            <li>Open Donate from the GitHub tab.</li>
-            <li>Copy a wallet address in one tap.</li>
-            <li>Switch themes from the Home footer.</li>
+            <li data-ru="Переключайтесь между английским и русским без перезагрузки.">Switch between English and Russian without reloading.</li>
+            <li data-ru="Выберите тему и цвет в настройках на главной странице.">Set your theme and accent in Settings on Home.</li>
           </ul>
         </article>
         <article class="release">
           <div class="release-meta">
-            <span>Version 1.0</span>
-            <time datetime="2026-12-14">December 14, 2026</time>
+            <span data-ru="Сайт">Website</span>
+            <time datetime="2026-12-16" data-ru="16 декабря 2026 г.">December 16, 2026</time>
           </div>
-          <h3>Portfolio redesign</h3>
+          <h3 data-ru="Новое имя — littlekit">Introducing littlekit</h3>
           <ul>
-            <li>Tap or swipe the glass bar to switch tabs.</li>
-            <li>Choose Soft Cream, Graphite or Midnight.</li>
-            <li>New tools will appear in <button type="button" class="apps-link" aria-controls="apps">Apps</button>.</li>
+            <li data-ru="У проекта новое название, логотип и значок сайта.">The project has a new name, wordmark and favicon.</li>
+            <li data-ru="На главной странице можно вращать 3D-узел и посмотреть его код.">Rotate the 3D knot on Home and explore its source code.</li>
+          </ul>
+        </article>
+        <article class="release">
+          <div class="release-meta">
+            <span data-ru="Версия 1.1">Version 1.1</span>
+            <time datetime="2026-12-14" data-ru="14 декабря 2026 г.">December 14, 2026</time>
+          </div>
+          <h3 data-ru="Профиль и поддержка проекта">Profile and donations</h3>
+          <ul>
+            <li data-ru="Страницу поддержки можно открыть из вкладки GitHub.">Open Donate from the GitHub tab.</li>
+            <li data-ru="Скопируйте адрес кошелька одним нажатием.">Copy a wallet address in one tap.</li>
+          </ul>
+        </article>
+        <article class="release">
+          <div class="release-meta">
+            <span data-ru="Версия 1.0">Version 1.0</span>
+            <time datetime="2026-12-14" data-ru="14 декабря 2026 г.">December 14, 2026</time>
+          </div>
+          <h3 data-ru="Новый дизайн портфолио">Portfolio redesign</h3>
+          <ul>
+            <li data-ru="Переключайте вкладки нажатием или свайпом по стеклянной панели.">Tap or swipe the glass bar to switch tabs.</li>
+            <li><span data-ru="Новые инструменты появятся в разделе">New tools will appear in</span> <button type="button" aria-controls="apps" data-ru="Приложения">Apps</button>.</li>
           </ul>
         </article>
       </div>
@@ -138,16 +166,16 @@
       <div class="profile">
         <img class="avatar" src="./avatar.jpeg" width="210" height="210" alt="" loading="lazy" decoding="async">
         <h2>@homp666</h2>
-        <p>I develop open-source software in Python and JavaScript.</p>
+        <p data-ru="Я разрабатываю программы с открытым кодом на Python и JavaScript.">I develop open-source software in Python and JavaScript.</p>
         <div class="profile-links">
           <a href="https://github.com/homp666" target="_blank" rel="noopener noreferrer">
-            GitHub Profile <span aria-hidden="true">↗</span>
+            <span data-ru="Профиль">GitHub profile</span> <span aria-hidden="true">↗</span>
           </a>
           <a href="https://github.com/homp666/homp666.github.io" target="_blank" rel="noopener noreferrer">
-            Source Code <span aria-hidden="true">↗</span>
+            <span data-ru="Код сайта">Source code</span> <span aria-hidden="true">↗</span>
           </a>
           <a href="./donate.html" target="_blank" rel="noopener noreferrer">
-            Donate <span aria-hidden="true">↗</span>
+            <span data-ru="Поддержать">Donate</span> <span aria-hidden="true">↗</span>
           </a>
         </div>
       </div>

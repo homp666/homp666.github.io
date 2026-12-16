@@ -1,13 +1,6 @@
 // Adapted from website/glass-demo.ts for the portfolio's four screens.
 import { createLiquidTabs } from '../src/glass/index.js'
 
-// The existing frost and resolution settings stay independent of the accent.
-const palettes = {
-  cream: { accentColor: '#FFD080', frost: 0.65, resolution: 1.5 },
-  graphite: { accentColor: '#C5AEFF' },
-  midnight: { accentColor: '#62DFCF' },
-}
-
 // Home uses the demo's 24px Heroicon (MIT).
 const home = new Path2D('M11.47 3.841a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.061l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 1 0 1.061 1.06l8.69-8.689Z M12 5.432 l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z')
 // Filled 24px symbols for the app grid and update sparkles.
@@ -39,7 +32,7 @@ export function mountTabs(stage, panels, paint, activate) {
   const host = stage.querySelector('.glass-mount')
   const context = image.getContext('2d', { alpha: false })
   const forcedColors = matchMedia('(forced-colors: active)')
-  const labels = panels.map(panel => panel.getAttribute('aria-label'))
+  let labels
   const paths = [home, apps, updates, github]
   let active = panels.findIndex(panel => !panel.hidden)
   let tabs
@@ -103,12 +96,15 @@ export function mountTabs(stage, panels, paint, activate) {
   }
   function init() {
     const width = host.clientWidth
+    labels = panels.map(panel => panel.getAttribute('aria-label'))
     // Upstream reserves height / 16 on each side and requires tabWidth >= height.
     const height = Math.min(host.clientHeight, width / (labels.length + 1 / 8))
     if (!width || !height) return
-    const glass = palettes[document.documentElement.dataset.theme] ?? palettes.midnight
+    const accentColor = document.documentElement.style.getPropertyValue('--accent') || '#E1E6ED'
+    const signature = accentColor + labels.join('|')
+    const glass = { accentColor }
     if (forcedColors.matches) return fallback(glass)
-    if (tabs && width === mountedWidth && height === mountedHeight && glass === mountedGlass) return
+    if (tabs && width === mountedWidth && height === mountedHeight && signature === mountedGlass) return
     const tabWidth = (width - height / 8) / labels.length
     pointer = null
     pending = active
@@ -117,7 +113,7 @@ export function mountTabs(stage, panels, paint, activate) {
     try {
       tabs = createLiquidTabs({
         host, labels, height, tabWidth, selected: active,
-        theme: 'dark',
+        theme: 'dark', label: stage.closest('nav').getAttribute('aria-label'),
         ...glass,
         drawIcon(ctx, index, size) {
           if (index === 3) {
@@ -148,7 +144,7 @@ export function mountTabs(stage, panels, paint, activate) {
       })
       mountedWidth = width
       mountedHeight = height
-      mountedGlass = glass
+      mountedGlass = signature
       connectPanels()
       host.querySelector('canvas').addEventListener('webglcontextlost', event => {
         if (host.contains(event.target)) fallback(glass)
@@ -159,12 +155,12 @@ export function mountTabs(stage, panels, paint, activate) {
     }
   }
   init()
-  const observer = new ResizeObserver(init)
-  observer.observe(host)
+  // Remount before paint on viewport changes, outside ResizeObserver delivery.
+  window.addEventListener('resize', init, { passive: true })
   forcedColors.addEventListener('change', init)
   window.addEventListener('pagehide', event => {
     if (event.persisted) return
-    observer.disconnect()
+    window.removeEventListener('resize', init)
     forcedColors.removeEventListener('change', init)
     tabs?.destroy()
   })
