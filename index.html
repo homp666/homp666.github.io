@@ -11,15 +11,15 @@
   <meta name="author" content="homp666">
   <meta name="application-name" content="littlekit">
   <meta name="theme-color" content="#1B222B">
-  <script src="./theme.js?v=5"></script>
+  <script src="./theme.js?v=6"></script>
   <title data-ru="littlekit — Программы с открытым кодом">littlekit — Open-source software</title>
   <link rel="icon" href="./mark.svg?v=3" type="image/svg+xml">
   <link rel="preload" href="./fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
-  <link rel="stylesheet" href="./typography.css?v=5">
-  <link rel="stylesheet" href="./style.css?v=37">
+  <link rel="stylesheet" href="./typography.css?v=6">
+  <link rel="stylesheet" href="./style.css?v=38">
   <script type="module" src="./main.js?v=32"></script>
-  <script type="module" src="./knot.js?v=3"></script>
+  <script type="module" src="./knot.js?v=4"></script>
 </head>
 <body id="top">
   <nav aria-label="Main" data-ru-label="Навигация">
@@ -55,7 +55,7 @@
           </div>
         </header>
         <figure class="sculpture">
-          <canvas id="knot" tabindex="0" role="slider" aria-label="Rotate the trefoil knot" data-ru-label="Вращение трёхлистного узла" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"></canvas>
+          <canvas id="knot" tabindex="0" role="slider" aria-label="Rotate the littlekit monogram" data-ru-label="Вращение монограммы littlekit" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"></canvas>
         </figure>
       </div>
 
@@ -85,7 +85,7 @@
         </header>
         <div class="file-links">
             <a href="https://github.com/homp666/homp666.github.io/blob/main/knot.js" target="_blank" rel="noopener noreferrer">
-              <span data-ru="3D-узел">3D knot</span><span>knot.js ↗</span>
+              <span data-ru="3D-монограмма">3D monogram</span><span>knot.js ↗</span>
             </a>
             <a href="https://github.com/homp666/homp666.github.io/blob/main/vendor/liquid-glass-surfaces/website/glass-demo.js" target="_blank" rel="noopener noreferrer">
               <span data-ru="Liquid Glass">Liquid Glass</span><span>glass-demo.js ↗</span>
@@ -107,9 +107,61 @@
       </footer>
     </div>
     <section id="apps" role="tabpanel" aria-label="Apps" data-ru-label="Приложения" hidden>
-      <div>
-        <h2 data-ru="Приложения">Apps</h2>
-        <p data-ru="Пока нет опубликованных приложений.">No apps have been released yet.</p>
+      <div class="catalog">
+        <header>
+          <h2 data-ru="Приложения">Apps</h2>
+          <p data-ru="Макет · Иконки из App Store">Preview · App Store icons</p>
+        </header>
+        <ul>
+          <li>
+            <img width="64" height="64" loading="lazy" src="./icons/915249334.jpg" alt="">
+            <div>
+              <h3 data-ru="Команды">Shortcuts</h3>
+              <p data-ru="Автоматизация">Automation</p>
+            </div>
+            <span class="availability" data-ru="Скоро">Soon</span>
+          </li>
+          <li>
+            <img width="64" height="64" loading="lazy" src="./icons/1069513131.jpg" alt="">
+            <div>
+              <h3 data-ru="Погода">Weather</h3>
+              <p data-ru="Прогноз погоды">Forecasts</p>
+            </div>
+            <span class="availability" data-ru="Скоро">Soon</span>
+          </li>
+          <li>
+            <img width="64" height="64" loading="lazy" src="./icons/1110145109.jpg" alt="">
+            <div>
+              <h3 data-ru="Заметки">Notes</h3>
+              <p data-ru="Продуктивность">Productivity</p>
+            </div>
+            <span class="availability" data-ru="Скоро">Soon</span>
+          </li>
+          <li>
+            <img width="64" height="64" loading="lazy" src="./icons/1069512134.jpg" alt="">
+            <div>
+              <h3 data-ru="Диктофон">Voice Memos</h3>
+              <p data-ru="Запись звука">Audio recording</p>
+            </div>
+            <span class="availability" data-ru="Скоро">Soon</span>
+          </li>
+          <li>
+            <img width="64" height="64" loading="lazy" src="./icons/1069511488.jpg" alt="">
+            <div>
+              <h3 data-ru="Калькулятор">Calculator</h3>
+              <p data-ru="Утилиты">Utilities</p>
+            </div>
+            <span class="availability" data-ru="Скоро">Soon</span>
+          </li>
+          <li>
+            <img width="64" height="64" loading="lazy" src="./icons/1514844618.jpg" alt="">
+            <div>
+              <h3 data-ru="Перевод">Translate</h3>
+              <p data-ru="Языки">Languages</p>
+            </div>
+            <span class="availability" data-ru="Скоро">Soon</span>
+          </li>
+        </ul>
         <button type="button" aria-controls="updates"><span data-ru="Обновления проекта">Project updates</span> →</button>
       </div>
     </section>
@@ -135,7 +187,7 @@
           <h3 data-ru="Новое имя — littlekit">Introducing littlekit</h3>
           <ul>
             <li data-ru="У проекта новое название, логотип и значок сайта.">The project has a new name, wordmark and favicon.</li>
-            <li data-ru="На главной странице можно вращать 3D-узел и посмотреть его код.">Rotate the 3D knot on Home and explore its source code.</li>
+            <li data-ru="На главной странице можно вращать 3D-логотип и посмотреть его код.">Rotate the 3D logo on Home and explore its source code.</li>
           </ul>
         </article>
         <article class="release">

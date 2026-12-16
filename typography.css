@@ -11,7 +11,21 @@
   font-display: swap;
   unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
+@font-face {
+  font-family: Nunito;
+  src: url('./fonts/nunito/nunito-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Nunito;
+  src: url('./fonts/nunito/nunito-cyrillic-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
 :root {
+  --display: "SF Pro Rounded", Nunito, Onest, system-ui, sans-serif;
   --midnight: #1b222b;
   --graphite: #28292c;
   --surface: var(--midnight);
@@ -28,7 +42,7 @@
   scrollbar-gutter: stable;
   background-color: var(--surface);
   color: var(--ink);
-  font: 400 100%/1.55 Onest, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font: 420 100%/1.54 -apple-system, BlinkMacSystemFont, Onest, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -60,7 +74,7 @@ a:hover, button:hover { color: white; }
 a:hover, main button:hover { text-decoration: underline; text-underline-offset: .22em; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 ::selection { background: #819dc05c; }
-h1, h2, h3 { line-height: 1.14; text-wrap: balance; font-weight: 570; letter-spacing: -.035em; }
+h1, h2, h3 { line-height: 1.14; text-wrap: balance; font-family: var(--display); font-weight: 735; letter-spacing: -.029em; }
 p { text-wrap: pretty; }
 .settings {
   display: inline-flex;
@@ -83,31 +97,82 @@ p { text-wrap: pretty; }
 
 html:has(dialog[open]) { overflow: hidden; }
 dialog {
+  --margin-x: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --margin-y: max(10px, env(safe-area-inset-top), env(safe-area-inset-bottom));
+  --pad: clamp(18px, 6vw, 30px);
+  --gap: clamp(16px, 2.8dvh, 24px);
+  position: fixed;
+  inset: var(--margin-y) var(--margin-x);
   margin: auto;
-  width: min(434px, 100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  width: min(432px, 100vw - 2 * var(--margin-x));
   max-width: none;
-  max-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  padding: clamp(20px, 6vw, 32px);
-  border-radius: 28px;
-  border: 1px solid #ffffff19;
+  max-height: calc(100vh - 2 * var(--margin-y));
+  max-height: calc(100dvh - 2 * var(--margin-y));
+  border: none;
+  border-radius: 32px;
+  padding: 0;
   color: var(--ink);
-  background: var(--sheet);
-  box-shadow: 0 24px 90px #0005;
+  background-color: var(--sheet);
+  box-shadow: inset 0 1px 1px #ffffff32, inset 0 -1px 1px #ffffff14;
   overscroll-behavior: contain;
+  overflow: hidden;
+}
+dialog form {
+  max-height: inherit;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--pad);
+  scrollbar-width: thin;
+  text-align: left;
 }
 dialog::backdrop {
-  background: rgb(7 10 14 / 51%);
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
+  background: rgb(5 8 13 / 50%);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
-dialog h2 { font-size: clamp(25px, 6.7vw, 31px); text-align: center; }
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  dialog {
+    background-color: color-mix(in srgb, var(--sheet) 68%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(155%) brightness(1.45);
+    backdrop-filter: blur(28px) saturate(155%) brightness(1.45);
+  }
+}
+.rim { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #ffffff42; stroke-width: 2; pointer-events: none; }
+.app-mark {
+  display: block;
+  width: clamp(52px, 9dvh, 70px);
+  margin: 0 auto 14px;
+  border-radius: 27%;
+  background: #ffffff0e;
+  box-shadow: inset 0 1px 2px #fff5, inset 0 -1px 2px #fff3, 0 6px 16px #0002;
+  fill: var(--ink);
+}
+.app-mark path + path { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; transition: stroke .2s; }
+dialog h2 { font-size: clamp(25px, 6.8vw, 31px); text-align: center; }
 dialog h2:focus { outline: none; }
-dialog h2:lang(ru) { font-size: clamp(22px, 5.6vw, 26px); }
-fieldset { min-inline-size: 0; padding: 0; border: 0; margin: 22px 0 0; }
-legend { color: var(--secondary); padding: 0 0 7px; font-size: 15px; font-weight: 500; }
+#onboarding h2:lang(ru) { font-size: clamp(22px, 5.5vw, 25px); }
+fieldset { min-inline-size: 0; padding: 0; border: 0; margin: var(--gap) 0 0; }
+legend { color: var(--secondary); padding: 0 0 7px 2px; font-size: 14px; font-weight: 510; }
 .segments, .palette { display: flex; }
-.segments { padding: 3px; border-radius: 14px; background: #0003; }
+.segments {
+  position: relative;
+  padding: 3px;
+  border-radius: 15px;
+  background: #0003;
+  box-shadow: inset 0 1px 1px #0002, 0 1px 0 #ffffff10;
+}
+.segments::before {
+  content: "";
+  position: absolute;
+  inset: 3px 50% 3px 3px;
+  border-radius: 12px;
+  background: #ffffff26;
+  box-shadow: inset 0 1px 1px #ffffff38, inset 0 -1px 1px #ffffff14, 0 2px 5px #0002;
+  transition: transform .23s cubic-bezier(.2,.75,.3,1);
+}
+.segments:has(label:last-child :checked)::before { transform: translateX(100%); }
 dialog label { position: relative; flex: 1; display: grid; place-items: center; }
+dialog label span { pointer-events: none; }
 dialog input { position: absolute; inset: 0; margin: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 dialog input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
 .segments span {
@@ -121,9 +186,9 @@ dialog input:focus-visible + span { outline: 2px solid var(--accent); outline-of
   font-weight: 480;
   color: var(--secondary);
   border-radius: 11px;
-  transition: background-color .18s ease;
+  transition: color .18s;
 }
-.segments :checked + span { color: #fff; background: #ffffff24; box-shadow: 0 2px 4px #0001; }
+.segments :checked + span { color: white; }
 [name="theme"] + span::before {
   content: "";
   width: 16px;
@@ -133,17 +198,19 @@ dialog input:focus-visible + span { outline: 2px solid var(--accent); outline-of
   box-shadow: inset 0 0 0 1px #ffffff80;
 }
 [value="graphite"] + span::before { background: var(--graphite); }
-.palette { margin-inline: -6px; }
+.palette { margin-inline: -5px; }
 .palette label { min-height: 44px; }
 .palette span {
   display: grid;
   place-items: center;
-  width: clamp(27px, 8vw, 34px);
+  width: clamp(27px, 8vw, 32px);
   aspect-ratio: 1;
   background: var(--sample);
   border-radius: 50%;
+  transition: transform .16s ease-out;
 }
-.palette :checked + span { box-shadow: 0 0 0 3px var(--sheet), 0 0 0 4.5px var(--sample); }
+.palette :checked + span { outline: 2px solid var(--sample); outline-offset: 3px; }
+.palette input:focus-visible + span { outline-offset: 5px; outline-color: white; }
 .palette :checked + span::before {
   content: "";
   width: 6px;
@@ -152,31 +219,75 @@ dialog input:focus-visible + span { outline: 2px solid var(--accent); outline-of
   border-width: 0 2px 2px 0;
   transform: translateY(-1px) rotate(45deg);
 }
-dialog button {
-  margin-top: 24px;
+@media (hover:hover) {
+  .palette label:hover span { transform: scale(1.06); }
+}
+#onboarding button {
+  margin-top: var(--gap);
   width: 100%;
   min-height: 48px;
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--accent);
   color: #131922;
-  font-weight: 570;
+  font-weight: 560;
 }
-dialog button:hover { color: #131922; background: white; }
-dialog p { margin-top: 14px; color: var(--muted); text-align: center; font-size: 14px; line-height: 1.4; text-wrap: balance; }
-@media (max-height: 560px) {
-  dialog { padding-block: 18px; }
-  fieldset, dialog button { margin-top: 12px; }
+#onboarding button:hover { background: white; }
+#preferences {
+  width: min(444px, 100vw - 2 * var(--margin-x));
+  --pad: 18px;
+  border-radius: 23px;
 }
-@media (min-width: 620px) and (max-height: 500px) {
-  dialog { width: min(680px, 100% - 40px - env(safe-area-inset-left) - env(safe-area-inset-right)); padding-inline: 20px; }
-  dialog form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
-  dialog :is(h2,p) { grid-column: 1 / -1; }
-  dialog button { align-self: end; }
-  dialog h2 { font-size: 24px; }
+#preferences form { padding-block: 6px 10px; }
+#preferences header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-bottom: 4px;
+}
+#preferences h2 { font-size: 20px; letter-spacing: -.02em; }
+#preferences button { min-height: 44px; font-size: 15px; font-weight: 540; }
+#preferences button[type="submit"] { justify-self: end; }
+.close { display: grid; place-items: center; width: 44px; margin-left: -11px; }
+.close::before, .close::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 12px;
+  height: 1.6px;
+  background: var(--ink);
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+.close::after { transform: rotate(-45deg); }
+#preferences fieldset { margin: 0; padding-block: 0 10px; }
+#preferences .palette span { width: 25px; }
+#preferences .segments span { font-size: 14px; }
+@media (min-width: 430px), (min-width: 390px) and (max-height: 420px) {
+  #preferences fieldset { padding-block: 9px; border-top: 1px solid #ffffff20; }
+  #preferences legend { float: left; width: 29%; line-height: 44px; padding: 0; }
+  #preferences .segments span { min-height: 38px; }
+  #preferences .segments, #preferences .palette { margin: 0 0 0 29%; }
+}
+@media (max-height: 640px) {
+  #onboarding { --gap: 12px; --pad: 18px; }
+  .app-mark { width: 46px; margin-bottom: 9px; }
+  #preferences fieldset { padding-block: 6px; }
+}
+@media (min-width: 540px) and (max-height: 530px) {
+  #onboarding { width: min(668px, 100vw - 2 * var(--margin-x)); --pad: 16px; }
+  #onboarding form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+  #onboarding header { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px; }
+  #onboarding .app-mark { margin: 0; width: 38px; }
+  #onboarding h2 { font-size: 24px; }
+  #onboarding button { align-self: end; }
+  #onboarding .segments span { font-size: 14px; }
+  #onboarding .palette span { width: 26px; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  dialog { background: var(--sheet); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  dialog[open] { animation: appear .2s ease-out; }
-  @keyframes appear { from { opacity: 0; transform: translateY(5px); } }
+  dialog[open] { animation: appear .23s cubic-bezier(.2,.75,.3,1); }
+  @keyframes appear { from { opacity: 0; transform: translateY(6px) scale(.985); } }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }

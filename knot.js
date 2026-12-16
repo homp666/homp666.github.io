@@ -1,75 +1,90 @@
-// A trefoil swept with a circular section. Draw only on interaction or resize.
+// Extruded lowercase “lk” from the littlekit mark. Draw only on demand.
 const canvas = document.querySelector('#knot');
 const figure = canvas.closest('figure');
 // The glass can sample the last frame while Home scrolls, even when the knot is still.
 const limited = navigator.connection?.saveData || navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4;
-const gl = canvas.getContext('webgl2', { alpha: true, antialias: !limited, preserveDrawingBuffer: true });
+const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: true });
 
 const vertex = `#version 300 es
-precision highp float;
-uniform float angle;
-out vec3 normal, tangent, position;
-out float rib, shadow;
-
-mat2 rot(float a) {
-  float c = cos(a), s = sin(a);
-  return mat2(c,s,-s,c);
-}
-vec3 curve(float t) {
-  vec3 p = vec3(sin(t)+2.*sin(2.*t), cos(t)-2.*cos(2.*t), -1.04*sin(3.*t));
-  p.xy = rot(-.65)*p.xy;
-  p.yz = rot(.14)*p.yz;
-  p.xz = rot(angle-.16)*p.xz;
-  return p;
-}
+out vec2 uv;
 void main() {
-  // Each strip connects two successive sections of the closed curve.
-  float u = float(gl_InstanceID + gl_VertexID%2)/384.;
-  float t = u*6.2831853;
-  float v = float(gl_VertexID/2)*6.2831853/80.;
-  vec3 p = curve(t), a = curve(t-.006), b = curve(t+.006);
-  tangent = normalize(b-a);
-  vec3 side = normalize(cross(tangent,b+a-2.*p));
-  vec3 up = cross(side,tangent);
-  normal = side*cos(v)+up*sin(v);
-  position = p + normal*.75;
-  rib = u*288.;
-  shadow = 1.;
-  // Attenuate the inside of the knot where two strands nearly touch.
-  for(int i=0;i<24;i++) {
-    vec3 delta = curve(float(i)*.2617994)-position;
-    float dist = length(delta);
-    shadow -= max(dot(delta,normal),0.)*.25/(dist*dist*dist);
-  }
-  gl_Position = vec4(position.xy/3.88, -position.z/5., 1.);
+  uv = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.);
+  gl_Position = vec4(uv, 0., 1.);
 }`;
 
 const fragment = `#version 300 es
 precision highp float;
-in vec3 normal, tangent, position;
-in float rib, shadow;
+in vec2 uv;
+uniform float angle;
 uniform vec3 tint;
 out vec4 color;
+
+mat2 rotation(float a) {
+  float c = cos(a), s = sin(a);
+  return mat2(c,s,-s,c);
+}
+float stroke(vec2 p, vec2 a, vec2 b) {
+  vec2 segment = b-a;
+  return length(p-a-segment*clamp(dot(p-a,segment)/dot(segment,segment),0.,1.));
+}
+float joinStrokes(float a, float b) {
+  float overlap = max(.11-abs(a-b),0.);
+  return min(a,b) - overlap*overlap/.44;
+}
+float shape(vec3 p) {
+  float stem = length(vec2(min(abs(p.x+.62),abs(p.x+.11)), max(abs(p.y)-.595,0.)));
+  float arm = stroke(p.xy,vec2(-.11,-.25),vec2(.595,.312));
+  float leg = stroke(p.xy,vec2(.194,-.018),vec2(.626,-.59));
+  float outline = joinStrokes(stem,joinStrokes(arm,leg))-.181;
+  // Roll the rim into the side walls, retaining a gently convex face.
+  float bend = clamp(outline+.18,0.,.18);
+  vec2 q = vec2(outline,abs(p.z)-.192 + .43*bend*bend)+.083;
+  return min(max(q.x,q.y),0.)+length(max(q,0.))-.083;
+}
+vec3 normalAt(vec3 p) {
+  vec2 d = vec2(.0007,0.);
+  return normalize(vec3(
+    shape(p+d.xyy)-shape(p-d.xyy),
+    shape(p+d.yxy)-shape(p-d.yxy),
+    shape(p+d.yyx)-shape(p-d.yyx)));
+}
+float softbox(float x, float center, float width) {
+  float d = (x-center)/width;
+  return exp(-d*d);
+}
+
 void main() {
-  vec3 n = normalize(normal);
-  float phase = rib*6.2831853;
-  float detail = 1.-smoothstep(.18,.65,fwidth(rib));
-  vec3 brushed = normalize(n+.075*normalize(tangent)*sin(phase)*detail);
-  vec3 reflection = reflect(vec3(0.,0.,-1.),brushed);
-  float edge = pow(1.-abs(n.z),3.);
-  float light = .5+.5*dot(brushed,normalize(vec3(-.7,1.,.3)));
-  float band = dot(reflection,normalize(vec3(.18,1.,.23)));
-  float softbox = exp(-18.*pow(abs(band-.48),2.));
-  float shine = exp(-135.*pow(abs(band+.56),2.));
-  float glint = pow(max(0.,dot(reflection,normalize(vec3(.85,.22,.32)))),10.);
-  vec3 metal = tint*(.09+.62*light) + .07*reflection.z;
-  metal *= .66+.34*smoothstep(-.15,.18,band);
-  metal += vec3(.78,.85,.91)*(.58*softbox+.6*shine+.72*glint);
-  metal += edge*.48;
-  float groove = pow(.5+.5*cos(phase),4.);
-  metal *= mix(.91,1.-.68*groove,detail);
-  metal *= clamp(shadow,.32,1.)*smoothstep(-5.,.35,position.z)*.67+.33;
-  color = vec4(metal,1.);
+  // Rotate the viewing rays rather than each point of the letterforms.
+  mat2 yaw = rotation(angle-.39), pitch = rotation(.19);
+  vec3 ray = normalize(vec3(uv*.16,-1.));
+  vec3 p = vec3(uv*.81,1.1);
+  p.yz = pitch*p.yz;
+  ray.yz = pitch*ray.yz;
+  p.xz = yaw*p.xz;
+  ray.xz = yaw*ray.xz;
+  float dist = 1.;
+  for (int i=0;i<46;i++) {
+    dist = shape(p);
+    if (dist < .00045 || dist > 2.1) break;
+    p += (.91*dist)*ray;
+  }
+  if (dist>.002) discard;
+  vec3 n = normalAt(p);
+  vec3 r = reflect(ray,n);
+  r.xz = transpose(yaw)*r.xz;
+  r.yz = transpose(pitch)*r.yz;
+  float band = dot(r,vec3(.32,.92,.24)) + .26*p.y - .07*p.x;
+  float edge = pow(1.-max(0.,dot(-ray,n)),3.);
+  float face = abs(n.z);
+  float reflection = .19+.32*smoothstep(-.32,.16,band)
+                   + .42*softbox(band,.62,.37)
+                   + .27*softbox(band,-.47,.17);
+  float highlight = .65*softbox(band,.88,.067)+.48*softbox(band,-.59,.042)
+                  + .60*softbox(r.x,-.87,.09)+.32*softbox(r.x,.81,.12);
+  float ao = clamp(shape(p+n*.14)/.14,.35,1.);
+  vec3 metal = tint*reflection*(.74+.31*face);
+  metal += vec3(.87,.94,1.)*(highlight+.58*edge);
+  color = vec4(metal*ao,1.);
 }`;
 
 function start() {
@@ -85,7 +100,6 @@ function start() {
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
-  gl.enable(gl.DEPTH_TEST);
   const rotation = gl.getUniformLocation(program, 'angle');
   const tint = gl.getUniformLocation(program, 'tint');
   const root = document.documentElement;
@@ -95,17 +109,18 @@ function start() {
   function draw(time) {
     frame = 0;
     const scale = limited ? Math.min(1.5, devicePixelRatio) : Math.max(1.5, devicePixelRatio);
-    const size = Math.min(limited ? 720 : 1440, Math.round(canvas.clientWidth * scale));
+    const cap = limited ? 640 : 1280;
+    const size = Math.min(drag ? cap * .65 : cap, Math.round(canvas.clientWidth * scale)) | 0;
     if (!size) return;
     if (canvas.width !== size) canvas.width = canvas.height = size;
     gl.viewport(0,0,size,size);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(rotation, degrees*Math.PI/180);
     const progress = changed ? Math.max(0, Math.min(1, (time - changed) / 200)) : 1;
     current = from.map((v, i) => v + (target[i] - v) * progress);
     gl.uniform3fv(tint, current);
     if (progress < 1) refresh();
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 162, 384);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
     canvas.setAttribute('aria-valuenow', Math.round(degrees));
   }
   function refresh() {
@@ -127,7 +142,7 @@ function start() {
     degrees = ((drag.start + 270*(e.clientX-drag.x)/drag.width)%360 + 360)%360;
     refresh();
   });
-  canvas.addEventListener('lostpointercapture', () => { drag = null; });
+  canvas.addEventListener('lostpointercapture', () => { drag = null; refresh(); });
   canvas.addEventListener('keydown', e => {
     const changes = { ArrowLeft: -10, ArrowDown: -10, ArrowRight: 10, ArrowUp: 10, Home: -degrees, End: 360-degrees };
     if (!Object.hasOwn(changes,e.key)) return;
@@ -150,5 +165,5 @@ function start() {
 
 if (gl) {
   try { start(); }
-  catch (error) { figure.hidden = true; console.warn('Trefoil unavailable', error); }
+  catch (error) { figure.hidden = true; console.warn('Monogram unavailable', error); }
 } else figure.hidden = true;

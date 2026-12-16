@@ -39,12 +39,24 @@
   paint(initial);
 
   function init() {
-    const dialog = document.createElement('dialog');
-    dialog.id = 'preferences';
-    dialog.setAttribute('aria-labelledby', 'welcome');
-    dialog.innerHTML = `
+    const forms = [];
+    function createWindow(firstRun) {
+      const dialog = document.createElement('dialog');
+      dialog.id = firstRun ? 'onboarding' : 'preferences';
+      dialog.setAttribute('aria-labelledby', dialog.id + '-title');
+      const title = firstRun
+        ? '<h2 tabindex="-1" autofocus data-ru="Добро пожаловать в littlekit">Welcome to littlekit</h2>'
+        : '<h2 tabindex="-1" autofocus data-ru="Настройки">Settings</h2>';
+      const mark = `<svg class="app-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M10 13a3.5 3.5 0 0 1 7 0v22a3.5 3.5 0 0 1-7 0Z"/>
+        <path d="M24 13v22m1-7 10-9m-6 6 7 10"/>
+      </svg>`;
+      const close = '<button type="button" class="close" aria-label="Cancel" data-ru-label="Отменить"></button>';
+      dialog.innerHTML = `
       <form>
-        <h2 id="welcome" tabindex="-1" autofocus></h2>
+        <header>${firstRun ? mark : close}${title}
+          ${firstRun ? '' : '<button type="submit" data-ru="Готово">Done</button>'}
+        </header>
         <fieldset>
           <legend data-ru="Язык">Language</legend>
           <div class="segments">
@@ -60,20 +72,64 @@
           </div>
         </fieldset>
         <fieldset>
-          <legend data-ru="Цвет интерфейса">Accent color</legend>
+          <legend data-ru="Акцент">Accent color</legend>
           <div class="palette"></div>
         </fieldset>
-        <button type="submit"></button>
-        <p data-ru="Настройки можно изменить внизу страницы.">You can change these settings in the footer.</p>
+        ${firstRun ? '<button type="submit" data-ru="Продолжить">Continue</button>' : ''}
       </form>`;
-    document.body.append(dialog);
-    const form = dialog.querySelector('form');
-    for (const [value, [color, en, ru]] of Object.entries(palette)) {
-      const label = document.createElement('label');
-      label.style.setProperty('--sample', color);
-      label.innerHTML = `<input type="radio" name="accent" value="${value}" aria-label="${en}" data-ru-label="${ru}"><span></span>`;
-      form.querySelector('.palette').append(label);
+      const form = dialog.querySelector('form');
+      form.querySelector('h2').id = dialog.id + '-title';
+      for (const [value, [color, en, ru]] of Object.entries(palette)) {
+        const label = document.createElement('label');
+        label.style.setProperty('--sample', color);
+        label.innerHTML = `<input type="radio" name="accent" value="${value}" aria-label="${en}" data-ru-label="${ru}"><span></span>`;
+        form.querySelector('.palette').append(label);
+      }
+      const selection = () => Object.fromEntries(new FormData(form));
+      form.addEventListener('change', () => apply(selection()));
+      function finish() {
+        saved = selection();
+        try { localStorage.setItem(key, JSON.stringify(saved)); } catch { /* Session only. */ }
+        dialog.close();
+      }
+      function cancel() {
+        if (firstRun) return finish();
+        apply(saved);
+        dialog.close();
+      }
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        finish();
+      });
+      dialog.addEventListener('cancel', event => {
+        event.preventDefault();
+        cancel();
+      });
+      form.querySelector('.close')?.addEventListener('click', cancel);
+      forms.push(form);
+      document.body.append(dialog);
+      return dialog;
     }
+    const settings = createWindow(false);
+    const welcome = saved ? null : createWindow(true);
+
+    // Use the existing Liquid Glass module for the continuous window contours.
+    import('./vendor/liquid-glass-surfaces/src/geometry.js').then(({getSvgPath}) => {
+      const observer = new ResizeObserver(entries => {
+        for (const {target} of entries) {
+          const width = target.offsetWidth, height = target.offsetHeight;
+          if (!width || !height) continue;
+          const cornerRadius = parseFloat(getComputedStyle(target).borderTopLeftRadius);
+          const path = getSvgPath({width, height, cornerRadius});
+          target.style.clipPath = 'path("' + path + '")';
+          target.querySelector('.rim path').setAttribute('d', path);
+        }
+      });
+      for (const dialog of [settings, welcome].filter(Boolean)) {
+        dialog.insertAdjacentHTML('beforeend', '<svg class="rim" aria-hidden="true"><path/></svg>');
+        observer.observe(dialog);
+      }
+    }).catch(() => { /* CSS keeps the window rounded when offline. */ });
 
     // English lives in the HTML. Only translate leaves, preserving links, icons and focus.
     const strings = [...document.querySelectorAll('[data-ru], [data-ru-label]')].map(el => {
@@ -91,48 +147,28 @@
         }
         document.dispatchEvent(new Event('languagechange'));
       }
-      for (const name of Object.keys(defaults)) form.elements[name].value = choice[name];
-      const ru = language === 'ru';
-      form.querySelector('h2').textContent = saved
-        ? (ru ? 'Настройки' : 'Settings')
-        : (ru ? 'Добро пожаловать в littlekit' : 'Welcome to littlekit');
-      form.querySelector('button').textContent = saved ? (ru ? 'Готово' : 'Done') : (ru ? 'Продолжить' : 'Continue');
-      form.querySelector('p').hidden = !!saved;
+      for (const form of forms) {
+        for (const name of Object.keys(defaults)) form.elements[name].value = choice[name];
+      }
       document.querySelectorAll('.current').forEach(el => {
         el.textContent = choice.theme === 'graphite' ? 'Graphite' : 'Midnight';
       });
       document.dispatchEvent(new Event('themechange'));
     }
-    const selection = () => Object.fromEntries(new FormData(form));
-    form.addEventListener('change', () => apply(selection()));
-    function finish() {
-      saved = selection();
-      try { localStorage.setItem(key, JSON.stringify(saved)); } catch { /* Session only. */ }
-      dialog.close();
-    }
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      finish();
-    });
-    dialog.addEventListener('cancel', event => {
-      event.preventDefault();
-      if (!saved) return finish();
-      apply(saved);
-      dialog.close();
-    });
     document.querySelectorAll('.settings').forEach(button => button.addEventListener('click', () => {
       apply(saved || initial);
-      dialog.showModal();
+      settings.showModal();
     }));
     window.addEventListener('storage', event => {
       if (event.key !== key) return;
       const next = read();
       if (!next) return;
+      welcome?.close();
       saved = next;
       apply(saved);
     });
     apply(initial);
-    if (!saved) dialog.showModal();
+    welcome?.showModal();
     root.classList.add('ready');
   }
   document.addEventListener('readystatechange', () => {
