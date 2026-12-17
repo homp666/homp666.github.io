@@ -118,7 +118,7 @@ nav::before {
   text-decoration: none;
 }
 .hero-actions svg { width: 1.22em; }
-.hero-actions a:first-child:hover { background: white; }
+.hero-actions a:first-child:hover { background: color-mix(in srgb, var(--accent), white 22%); }
 .sculpture { width: min(100%, max(300px, 57svh)); justify-self: center; }
 #knot { aspect-ratio: 1; cursor: grab; touch-action: pan-y pinch-zoom; border-radius: 12%; }
 #knot:active { cursor: grabbing; }
@@ -171,7 +171,7 @@ nav::before {
   border-radius: 99px;
   min-height: 48px;
 }
-.image-tool :is(.pick-image,a):hover { background: white; text-decoration: none; }
+.image-tool :is(.pick-image,a):hover { background: color-mix(in srgb, var(--accent), white 22%); text-decoration: none; }
 .image-types, .image-size, .jpeg-note {
   display: block;
   color: var(--muted);

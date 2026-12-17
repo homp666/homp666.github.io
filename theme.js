@@ -38,6 +38,15 @@
   }
   paint(initial);
 
+  // Shared by all three pages, including the buttons created in the dialogs below.
+  import('./vendor/apple-buttons/apple-buttons.js?v=1').then(() => {
+    Object.assign(window.AppleButtons, { grow: 5, lean: 5 });
+    // Native link dragging cancels pointer events before the button can follow the hand.
+    document.addEventListener('dragstart', event => {
+      if (event.target.closest('a.apple-button')) event.preventDefault();
+    });
+  }).catch(() => { /* The native buttons remain usable without the enhancement. */ });
+
   function init() {
     const forms = [];
     const mark = `<svg class="app-mark" viewBox="0 0 48 48" aria-hidden="true">
@@ -52,11 +61,11 @@
       const title = firstRun
         ? '<h2 tabindex="-1" autofocus data-ru="Добро пожаловать в littlekit">Welcome to littlekit</h2>'
         : '<h2 tabindex="-1" autofocus data-ru="Настройки">Settings</h2>';
-      const close = '<button type="button" class="close" aria-label="Cancel" data-ru-label="Отменить"></button>';
+      const close = '<button type="button" class="close apple-button subtle" aria-label="Cancel" data-ru-label="Отменить"><span aria-hidden="true"></span></button>';
       dialog.innerHTML = `
       <form>
         <header>${firstRun ? mark : close}${title}
-          ${firstRun ? '' : '<button type="submit" data-ru="Готово">Done</button>'}
+          ${firstRun ? '' : '<button type="submit" class="apple-button subtle" data-ru="Готово">Done</button>'}
         </header>
         <fieldset>
           <legend data-ru="Язык">Language</legend>
@@ -76,7 +85,7 @@
           <legend data-ru="Акцент">Accent color</legend>
           <div class="palette"></div>
         </fieldset>
-        ${firstRun ? '<button type="submit" data-ru="Продолжить">Continue</button>' : ''}
+        ${firstRun ? '<button type="submit" class="apple-button" data-ru="Продолжить">Continue</button>' : ''}
       </form>`;
       const form = dialog.querySelector('form');
       form.querySelector('h2').id = dialog.id + '-title';

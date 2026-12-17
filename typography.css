@@ -41,7 +41,7 @@
   color-scheme: dark;
   --spring: cubic-bezier(.2, .82, .23, 1);
   --tone: 320ms cubic-bezier(.33, 0, .17, 1);
-  --press: 260ms var(--spring);
+  --press-transition: 260ms var(--spring);
   scrollbar-gutter: stable both-edges;
   background-color: var(--surface);
   color: var(--ink);
@@ -78,9 +78,27 @@ button, a {
   cursor: pointer;
   text-decoration: none;
   touch-action: manipulation;
-  transition: color var(--tone), background-color var(--tone), transform var(--press), opacity 160ms var(--spring);
+  transition: color var(--tone), background-color var(--tone), transform var(--press-transition), opacity 160ms var(--spring);
 }
-:where(main, footer, dialog, body) :is(button:not([role="tab"]), a):active,
+/* Apple Buttons owns the press spring. Text actions keep their original layout. */
+.apple-button {
+  --tint: var(--accent);
+  touch-action: pan-y pinch-zoom;
+  box-shadow: inset 0 1px 0 #ffffff70, inset 0 -1px 0 #00000012;
+}
+.apple-button.subtle {
+  min-height: 44px;
+  box-shadow: none;
+  white-space: normal;
+}
+.apple-button.subtle::after {
+  z-index: -1;
+  background: radial-gradient(ellipse 95px 52px at var(--finger-x, 50%) var(--finger-y, 50%), #ffffff26, #ffffff08 75%, transparent);
+}
+.apple-button.subtle:not(.close, .clear-image)::after { inset: 2px -5px; }
+.apple-button.subtle:active { text-decoration: none; }
+.apple-button:active::after { opacity: max(.25, var(--press, 0)); }
+:is(button:not([role="tab"]), a):not(.apple-button):active,
 .segments input:active + span, .palette label input:active + span {
   transform: scale(.966);
   opacity: .8;
@@ -202,7 +220,7 @@ dialog input:focus-visible + span { outline: 2px solid var(--accent); outline-of
   font-weight: 480;
   color: var(--secondary);
   border-radius: 11px;
-  transition: color var(--tone), transform var(--press), opacity 160ms var(--spring);
+  transition: color var(--tone), transform var(--press-transition), opacity 160ms var(--spring);
 }
 .segments :checked + span { color: white; }
 [name="theme"] + span::before {
@@ -223,7 +241,7 @@ dialog input:focus-visible + span { outline: 2px solid var(--accent); outline-of
   aspect-ratio: 1;
   background: var(--sample);
   border-radius: 50%;
-  transition: transform var(--press), opacity 160ms var(--spring);
+  transition: transform var(--press-transition), opacity 160ms var(--spring);
 }
 .palette :checked + span { outline: 2px solid var(--sample); outline-offset: 3px; }
 .palette input:focus-visible + span { outline-offset: 5px; outline-color: white; }
@@ -247,7 +265,7 @@ dialog input:focus-visible + span { outline: 2px solid var(--accent); outline-of
   color: #131922;
   font-weight: 560;
 }
-#onboarding button:hover { background: white; }
+#onboarding button:hover { background: color-mix(in srgb, var(--accent), white 22%); }
 #preferences {
   width: min(444px, 100vw - 2 * var(--margin-x));
   --pad: 18px;
@@ -262,9 +280,10 @@ dialog input:focus-visible + span { outline: 2px solid var(--accent); outline-of
 }
 #preferences h2 { font-size: 20px; letter-spacing: -.02em; }
 #preferences button { min-height: 44px; font-size: 15px; font-weight: 540; }
-#preferences button[type="submit"] { justify-self: end; }
+#preferences button[type="submit"] { justify-self: end; min-width: 44px; }
 .close { display: grid; place-items: center; width: 44px; margin-left: -11px; }
-.close::before, .close::after {
+.close span { display: grid; }
+.close span::before, .close span::after {
   content: "";
   grid-area: 1 / 1;
   width: 12px;
@@ -273,7 +292,7 @@ dialog input:focus-visible + span { outline: 2px solid var(--accent); outline-of
   border-radius: 2px;
   transform: rotate(45deg);
 }
-.close::after { transform: rotate(-45deg); }
+.close span::after { transform: rotate(-45deg); }
 #preferences fieldset { margin: 0; padding-block: 0 10px; }
 #preferences .palette span { width: 25px; }
 #preferences .segments span { font-size: 14px; }
@@ -321,6 +340,7 @@ dialog input:focus-visible + span { outline: 2px solid var(--accent); outline-of
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .apple-button { scale: none !important; translate: none !important; }
   :root { --tone: 130ms linear; }
   dialog, .segments::before, .palette span, .segments span, button:active, a:active { transition: color var(--tone), opacity 100ms linear, background-color var(--tone); }
   dialog, .segments span, .palette span, button:active, a:active { transform: none !important; }
