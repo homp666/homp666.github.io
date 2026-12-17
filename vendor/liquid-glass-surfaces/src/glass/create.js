@@ -23,6 +23,8 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
   if (accentColor !== undefined && (typeof accentColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(accentColor)))
     throw new TypeError('accentColor must be a six-digit hex color')
   const cfg = defaults(height, tabWidth, frost)
+  // A short glide between slots without delaying pointer tracking.
+  cfg.motion.position.stiffness = 760
   const pad = cfg.geometry.barPadding, pillH = cfg.geometry.innerBarHeight
   const barW = labels.length * tabWidth + 2 * pad
   const wrap = document.createElement('div')

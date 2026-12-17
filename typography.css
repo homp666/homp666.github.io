@@ -53,13 +53,6 @@
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
-:root[data-theme="ink"] {
-  --surface: #1d1d1f;
-  --sheet: #2c2c2e;
-  --secondary: #dadade;
-  --muted: #b8b8c0;
-  --divider: #424245;
-}
 :root[data-accent="cobalt"] {
   --on-accent: white;
   --link: #88baff;
@@ -209,8 +202,6 @@ legend { color: var(--secondary); padding: 0 0 7px 2px; font-size: .875rem; font
   transition: transform 340ms var(--spring);
 }
 .segments:has(label:nth-child(2) :checked)::before { transform: translateX(100%); }
-.themes::before { width: calc((100% - 6px) / 3); }
-.themes:has(label:nth-child(3) :checked)::before { transform: translateX(200%); }
 dialog label { position: relative; flex: 1; display: grid; place-items: center; }
 dialog label span { pointer-events: none; }
 dialog input { position: absolute; inset: 0; margin: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; touch-action: manipulation; }
@@ -237,7 +228,6 @@ dialog input:focus-visible + span { outline: 2px solid var(--accent); outline-of
   background: var(--midnight);
   box-shadow: inset 0 0 0 1px #ffffff80;
 }
-[value="ink"] + span::before { background: #1d1d1f; }
 [value="graphite"] + span::before { background: var(--graphite); }
 @media (max-width: 410px), (max-height: 530px) {
   [name="theme"] + span::before { display: none; }

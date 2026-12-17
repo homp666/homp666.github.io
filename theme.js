@@ -11,12 +11,13 @@
     rose: ['#FFAFCA', 'Rose', 'Розовый'],
     amber: ['#FFC28B', 'Apricot', 'Абрикосовый']
   };
-  const themes = { ink: '#1D1D1F', midnight: '#1B222B', graphite: '#28292C' };
-  const defaults = { language: 'en', theme: 'ink', accent: 'cobalt' };
+  const themes = { midnight: '#1B222B', graphite: '#28292C' };
+  const defaults = { language: 'en', theme: 'midnight', accent: 'cobalt' };
 
   function read() {
     try {
       const saved = JSON.parse(localStorage.getItem(key));
+      if (saved?.theme === 'ink') saved.theme = defaults.theme;
       if (['en','ru'].includes(saved?.language) && Object.hasOwn(themes, saved.theme)
           && Object.hasOwn(palette, saved.accent)) return saved;
     } catch { /* Browsing without persistent storage is supported. */ }
@@ -78,8 +79,7 @@
         </fieldset>
         <fieldset>
           <legend data-ru="Тема">Theme</legend>
-          <div class="segments themes">
-            <label><input type="radio" name="theme" value="ink"><span>Ink</span></label>
+          <div class="segments">
             <label><input type="radio" name="theme" value="midnight"><span>Midnight</span></label>
             <label><input type="radio" name="theme" value="graphite"><span>Graphite</span></label>
           </div>
