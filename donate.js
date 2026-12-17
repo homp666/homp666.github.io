@@ -13,6 +13,7 @@ for (const row of document.querySelectorAll('.wallets li')) {
   const coin = row.querySelector('h2').firstChild.textContent.trim();
   let copied = false;
   function label() {
+    copy.toggleAttribute('data-copied', copied);
     copy.textContent = copied ? translate('Copied', 'Скопировано') : translate('Copy', 'Копировать');
   }
   label();

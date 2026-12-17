@@ -1,5 +1,5 @@
 // Adapted from website/glass-demo.ts for the portfolio's four screens.
-import { createLiquidTabs } from '../src/glass/index.js'
+import { createLiquidTabs } from '../src/glass/index.js?v=2'
 
 // Home uses the demo's 24px Heroicon (MIT).
 const home = new Path2D('M11.47 3.841a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.061l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 1 0 1.061 1.06l8.69-8.689Z M12 5.432 l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z')
@@ -36,7 +36,7 @@ export function mountTabs(stage, panels, paint, activate) {
   const paths = [home, apps, updates, github]
   let active = panels.findIndex(panel => !panel.hidden)
   let tabs
-  let mountedWidth, mountedHeight, mountedGlass
+  let mountedWidth, mountedHeight, mountedLabels, mountedAccent
   let pointer
   let pending = active
 
@@ -74,15 +74,28 @@ export function mountTabs(stage, panels, paint, activate) {
     row.className = 'plain-tabs'
     row.style.setProperty('--glass-accent', glass.accentColor)
     row.setAttribute('role', 'tablist')
+    row.setAttribute('aria-label', stage.closest('nav').getAttribute('aria-label'))
     labels.forEach((text, index) => {
       const button = document.createElement('button')
       button.type = 'button'
       button.textContent = text
       button.setAttribute('role', 'tab')
       button.setAttribute('aria-selected', String(active === index))
+      button.tabIndex = active === index ? 0 : -1
       button.onclick = () => {
-        for (const item of row.children) item.setAttribute('aria-selected', String(item === button))
+        for (const item of row.children) {
+          item.setAttribute('aria-selected', String(item === button))
+          item.tabIndex = item === button ? 0 : -1
+        }
         commit(index)
+      }
+      button.onkeydown = event => {
+        const last = labels.length - 1
+        const next = { ArrowLeft: Math.max(0, index - 1), ArrowRight: Math.min(last, index + 1), Home: 0, End: last }[event.key]
+        if (next === undefined) return
+        event.preventDefault()
+        row.children[next].focus({ preventScroll: true })
+        row.children[next].click()
       }
       row.append(button)
     })
@@ -101,10 +114,14 @@ export function mountTabs(stage, panels, paint, activate) {
     const height = Math.min(host.clientHeight, width / (labels.length + 1 / 8))
     if (!width || !height) return
     const accentColor = document.documentElement.style.getPropertyValue('--accent') || '#E1E6ED'
-    const signature = accentColor + labels.join('|')
+    const signature = labels.join('|')
     const glass = { accentColor }
     if (forcedColors.matches) return fallback(glass)
-    if (tabs && width === mountedWidth && height === mountedHeight && signature === mountedGlass) return
+    if (tabs && width === mountedWidth && height === mountedHeight && signature === mountedLabels) {
+      if (mountedAccent !== accentColor) tabs.setAccent(accentColor)
+      mountedAccent = accentColor
+      return
+    }
     const tabWidth = (width - height / 8) / labels.length
     pointer = null
     pending = active
@@ -144,7 +161,8 @@ export function mountTabs(stage, panels, paint, activate) {
       })
       mountedWidth = width
       mountedHeight = height
-      mountedGlass = signature
+      mountedLabels = signature
+      mountedAccent = accentColor
       connectPanels()
       host.querySelector('canvas').addEventListener('webglcontextlost', event => {
         if (host.contains(event.target)) fallback(glass)

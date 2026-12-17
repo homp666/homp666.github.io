@@ -139,6 +139,7 @@
     });
     let language;
     function apply(choice) {
+      const changed = language !== choice.language || root.dataset.theme !== choice.theme || root.dataset.accent !== choice.accent;
       paint(choice);
       if (language !== choice.language) {
         language = choice.language;
@@ -154,7 +155,7 @@
       document.querySelectorAll('.current').forEach(el => {
         el.textContent = choice.theme === 'graphite' ? 'Graphite' : 'Midnight';
       });
-      document.dispatchEvent(new Event('themechange'));
+      if (changed) document.dispatchEvent(new Event('themechange'));
     }
     document.querySelectorAll('.settings').forEach(button => button.addEventListener('click', () => {
       apply(saved || initial);

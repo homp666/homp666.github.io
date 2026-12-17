@@ -1,6 +1,6 @@
 import { defaults } from './defaults.js'
-import { GlassEngine } from './motion.js'
-import { createWebglRenderer } from './renderer.js'
+import { GlassEngine } from './motion.js?v=2'
+import { createWebglRenderer } from './renderer.js?v=2'
 import { clamp } from './springs.js'
 
 /**
@@ -43,10 +43,13 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
   })
   host.append(wrap)
   let renderer, themeReady = theme !== 'auto'
+  let reportedIndex = -1
   const engine = new GlassEngine(cfg, {
     tabCount: labels.length, barW, onSelect, autoSelectSpeed,
     onFrame(s) {
       renderer.frame(s)
+      if (s.index === reportedIndex) return
+      reportedIndex = s.index
       buttons.forEach((b, i) => {
         b.setAttribute('aria-selected', String(i === s.index))
         b.tabIndex = i === s.index ? 0 : -1
@@ -59,7 +62,7 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
       engine.setTheme(value)
       if (!themeReady) engine.themeMix.snap(value === 'dark' ? 1 : 0)
       themeReady = true
-    } })
+    }, get autoTheme() { return theme === 'auto' } })
   }
   catch (error) { wrap.remove(); throw error }
   const geometry = { barW, barH: height, innerBarH: pillH, pillW: tabWidth, pillH,
@@ -88,6 +91,9 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
 
   const events = new AbortController()
   const listen = (el, type, fn) => el.addEventListener(type, fn, { signal: events.signal })
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  engine.setReduced(reduced.matches)
+  listen(reduced, 'change', () => engine.setReduced(reduced.matches))
   // Some mobile WebViews start text selection even when pointerdown is canceled.
   wrap.addEventListener('touchstart', event => {
     if (event.cancelable) event.preventDefault()
@@ -104,16 +110,20 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
     const index = clamp(Math.floor(x / tabWidth), 0, labels.length - 1)
     pointer = e.pointerId
     if (e.isTrusted) wrap.setPointerCapture(e.pointerId)
-    if (index !== engine.index) engine.select(index, { holdAt: x })
-    else engine.dragStart(x)
+    const grabbing = engine.mode !== 'rest' && Math.abs(x - engine.x.x) < tabWidth / 2
+    if (index !== engine.index && !grabbing) engine.select(index, { holdAt: x, time: e.timeStamp })
+    else {
+      if (grabbing) engine.select(index)
+      engine.dragStart(x, e.timeStamp)
+    }
   })
   listen(wrap, 'pointermove', e => {
-    if (e.pointerId === pointer) engine.dragMove(localX(e))
+    if (e.pointerId === pointer) engine.dragMove(localX(e), e.timeStamp)
   })
   listen(wrap, 'pointerup', e => {
     if (e.pointerId !== pointer) return
     pointer = null
-    engine.dragEnd()
+    engine.dragEnd(localX(e), e.timeStamp)
     engine.releasePress()
   })
   const cancel = () => { pointer = null; engine.cancelDrag(); engine.releasePress() }
@@ -137,7 +147,7 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
     e.stopPropagation()
     const i = clamp(target, 0, labels.length - 1)
     engine.select(i)
-    buttons[i].focus()
+    buttons[i].focus({ preventScroll: true })
   })
   const observer = new ResizeObserver(scheduleRefresh)
   observer.observe(wrap)
@@ -155,6 +165,10 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
       theme = value
       if (value === 'auto') refresh()
       else { themeReady = true; engine.setTheme(value) }
+    },
+    setAccent(color) {
+      renderer.setAccent(color)
+      engine.env.onFrame(engine.frameState())
     },
     refresh,
     destroy() {

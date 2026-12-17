@@ -1,10 +1,12 @@
-import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=25';
+import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=26';
+import { Spring } from './vendor/liquid-glass-surfaces/src/glass/springs.js';
 
 (() => {
   const panels = [...document.querySelectorAll('main > [role="tabpanel"]')];
   const stage = document.querySelector('.glass-stage');
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const solidGlass = matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more)');
   const avatar = document.querySelector('.avatar');
   const knot = document.querySelector('#knot');
 
@@ -33,6 +35,7 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
     const style = getComputedStyle(root);
     ctx.fillStyle = style.backgroundColor;
     ctx.fillRect(box.left, box.top, box.width, box.height);
+    if (solidGlass.matches) return;
     if (visiblePanel.id === 'home') {
       paintLogo(ctx, box);
       const model = knot.getBoundingClientRect();
@@ -47,6 +50,9 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
       ctx.drawImage(avatar, face.left, face.top, face.width, face.height);
       ctx.restore();
     }
+    // Mirror the scroll-edge fade without doubling the contrast of type under the labels.
+    ctx.save();
+    ctx.globalAlpha = .24;
     ctx.textBaseline = 'middle';
     for (const element of captions.get(visiblePanel)) {
       if (!overlaps(box, element.getBoundingClientRect())) continue;
@@ -71,15 +77,66 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
         }
       }
     }
+    ctx.restore();
   }
 
-  function showPanel(panel) {
-    if (!panel.hidden && !scrollY) return;
-    visiblePanel.hidden = true;
-    visiblePanel = panel;
+  // Retarget live values, including their velocity, when another tab interrupts.
+  // Only the selected panel participates in layout and keyboard navigation.
+  const moving = new Map();
+  let lastFrame, panelFrame;
+  function target(panel, enter, direction) {
+    const distance = reduced.matches ? 0 : direction * 16;
+    let state = moving.get(panel);
+    if (!state) {
+      state = {
+        x: new Spring(enter ? distance : 0, { stiffness: 510, dampingRatio: 1 }),
+        alpha: new Spring(enter ? 0 : 1),
+      };
+      moving.set(panel, state);
+    }
+    state.x.setTarget(enter ? 0 : -distance);
+    state.alpha.setParams({ stiffness: reduced.matches ? 2000 : enter ? 700 : 1150, dampingRatio: 1 })
+      .setTarget(enter ? 1 : 0);
+    panel.inert = !enter;
+    panel.style.top = enter ? '' : -window.scrollY + 'px';
     panel.hidden = false;
+    paintPanel(panel, state);
+  }
+  function paintPanel(panel, { x, alpha }) {
+    panel.style.opacity = Math.max(0, Math.min(1, alpha.x));
+    panel.style.transform = reduced.matches ? '' : 'translate3d(' + x.x + 'px,0,0)';
+  }
+  function stepPanels(now) {
+    const dt = Math.max(0, Math.min(64, now - lastFrame)) / 1000;
+    lastFrame = now;
+    for (const [panel, state] of moving) {
+      state.alpha.step(dt);
+      state.x.step(dt);
+      if (state.alpha.settled(.004) && (reduced.matches || state.x.settled(.08))) {
+        panel.hidden = panel !== visiblePanel;
+        panel.inert = false;
+        panel.style.top = panel.style.opacity = panel.style.transform = '';
+        moving.delete(panel);
+      } else paintPanel(panel, state);
+    }
+    panelFrame = moving.size ? requestAnimationFrame(stepPanels) : 0;
+    if (!panelFrame) queueSamples();
+  }
+  function showPanel(panel) {
+    if (visiblePanel === panel) {
+      if (scrollY) window.scrollTo({ top: 0, behavior: reduced.matches ? 'instant' : 'smooth' });
+      return;
+    }
+    const direction = Math.sign(panels.indexOf(panel) - panels.indexOf(visiblePanel));
+    target(visiblePanel, false, direction);
+    visiblePanel = panel;
+    target(panel, true, direction);
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     window.scrollTo({ top: 0, behavior: 'instant' });
+    if (!panelFrame) {
+      lastFrame = performance.now();
+      panelFrame = requestAnimationFrame(stepPanels);
+    }
     queueSamples();
   }
   const tabs = mountTabs(stage, panels, paintBackdrop, showPanel);
@@ -107,8 +164,9 @@ import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?
   document.fonts.ready.then(queueSamples);
   avatar.addEventListener('load', queueSamples);
   root.addEventListener('transitionend', event => {
-    if (event.target === root) queueSamples();
+    if (event.target === root && event.propertyName === 'background-color') queueSamples();
   });
   reduced.addEventListener('change', queueSamples);
+  solidGlass.addEventListener('change', queueSamples);
   queueSamples();
 })();
