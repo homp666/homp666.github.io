@@ -5,17 +5,19 @@
   const palette = {
     neutral: ['#E1E6ED', 'Silver', 'Серебристый'],
     mint: ['#72E2CE', 'Mint', 'Мятный'],
+    cobalt: ['#2F74E6', 'Blue', 'Синий'],
     blue: ['#8FC5FF', 'Sky', 'Голубой'],
     violet: ['#C4AFFF', 'Lavender', 'Лавандовый'],
     rose: ['#FFAFCA', 'Rose', 'Розовый'],
     amber: ['#FFC28B', 'Apricot', 'Абрикосовый']
   };
-  const defaults = { language: 'en', theme: 'midnight', accent: 'neutral' };
+  const themes = { ink: '#1D1D1F', midnight: '#1B222B', graphite: '#28292C' };
+  const defaults = { language: 'en', theme: 'ink', accent: 'cobalt' };
 
   function read() {
     try {
       const saved = JSON.parse(localStorage.getItem(key));
-      if (['en','ru'].includes(saved?.language) && ['midnight','graphite'].includes(saved.theme)
+      if (['en','ru'].includes(saved?.language) && Object.hasOwn(themes, saved.theme)
           && Object.hasOwn(palette, saved.accent)) return saved;
     } catch { /* Browsing without persistent storage is supported. */ }
   }
@@ -25,7 +27,7 @@
     root.dataset.theme = theme;
     root.dataset.accent = accent;
     root.style.setProperty('--accent', palette[accent][0]);
-    document.querySelector('meta[name="theme-color"]').content = theme === 'graphite' ? '#28292C' : '#1B222B';
+    document.querySelector('meta[name="theme-color"]').content = themes[theme];
   }
 
   let saved = read();
@@ -40,7 +42,7 @@
 
   // Shared by all three pages, including the buttons created in the dialogs below.
   import('./vendor/apple-buttons/apple-buttons.js?v=1').then(() => {
-    Object.assign(window.AppleButtons, { grow: 5, lean: 5 });
+    Object.assign(window.AppleButtons, { grow: 3, lean: 1.5 });
     // Native link dragging cancels pointer events before the button can follow the hand.
     document.addEventListener('dragstart', event => {
       if (event.target.closest('a.apple-button')) event.preventDefault();
@@ -61,11 +63,11 @@
       const title = firstRun
         ? '<h2 tabindex="-1" autofocus data-ru="Добро пожаловать в littlekit">Welcome to littlekit</h2>'
         : '<h2 tabindex="-1" autofocus data-ru="Настройки">Settings</h2>';
-      const close = '<button type="button" class="close apple-button subtle" aria-label="Cancel" data-ru-label="Отменить"><span aria-hidden="true"></span></button>';
+      const close = '<button type="button" class="close" aria-label="Cancel" data-ru-label="Отменить"><span aria-hidden="true"></span></button>';
       dialog.innerHTML = `
       <form>
         <header>${firstRun ? mark : close}${title}
-          ${firstRun ? '' : '<button type="submit" class="apple-button subtle" data-ru="Готово">Done</button>'}
+          ${firstRun ? '' : '<button type="submit" data-ru="Готово">Done</button>'}
         </header>
         <fieldset>
           <legend data-ru="Язык">Language</legend>
@@ -76,7 +78,8 @@
         </fieldset>
         <fieldset>
           <legend data-ru="Тема">Theme</legend>
-          <div class="segments">
+          <div class="segments themes">
+            <label><input type="radio" name="theme" value="ink"><span>Ink</span></label>
             <label><input type="radio" name="theme" value="midnight"><span>Midnight</span></label>
             <label><input type="radio" name="theme" value="graphite"><span>Graphite</span></label>
           </div>
@@ -162,7 +165,7 @@
         for (const name of Object.keys(defaults)) form.elements[name].value = choice[name];
       }
       document.querySelectorAll('.current').forEach(el => {
-        el.textContent = choice.theme === 'graphite' ? 'Graphite' : 'Midnight';
+        el.textContent = choice.theme[0].toUpperCase() + choice.theme.slice(1);
       });
       if (changed) document.dispatchEvent(new Event('themechange'));
     }
