@@ -320,8 +320,7 @@ export function createWebglRenderer(cfg, dom) {
     }
   }
 
-  const rgba = color => [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16) / 255).concat(1)
-  const accent = accentColor && rgba(accentColor)
+  const accent = accentColor && [1, 3, 5].map(i => parseInt(accentColor.slice(i, i + 2), 16) / 255).concat(1)
   const C = {
     barTintL: parseRGBA(cfg.glass.bar.tint.light),
     barTintD: parseRGBA(cfg.glass.bar.tint.dark),
@@ -334,12 +333,6 @@ export function createWebglRenderer(cfg, dom) {
 
   let geom = null
   let env = null
-  // Reuse the backing stores during scroll. Only automatic themes need a pixel readback.
-  const crop = document.createElement('canvas')
-  const blur = document.createElement('canvas')
-  const cropCtx = crop.getContext('2d')
-  const blurCtx = blur.getContext('2d')
-  const supportsBlur = 'filter' in blurCtx
   const probe = Object.assign(document.createElement('canvas'), { width: 32, height: 4 })
   const probeCtx = probe.getContext('2d', { willReadFrequently: true })
   let res = 2
@@ -454,28 +447,12 @@ export function createWebglRenderer(cfg, dom) {
     const sourceH = src.videoHeight || src.naturalHeight || src.height
     const rx = sourceW / rect.width, ry = sourceH / rect.height
     const view = canvas.getBoundingClientRect()
-    const reuse = crop.width === canvas.width && crop.height === canvas.height
-    if (!reuse) {
-      crop.width = canvas.width
-      crop.height = canvas.height
-      // WebKit without Canvas filters can still soften text by downsampling
-      // the texture and letting WebGL's linear sampling reconstruct it.
-      const scale = supportsBlur ? 1 : Math.max(1, cfg.glass.bar.blur * res * 2)
-      blur.width = Math.ceil(crop.width / scale)
-      blur.height = Math.ceil(crop.height / scale)
-      if (supportsBlur) blurCtx.filter = `blur(${cfg.glass.bar.blur * res}px)`
-    }
-    cropCtx.clearRect(0, 0, crop.width, crop.height)
-    cropCtx.drawImage(src, (view.left - rect.left) * rx, (view.top - rect.top) * ry,
+    const crop = document.createElement('canvas')
+    crop.width = canvas.width; crop.height = canvas.height
+    const ctx = crop.getContext('2d')
+    ctx.drawImage(src, (view.left - rect.left) * rx, (view.top - rect.top) * ry,
       view.width * rx, view.height * ry, 0, 0, crop.width, crop.height)
-    bindTex('env', crop, reuse)
-    if (dom.autoTheme) sampleTheme()
-    blurCtx.clearRect(0, 0, blur.width, blur.height)
-    blurCtx.drawImage(crop, 0, 0, blur.width, blur.height)
-    bindTex('envBlur', blur, reuse)
-  }
-
-  function sampleTheme() {
+    bindTex('env', crop)
     // Sample the actual refracted backdrop under the bar, excluding its shadow margin.
     probeCtx.clearRect(0, 0, 32, 4)
     probeCtx.drawImage(crop, M * resX, M * resY, geom.barW * resX, geom.barH * resY, 0, 0, 32, 4)
@@ -491,6 +468,12 @@ export function createWebglRenderer(cfg, dom) {
     luminance /= 32 * 4
     // WCAG contrast crossover; Apple's exact switching threshold is not public.
     dom.onBackdropTheme?.((luminance + .05) / .05 >= 1.05 / (luminance + .05) ? 'light' : 'dark')
+    const blur = document.createElement('canvas')
+    blur.width = crop.width; blur.height = crop.height
+    const bctx = blur.getContext('2d')
+    bctx.filter = `blur(${cfg.glass.bar.blur * res}px)`
+    bctx.drawImage(crop, 0, 0)
+    bindTex('envBlur', blur)
   }
 
   const labelLight = parseRGBA(cfg.label.colors.light)
@@ -631,10 +614,6 @@ export function createWebglRenderer(cfg, dom) {
 
   return {
     layout, frame, setBackdrop,
-    setAccent(color) {
-      C.captureL = C.captureD = rgba(color)
-      frameKey = ''
-    },
     destroy() {
       for (const texture of Object.values(texs)) gl.deleteTexture(texture)
       gl.deleteBuffer(quad)

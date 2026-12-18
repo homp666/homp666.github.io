@@ -1,4 +1,4 @@
-import { Spring } from './vendor/liquid-glass-surfaces/src/glass/springs.js';
+import { Spring } from './vendor/cndy/src/glass/springs.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -6,7 +6,9 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 // Travel is in units of one segment, so resizing doesn't shift either endpoint.
 export function attachSegment(track) {
   const choices = [...track.querySelectorAll('input')];
-  const index = () => Number(choices[1].checked);
+  const index = () => choices.findIndex(choice => choice.checked);
+  const lastIndex = choices.length - 1;
+  track.style.setProperty('--count', choices.length);
   const spring = new Spring(index());
   let drag, frame, last, dragged;
 
@@ -46,7 +48,7 @@ export function attachSegment(track) {
       track.classList.add('dragging');
     }
     const position = drag.from + dx / drag.width;
-    const bound = Math.max(0, Math.min(1, position));
+    const bound = Math.max(0, Math.min(lastIndex, position));
     const over = position - bound;
     spring.x = bound + over / (4 + 16 * Math.abs(over));
     draw();
@@ -64,7 +66,7 @@ export function attachSegment(track) {
     const speed = dt > 0 && dt < 110 ? (spring.x - start[1]) * 1000 / dt : 0;
     const velocity = Math.min(4, Math.max(-4, speed));
     if (event.type === 'pointerup') {
-      const target = Number(spring.x + velocity * .095 >= .5);
+      const target = Math.min(lastIndex, Math.max(0, Math.round(spring.x + velocity * .095)));
       if (target !== index()) choices[target].click();
       choices[target].focus({ preventScroll: true });
       settle(velocity);
@@ -75,10 +77,10 @@ export function attachSegment(track) {
     if (!event.isPrimary || event.button !== 0 || drag) return;
     dragged = false;
     const rect = track.getBoundingClientRect();
-    const width = (rect.width - 8) / 2;
+    const width = (rect.width - 8) / choices.length;
     const offset = (event.clientX - rect.left - 4) / width;
     const grabbed = offset >= spring.x && offset <= spring.x + 1;
-    const from = grabbed ? spring.x : Number(offset >= 1);
+    const from = grabbed ? spring.x : Math.min(lastIndex, Math.max(0, Math.floor(offset)));
     drag = { id: event.pointerId, x: event.clientX, width, from, grabbed, history: [[event.timeStamp, from]] };
     event.target.setPointerCapture(event.pointerId);
   });

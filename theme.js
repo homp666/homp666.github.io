@@ -2,43 +2,23 @@
 (() => {
   const root = document.documentElement;
   const key = 'littlekit-preferences';
-  const palette = {
-    neutral: ['#E1E6ED', 'Silver', 'Серебристый'],
-    mint: ['#72E2CE', 'Mint', 'Мятный'],
-    cobalt: ['#2F74E6', 'Blue', 'Синий'],
-    blue: ['#8FC5FF', 'Sky', 'Голубой'],
-    violet: ['#C4AFFF', 'Lavender', 'Лавандовый'],
-    rose: ['#FFAFCA', 'Rose', 'Розовый'],
-    amber: ['#FFC28B', 'Apricot', 'Абрикосовый']
-  };
-  const themes = { midnight: '#1B2028', graphite: '#54524F' };
-  const defaults = { language: 'en', theme: 'midnight', accent: 'cobalt' };
-
+  const themes = { dark: '#121419', light: '#F8F8FA', ink: '#050706' };
+  const defaults = { language: 'en', theme: 'dark' };
   function read() {
     try {
-      const saved = JSON.parse(localStorage.getItem(key));
-      if (saved?.theme === 'ink') saved.theme = defaults.theme;
-      if (['en','ru'].includes(saved?.language) && Object.hasOwn(themes, saved.theme)
-          && Object.hasOwn(palette, saved.accent)) return saved;
-    } catch { /* Browsing without persistent storage is supported. */ }
+      const value = JSON.parse(localStorage.getItem(key));
+      if (!['en','ru'].includes(value?.language)) return;
+      const theme = value.theme === 'midnight' ? 'dark' : value.theme === 'graphite' ? 'light' : value.theme;
+      if (Object.hasOwn(themes, theme)) return { language: value.language, theme };
+    } catch { /* Storage may be disabled. */ }
   }
-
-  function paint({language, theme, accent}) {
+  function paint({language, theme}) {
     root.lang = language;
     root.dataset.theme = theme;
-    root.dataset.accent = accent;
-    root.style.setProperty('--accent', palette[accent][0]);
     document.querySelector('meta[name="theme-color"]').content = themes[theme];
   }
-
   let saved = read();
-  let initial = saved || defaults;
-  if (!saved) {
-    try {
-      const legacy = localStorage.getItem('littlekit-theme') ?? localStorage.getItem('homp-theme');
-      if (legacy === 'graphite') initial = { ...defaults, theme: legacy };
-    } catch { /* Use defaults. */ }
-  }
+  const initial = saved || defaults;
   paint(initial);
 
   // Shared by all three pages, including the buttons created in the dialogs below.
@@ -60,8 +40,10 @@
     }
     function syncWallpaper() {
       if (!wallpaper?.isConnected) return;
+      wallpaper.hidden = root.dataset.theme === 'ink';
+      if (wallpaper.hidden) return;
       const device = portrait.matches ? 'iphone' : 'pc';
-      const variant = root.dataset.theme === 'graphite' ? 'white' : 'black';
+      const variant = root.dataset.theme === 'light' ? 'white' : 'black';
       const path = './' + device + '-' + variant + '.webp';
       if (wallpaper.getAttribute('src') !== path) wallpaper.src = path;
     }
@@ -72,6 +54,7 @@
     const mark = '<img class="app-mark" src="./mark.svg?v=5" width="60" height="60" alt="">';
     function createWindow(firstRun) {
       const dialog = document.createElement('dialog');
+      dialog.className = 'preferences';
       dialog.id = firstRun ? 'onboarding' : 'preferences';
       dialog.setAttribute('data-glass', 'panel');
       dialog.setAttribute('aria-labelledby', dialog.id + '-title');
@@ -94,24 +77,15 @@
         <fieldset>
           <legend data-ru="Тема">Theme</legend>
           <div class="segments">
-            <label><input type="radio" name="theme" value="midnight"><span>Midnight</span></label>
-            <label><input type="radio" name="theme" value="graphite"><span>Graphite</span></label>
+            <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+            <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+            <label><input type="radio" name="theme" value="ink"><span>Ink</span></label>
           </div>
-        </fieldset>
-        <fieldset>
-          <legend data-ru="Акцент">Accent color</legend>
-          <div class="palette"></div>
         </fieldset>
         ${firstRun ? '<button type="submit" class="apple-button" data-ru="Продолжить">Continue</button>' : ''}
       </form>`;
       const form = dialog.querySelector('form');
       form.querySelector('h2').id = dialog.id + '-title';
-      for (const [value, [color, en, ru]] of Object.entries(palette)) {
-        const label = document.createElement('label');
-        label.style.setProperty('--sample', color);
-        label.innerHTML = `<input type="radio" name="accent" value="${value}" aria-label="${en}" data-ru-label="${ru}"><span></span>`;
-        form.querySelector('.palette').append(label);
-      }
       const selection = () => Object.fromEntries(new FormData(form));
       form.addEventListener('change', () => apply(selection()));
       function finish() {
@@ -146,7 +120,7 @@
       }, { once: true });
     }
 
-    import('./segments.js?v=1').then(({ attachSegment }) => {
+    import('./segments.js?v=2').then(({ attachSegment }) => {
       syncSegments = forms.flatMap(form => [...form.querySelectorAll('.segments')].map(attachSegment));
     }).catch(() => { /* Radio buttons still work without drag. */ });
 
@@ -157,7 +131,7 @@
     });
     let language;
     function apply(choice) {
-      const changed = language !== choice.language || root.dataset.theme !== choice.theme || root.dataset.accent !== choice.accent;
+      const changed = language !== choice.language || root.dataset.theme !== choice.theme;
       paint(choice);
       syncWallpaper();
       if (language !== choice.language) {
