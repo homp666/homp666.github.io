@@ -131,10 +131,4 @@ main { padding-block: clamp(26px, 5svh, 54px); }
   .wallets button:lang(ru) { min-width: 6.5em; }
 }
 
-body:has(#onboarding[open])::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background: var(--surface) url("./horizon.svg") center / 100% 100% no-repeat;
-}
-:root[data-theme="graphite"] body::after { filter: grayscale(.93) sepia(.13); }
+body > .wallpaper { position: fixed; background: var(--surface); }

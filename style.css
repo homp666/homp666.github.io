@@ -88,12 +88,9 @@ nav::before {
   text-align: center;
   min-height: max(34rem, 100svh);
 }
-.horizon {
+.hero .wallpaper {
   position: absolute;
-  inset: 0;
   z-index: -2;
-  width: 100%;
-  height: 100%;
   mask-image: linear-gradient(transparent, #000 27%, #000 74%, transparent);
 }
 .hero::before {
@@ -102,9 +99,11 @@ nav::before {
   z-index: -1;
   inset: 0;
   transition: opacity .32s var(--spring);
-  background: radial-gradient(ellipse 50% 51%, #07142b9c 0%, #091b3a65 48%, transparent);
+  background: radial-gradient(ellipse 50% 51%, #07142b55 0%, #091b3a38 48%, transparent);
 }
-:root[data-theme="graphite"] .horizon { filter: grayscale(.93) sepia(.13); }
+:root[data-theme="graphite"] .hero::before {
+  background: radial-gradient(ellipse max(47%, 26rem) 53% at 50% 54%, #151820ad, #191c278a 43%, transparent 86%);
+}
 .identity { padding-block: 2.5rem 4rem; transition: opacity .32s var(--spring); }
 body:has(#onboarding[open]) .identity,
 body:has(#onboarding[open]) .hero::before { opacity: 0; }
@@ -348,7 +347,6 @@ body:has(#onboarding[open]) .hero::before { opacity: 0; }
   .identity h1 { width: min(68vw, 20rem); }
   .identity p { max-width: 19em; }
   .hero::before { background: radial-gradient(ellipse 81% 47%, #0816319e, transparent); }
-  .horizon { object-fit: cover; }
   nav::before {
     inset: -24px 0 calc(-1 * var(--bar-edge));
     mask-image: linear-gradient(transparent, #000 22%);

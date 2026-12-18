@@ -4,7 +4,7 @@ Open-source apps and AI tools for the web and Windows. Created by [homp666](http
 
 [Visit littlekit](https://homp666.github.io/)
 
-Serve the repository root over HTTP to preview the site locally. Home includes a custom landscape, a Rust overview and links to the source. The Apps tab previews the layout with Apple apps. These examples are not littlekit releases.
+Serve the repository root over HTTP to preview the site locally. Home includes theme-specific wallpapers for portrait and landscape screens, a Rust overview and links to the source. The Apps tab previews the layout with Apple apps. These examples are not littlekit releases.
 
 The welcome dialog and footer settings share the same preferences. Language (English or Russian), theme (Midnight or Graphite) and accent color are saved in local storage on this device. The tab bar keeps its local [Onest](./fonts/LICENSE) font. The rest of the site uses installed fonts. Both dialogs use [Liquid Glass](./vendor/millkivey-liquid-glass/LICENSE).
 

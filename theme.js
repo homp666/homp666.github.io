@@ -51,6 +51,22 @@
   }).catch(() => { /* The native buttons remain usable without the enhancement. */ });
 
   function init() {
+    const portrait = matchMedia('(orientation: portrait)');
+    const wallpaper = document.querySelector('.hero .wallpaper') || (!saved && new Image());
+    if (wallpaper && !wallpaper.isConnected) {
+      wallpaper.className = 'wallpaper';
+      wallpaper.alt = '';
+      document.body.append(wallpaper);
+    }
+    function syncWallpaper() {
+      if (!wallpaper?.isConnected) return;
+      const device = portrait.matches ? 'iphone' : 'pc';
+      const variant = root.dataset.theme === 'graphite' ? 'white' : 'black';
+      const path = './' + device + '-' + variant + '.webp';
+      if (wallpaper.getAttribute('src') !== path) wallpaper.src = path;
+    }
+    if (wallpaper) portrait.addEventListener('change', syncWallpaper);
+
     const forms = [];
     let syncSegments = [];
     const mark = '<img class="app-mark" src="./mark.svg?v=5" width="60" height="60" alt="">';
@@ -123,6 +139,12 @@
     }
     const settings = createWindow(false);
     const welcome = saved ? null : createWindow(true);
+    if (wallpaper && wallpaper.parentElement === document.body) {
+      welcome.addEventListener('close', () => {
+        portrait.removeEventListener('change', syncWallpaper);
+        wallpaper.remove();
+      }, { once: true });
+    }
 
     import('./segments.js?v=1').then(({ attachSegment }) => {
       syncSegments = forms.flatMap(form => [...form.querySelectorAll('.segments')].map(attachSegment));
@@ -137,6 +159,7 @@
     function apply(choice) {
       const changed = language !== choice.language || root.dataset.theme !== choice.theme || root.dataset.accent !== choice.accent;
       paint(choice);
+      syncWallpaper();
       if (language !== choice.language) {
         language = choice.language;
         for (const entry of strings) {
