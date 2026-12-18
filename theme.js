@@ -11,7 +11,7 @@
     rose: ['#FFAFCA', 'Rose', 'Розовый'],
     amber: ['#FFC28B', 'Apricot', 'Абрикосовый']
   };
-  const themes = { midnight: '#10141E', graphite: '#28292C' };
+  const themes = { midnight: '#222930', graphite: '#54524F' };
   const defaults = { language: 'en', theme: 'midnight', accent: 'cobalt' };
 
   function read() {
@@ -122,9 +122,8 @@
     const settings = createWindow(false);
     const welcome = saved ? null : createWindow(true);
 
-    import('./glass.js?v=1').then(({mountGlass}) => {
-      mountGlass(settings);
-      if (welcome) mountGlass(welcome);
+    import('./glass.js?v=2').then(({mountGlass}) => {
+      document.querySelectorAll('dialog, [data-glass]').forEach(mountGlass);
     }).catch(() => { /* Keep the CSS frosted surface without refraction. */ });
 
     // English lives in the HTML. Only translate leaves, preserving links, icons and focus.

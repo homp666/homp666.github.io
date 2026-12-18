@@ -23,11 +23,6 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
   if (accentColor !== undefined && (typeof accentColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(accentColor)))
     throw new TypeError('accentColor must be a six-digit hex color')
   const cfg = defaults(height, tabWidth, frost)
-  // A softer glide on release, with less distortion of nearby labels.
-  cfg.glass.pill.chromatic = .22
-  cfg.glass.pill.refractionAmount *= .58
-  cfg.motion.pressedScale = 1.19
-  cfg.motion.capturedContentScale = 1.09
   cfg.motion.position.stiffness = 760
   const pad = cfg.geometry.barPadding, pillH = cfg.geometry.innerBarHeight
   const barW = labels.length * tabWidth + 2 * pad

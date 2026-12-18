@@ -27,9 +27,9 @@ function displacementMap(width, height, radius) {
   return canvas.toDataURL();
 }
 
-export function mountGlass(dialog) {
-  const id = dialog.id + '-lens';
-  dialog.insertAdjacentHTML('beforeend', `<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+export function mountGlass(surface) {
+  const id = surface.id + '-lens';
+  document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" aria-hidden="true" style="position:absolute;inset:0;width:0;pointer-events:none">
     <defs>
       <filter id="${id}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
         <feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"/>
@@ -37,23 +37,23 @@ export function mountGlass(dialog) {
       </filter>
     </defs>
   </svg>`);
-  const map = dialog.querySelector('feImage');
+  const map = document.getElementById(id).querySelector('feImage');
   const simple = matchMedia('(prefers-contrast: more)');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let size;
   function refresh() {
-    const w = dialog.offsetWidth, h = dialog.offsetHeight;
+    const w = surface.offsetWidth, h = surface.offsetHeight;
     if (!w || !h || simple.matches || size === w + ':' + h) return;
     size = w + ':' + h;
-    map.setAttribute('href', displacementMap(w, h, parseFloat(getComputedStyle(dialog).borderTopLeftRadius)));
-    dialog.style.setProperty('--lens', 'url(#' + id + ')');
+    map.setAttribute('href', displacementMap(w, h, parseFloat(getComputedStyle(surface).borderTopLeftRadius)));
+    surface.style.setProperty('--lens', 'url(#' + id + ')');
   }
-  new ResizeObserver(refresh).observe(dialog);
+  new ResizeObserver(refresh).observe(surface);
   simple.addEventListener('change', refresh);
-  dialog.addEventListener('pointermove', event => {
+  surface.addEventListener('pointermove', event => {
     if (still.matches || simple.matches || event.pointerType !== 'mouse') return;
-    const rect = dialog.getBoundingClientRect();
+    const rect = surface.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width;
-    dialog.style.setProperty('--light', Math.round(x * 100) + '%');
+    surface.style.setProperty('--light', Math.round(x * 100) + '%');
   });
 }
