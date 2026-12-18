@@ -10,16 +10,16 @@
   <meta property="og:description" data-ru="Приложения и инструменты ИИ с открытым кодом для веба и Windows." content="Open-source apps and AI tools for the web and Windows.">
   <meta name="author" content="homp666">
   <meta name="application-name" content="littlekit">
-  <meta name="theme-color" content="#1B222B">
-  <script src="./theme.js?v=12"></script>
+  <meta name="theme-color" content="#10141E">
+  <script src="./theme.js?v=13"></script>
   <title data-ru="littlekit — Программы с открытым кодом">littlekit — Open-source software</title>
   <link rel="icon" href="./mark.svg?v=5" type="image/svg+xml">
   <link rel="preload" href="./fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
-  <link rel="stylesheet" href="./typography.css?v=13">
-  <link rel="stylesheet" href="./style.css?v=46">
-  <script type="module" src="./main.js?v=37"></script>
-  <script type="module" src="./knot.js?v=6"></script>
+  <link rel="stylesheet" href="./typography.css?v=14">
+  <link rel="stylesheet" href="./style.css?v=47">
+  <script type="module" src="./main.js?v=38"></script>
+  <script type="module" src="./knot.js?v=7"></script>
 </head>
 <body id="top">
   <nav aria-label="Main" data-ru-label="Навигация">
@@ -28,6 +28,9 @@
       <div class="glass-mount"></div>
     </div>
   </nav>
+  <button type="button" class="settings quick-settings" aria-label="Settings" data-ru-label="Настройки" aria-haspopup="dialog" aria-controls="preferences">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
+  </button>
   <main>
     <div id="home" role="tabpanel" aria-label="Home" data-ru-label="Главная">
       <div class="hero">
@@ -55,16 +58,39 @@
           </div>
         </header>
         <figure class="sculpture">
-          <canvas id="knot" tabindex="0" role="slider" aria-label="Rotate the littlekit monogram" data-ru-label="Вращение монограммы littlekit" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"></canvas>
+          <canvas id="knot" tabindex="0" role="slider" aria-label="Rotate the glass knot" data-ru-label="Вращение стеклянного узла" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"></canvas>
+          <img class="app-mark" src="./loop.webp" alt="" loading="lazy">
         </figure>
       </div>
 
       <section class="rust" aria-labelledby="rust-title">
-        <img class="rust-logo" src="./rust-logo.svg" width="144" height="144" alt="">
-        <div>
-          <h2 id="rust-title" data-ru="Почему Rust">Why Rust</h2>
-          <p data-ru="Для новых продуктов littlekit мы в первую очередь выбираем Rust. Нам важно, чтобы приложения быстро открывались и экономно расходовали память, даже когда работают в фоне весь день.">Rust is our first choice for new littlekit products. We want our apps to open quickly and use memory sparingly, even when they run in the background all day.</p>
-          <p data-ru="В Rust компилятор проверяет, как код обращается к памяти. Это помогает нам находить ошибки ещё до запуска программы. А благодаря WebAssembly мы можем использовать один и тот же код для сложных вычислений в браузере и в приложениях для Windows.">The Rust compiler checks how our code uses memory, helping us catch mistakes before the program runs. With WebAssembly, we can also share the same code for demanding calculations across the browser and our Windows apps.</p>
+        <div class="rust-intro">
+          <div class="rust-orbit" aria-hidden="true">
+            <div class="orbit-ring"></div>
+            <img class="rust-logo" src="./rust-logo.svg" width="144" height="144" alt="">
+          </div>
+          <div>
+            <h2 id="rust-title" data-ru="Почему Rust">Why Rust</h2>
+            <p data-ru="Мы выбираем Rust для новых приложений littlekit. Нам важно, чтобы они быстро открывались и оставляли достаточно памяти для других программ, даже когда весь день работают в фоне.">Rust is our first choice for new littlekit apps. We want them to open quickly and leave plenty of memory for other apps, even after a full day in the background.</p>
+            <a href="https://rust-lang.org/learn/" target="_blank" rel="noopener noreferrer"><span data-ru="Познакомиться с Rust">Explore Rust</span> <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="rust-details">
+          <div>
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25a13 13 0 1 1 22 0H5Zm4-9-1-1m8-5V8m7 8 1-1m-8 6 5-9"/><circle cx="16" cy="21" r="1.5"/></svg>
+            <h3 data-ru="Быстрый запуск">Quick startup</h3>
+            <p data-ru="Для Windows Rust собирает программу сразу в машинный код. При запуске утилиты не нужно ждать, пока виртуальная машина загрузится и подготовит код к работе.">Rust compiles directly to machine code for Windows. When you open a utility, it can start work without waiting for a virtual machine to load.</p>
+          </div>
+          <div>
+            <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="6" width="20" height="20" rx="5"/><rect x="12" y="12" width="8" height="8" rx="2"/><path d="M11 3v3m5-3v3m5-3v3M11 26v3m5-3v3m5-3v3M3 11h3m-3 5h3m-3 5h3m20-10h3m-3 5h3m-3 5h3"/></svg>
+            <h3 data-ru="Работа с памятью">Memory safety</h3>
+            <p data-ru="Представьте, что программа закрыла файл и удалила буфер с его содержимым. Если другой участок кода попытается прочитать этот буфер, компилятор укажет на ошибку ещё при сборке.">Imagine an app frees the buffer holding a file’s contents. If another part of the app still tries to read that buffer, Rust can flag the mistake at compile time.</p>
+          </div>
+          <div>
+            <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="22" rx="5"/><path d="M3 11h26M8 8h.2m3 0h.2m.8 8-3 3 3 3m8-6 3 3-3 3m-3-7-2 8"/></svg>
+            <h3 data-ru="Общий код">Shared code</h3>
+            <p data-ru="Например, алгоритм обработки изображений можно написать один раз. Для браузера мы можем собрать его в WebAssembly, а для Windows включить прямо в приложение.">An image processing algorithm only needs to be written once. We can compile it to WebAssembly for the browser and include it directly in the Windows app.</p>
+          </div>
         </div>
       </section>
       <footer class="credits">

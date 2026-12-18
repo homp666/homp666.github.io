@@ -151,11 +151,10 @@ export class GlassEngine {
     this.tracker.add(time, barX)
     if (this.reduced) return
     this.interactive.setTarget(1)
-    // A grab stops the capsule under the finger. A press on a different slot
-    // keeps its spring moving to that slot while following the drag delta.
-    if (center === this.x.x) this.x.snap(center)
+    // Keep the current velocity when catching a moving lens.
+    this.x.setTarget(center)
     this._press()
-    this.x.setParams(this.cfg.motion.position)
+    this.x.setParams({ stiffness: 2025, dampingRatio: 1 })
     this.vel.setParams(this.cfg.motion.velocity)
     this._wake()
   }
@@ -175,8 +174,9 @@ export class GlassEngine {
     const limit = this.tabWidth * .12
     const resistance = excess * .35 * limit / (limit + Math.abs(excess) * .35)
     const target = bound + (this.reduced ? 0 : resistance)
-    this.x.x += target - this.x.target
-    this.x.setTarget(target)
+    // Only the visible lens trails by ~44 ms. Hit testing uses the live target.
+    if (this.reduced) this.x.snap(target)
+    else this.x.setTarget(target)
     if (!this.reduced) {
       this.barRaw.snap(d.panel + barX - d.start)
       this.vel.setTarget(this.tracker.velocity() / this.travel)
@@ -198,7 +198,7 @@ export class GlassEngine {
     const lead = clamp(v / 1000 * rate / (1 - rate), -half, half)
     const i = moved ? clamp(Math.round((this.x.target + lead) / this.tabWidth - .5), 0, this.tabCount - 1) : this.index
     const cap = this.tabWidth * 8
-    this.x.v += clamp(v, -cap, cap)
+    if (moved) this.x.v = clamp(.7 * this.x.v + .3 * v, -cap, cap)
     if ((i === 0 && v < 0) || (i === this.tabCount - 1 && v > 0)) this.x.v *= .35
     const changed = i !== this.index
     this.barRaw.setParams(this.cfg.motion.barReturn).setTarget(0)

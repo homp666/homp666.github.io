@@ -11,7 +11,7 @@
     rose: ['#FFAFCA', 'Rose', 'Розовый'],
     amber: ['#FFC28B', 'Apricot', 'Абрикосовый']
   };
-  const themes = { midnight: '#1B222B', graphite: '#28292C' };
+  const themes = { midnight: '#10141E', graphite: '#28292C' };
   const defaults = { language: 'en', theme: 'midnight', accent: 'cobalt' };
 
   function read() {
@@ -52,11 +52,7 @@
 
   function init() {
     const forms = [];
-    const mark = `<svg class="app-mark" viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M9.5 10.5v22.75a4.25 4.25 0 0 0 4.25 4.25"/>
-      <path d="M24 10.5v27m0-8.7 13.4-12.5M29.4 23.75 38.6 37.5"/>
-    </svg>`;
-    document.querySelector('.sculpture')?.insertAdjacentHTML('beforeend', mark);
+    const mark = '<img class="app-mark" src="./loop.webp" alt="">';
     function createWindow(firstRun) {
       const dialog = document.createElement('dialog');
       dialog.id = firstRun ? 'onboarding' : 'preferences';
@@ -126,23 +122,10 @@
     const settings = createWindow(false);
     const welcome = saved ? null : createWindow(true);
 
-    // Use the existing Liquid Glass module for the continuous window contours.
-    import('./vendor/liquid-glass-surfaces/src/geometry.js').then(({getSvgPath}) => {
-      const observer = new ResizeObserver(entries => {
-        for (const {target} of entries) {
-          const width = target.offsetWidth, height = target.offsetHeight;
-          if (!width || !height) continue;
-          const cornerRadius = parseFloat(getComputedStyle(target).borderTopLeftRadius);
-          const path = getSvgPath({width, height, cornerRadius});
-          target.style.clipPath = 'path("' + path + '")';
-          target.querySelector('.rim path').setAttribute('d', path);
-        }
-      });
-      for (const dialog of [settings, welcome].filter(Boolean)) {
-        dialog.insertAdjacentHTML('beforeend', '<svg class="rim" aria-hidden="true"><path/></svg>');
-        observer.observe(dialog);
-      }
-    }).catch(() => { /* CSS keeps the window rounded when offline. */ });
+    import('./glass.js?v=1').then(({mountGlass}) => {
+      mountGlass(settings);
+      if (welcome) mountGlass(welcome);
+    }).catch(() => { /* Keep the CSS frosted surface without refraction. */ });
 
     // English lives in the HTML. Only translate leaves, preserving links, icons and focus.
     const strings = [...document.querySelectorAll('[data-ru], [data-ru-label]')].map(el => {

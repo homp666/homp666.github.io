@@ -1,4 +1,4 @@
-import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=27';
+import { mountTabs } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=28';
 import { Spring } from './vendor/liquid-glass-surfaces/src/glass/springs.js';
 
 (() => {

@@ -83,7 +83,7 @@ nav::before {
   align-items: center;
   gap: clamp(36px, 6vw, 94px);
   padding-block: clamp(32px, 5svh, 72px) clamp(52px, 7svh, 112px);
-  flex: 1;
+  min-height: calc(92svh - var(--before));
 }
 .identity h1 { width: min(100%, max(370px, 68svh)); }
 .identity p {
@@ -99,7 +99,7 @@ nav::before {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px clamp(18px, 2.3vw, 36px);
+  gap: 10px 14px;
   margin-top: clamp(24px, 3.9svh, 38px);
   font-size: var(--link-size);
   font-weight: 510;
@@ -127,36 +127,154 @@ nav::before {
 .static-mark .app-mark {
   width: 100%;
   margin: 0;
-  color: var(--accent);
-  background: none;
-  box-shadow: none;
+  height: auto;
 }
 
+.quick-settings, .hero-actions button, .rust-intro a {
+  border-radius: 99px;
+  background: linear-gradient(125deg, #ffffff13, #ffffff06), #ffffff04;
+  box-shadow: inset 0 1px 1px #fff4, inset 0 -1px 1px #fff2, 0 6px 18px #0001;
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+.quick-settings {
+  position: fixed;
+  z-index: 5;
+  top: calc(var(--bar-edge) + (var(--bar-height) - 48px) / 2);
+  right: var(--gutter);
+  width: 48px;
+  height: 48px;
+  justify-content: center;
+  color: var(--ink);
+}
+.quick-settings::before { content: none; }
+.quick-settings svg, .rust-details svg {
+  width: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hero-actions button, .rust-intro a { padding: 0 1.2em; }
+.hero-actions button:hover, .rust-intro a:hover, .quick-settings:hover {
+  text-decoration: none;
+  background-color: #ffffff14;
+}
+@media (max-width: 720px) {
+  .quick-settings { position: absolute; top: var(--before); width: 44px; height: 44px; }
+  body:has(#home[hidden]) .quick-settings { display: none; }
+}
+@media (max-width: 420px) {
+  .hero-actions button { padding-inline: .85em; }
+}
+@media (max-width: 370px) {
+  .hero-actions button { padding-inline: .55em; }
+}
+.sculpture { position: relative; }
+.sculpture::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: -40%;
+  mask-image: radial-gradient(ellipse, #000 48%, transparent 70%);
+  background: radial-gradient(ellipse at 58% 38%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 57%),
+              radial-gradient(ellipse at 40% 65%, #7862fa26, transparent 47%);
+  z-index: -1;
+}
+#home { isolation: isolate; }
 #apps button { font-size: var(--link-size); font-weight: 500; }
 .rust {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  align-items: center;
-  gap: clamp(2rem, 7vw, 7rem);
-  min-height: 76svh;
   padding-block: clamp(4rem, 10svh, 9rem);
   border-block: 1px solid var(--divider);
 }
-.rust-logo { width: min(92%, 25rem); height: auto; justify-self: center; }
+.rust-intro {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+}
+.rust-orbit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 31rem);
+  justify-self: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 23%, transparent), transparent 68%);
+  color: var(--link);
+  box-shadow: inset 0 0 0 1px #ffffff13;
+}
+.rust-orbit::before, .rust-orbit::after, .orbit-ring, .orbit-ring::before, .orbit-ring::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+.rust-orbit::before {
+  inset: 4%;
+  background: repeating-conic-gradient(#ffffff5c 0deg .32deg, transparent .32deg 3deg);
+  mask: radial-gradient(circle closest-side, transparent 96%, #000 97%);
+}
+.rust-orbit::after { inset: 19%; border: 1px dashed #ffffff26; }
+.orbit-ring { inset: 12%; border: 1px solid #ffffff30; transform: rotate(32deg); }
+.orbit-ring::before, .orbit-ring::after {
+  top: 50%;
+  width: 2.8%;
+  aspect-ratio: 1;
+  background: currentColor;
+  box-shadow: 0 0 20px currentColor, inset 0 1px 2px white;
+}
+.orbit-ring::before { left: 0; translate: -50% -50%; }
+.orbit-ring::after { right: 0; translate: 50% -50%; }
+.rust-logo { width: 67%; height: auto; filter: drop-shadow(0 8px 20px #0003); }
 .rust h2 {
   font-size: clamp(2.5rem, 5.4vw, 5rem);
   line-height: 1.05;
   letter-spacing: -.045em;
-  margin-bottom: .48em;
+  margin-bottom: .35em;
 }
-.rust p { max-width: 54ch; color: var(--secondary); font-size: clamp(1.0625rem, 1.5vw, 1.25rem); line-height: 1.55; }
-.rust p:first-of-type { font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.37; letter-spacing: -.018em; color: var(--ink); }
-.rust p + p { margin-top: 1.15em; }
+.rust-intro p {
+  font-size: clamp(1.1875rem, 1.9vw, 1.625rem);
+  line-height: 1.44;
+  letter-spacing: -.015em;
+  color: var(--secondary);
+  max-width: 38ch;
+}
+.rust-intro a {
+  display: inline-flex;
+  align-items: center;
+  gap: .7em;
+  min-height: 46px;
+  margin-top: 1.6rem;
+  font-size: var(--link-size);
+  font-weight: 540;
+}
+.rust-details {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: clamp(1.5rem, 4vw, 4.5rem);
+  margin-top: clamp(3rem, 9svh, 7rem);
+}
+.rust-details > div { padding-top: 2rem; border-top: 1px solid var(--divider); }
+.rust-details svg { width: 2.35rem; color: var(--link); }
+.rust-details h3 { margin: 1.1rem 0 .65rem; font-size: clamp(1.45rem,2vw,1.85rem); }
+.rust-details p { color: var(--secondary); font-size: var(--text-size); line-height: 1.56; }
 @media (max-width: 760px) {
-  .rust { grid-template-columns: 1fr; justify-items: center; align-content: center; }
-  .rust-logo { width: min(50vw, 14rem); }
-  .rust h2 { text-align: center; }
-  .rust > div { max-width: 32rem; }
+  .rust { padding-block: 3.25rem; }
+  .rust-intro, .rust-details { max-width: 32rem; margin-inline: auto; grid-template-columns: 1fr; }
+  .rust-intro { text-align: center; }
+  .rust-orbit { width: min(70vw, 20rem); }
+  .rust-intro p { margin-inline: auto; text-wrap: balance; }
+  .rust-details > div { padding-top: 1.5rem; }
+  .rust-details svg { float: left; width: 1.8rem; margin-right: .65rem; }
+  .rust-details h3 { margin-top: 0; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .quick-settings, .hero-actions button, .rust-intro a { background-color: var(--sheet); backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .quick-settings, .hero-actions button, .rust-intro a { background: var(--sheet); backdrop-filter: none; border: 1px solid var(--secondary); }
 }
 .credits {
   display: grid;
@@ -329,7 +447,7 @@ nav::before {
     --after: calc(var(--bar-height) + var(--bar-edge) + 28px);
   }
   nav { top: auto; bottom: var(--bar-edge); }
-  .hero { padding-block: clamp(12px, 3svh, 36px) clamp(16px, 3svh, 32px); }
+  .hero { min-height: calc(100svh - var(--before) - var(--after)); padding-block: clamp(12px, 3svh, 36px) clamp(16px, 3svh, 32px); }
   nav::before {
     inset: -24px 0 calc(-1 * var(--bar-edge));
     mask-image: linear-gradient(transparent, #000 22%);

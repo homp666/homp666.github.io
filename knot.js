@@ -1,94 +1,83 @@
-// Extruded lowercase “lk” from the littlekit mark. Draw only on demand.
+// A continuous fluted glass loop. The indexed surface stays on the GPU between drags.
 const canvas = document.querySelector('#knot');
 const figure = canvas.closest('figure');
-// The glass can sample the last frame while Home scrolls, even when the knot is still.
 const limited = navigator.connection?.saveData || navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4;
-const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: true });
+const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true });
+const rings = 360, sides = 96;
 
 const vertex = `#version 300 es
-out vec2 uv;
+uniform float angle;
+out vec3 normal, tangent, position;
+out vec2 flute;
+out float exposure;
+
+vec3 spine(float t) {
+  return vec3(sin(t)+2.*sin(2.*t), cos(t)-2.*cos(2.*t)+.24, -1.08*sin(3.*t));
+}
+mat2 turn(float a) {
+  return mat2(cos(a), sin(a), -sin(a), cos(a));
+}
+vec3 orient(vec3 p) {
+  p.xy = turn(-.29)*p.xy;
+  p.yz = turn(.16)*p.yz;
+  p.xz = turn(angle-.19)*p.xz;
+  return p;
+}
 void main() {
-  uv = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.);
-  gl_Position = vec4(uv, 0., 1.);
+  float t = 6.2831853*float(gl_VertexID / ${sides})/${rings}.;
+  float u = 6.2831853*float(gl_VertexID % ${sides})/${sides}.;
+  vec3 c = spine(t);
+  vec3 axis = normalize(spine(t+.001)-spine(t-.001));
+  vec3 a = normalize(cross(axis,vec3(0,0,1)));
+  vec3 b = cross(axis,a);
+  vec3 n = cos(u)*a+sin(u)*b;
+  vec3 p = c+.72*n;
+  // Occlusion from the other strands at the crossings.
+  float shade = 0.;
+  for (int i=0; i<32; ++i) {
+    vec3 d = spine(float(i)*.19634954)-p;
+    shade += max(0.,dot(n,normalize(d)))*exp(-1.45*length(d));
+  }
+  exposure = exp(-.95*shade);
+  normal = orient(n);
+  tangent = orient(axis);
+  position = orient(p);
+  position.x -= .28*cos(angle);
+  flute = vec2(cos(u+.5*sin(t*3.)),sin(u+.5*sin(t*3.)));
+  gl_Position = vec4(position.xy/3.92, -position.z*.18, 1.);
 }`;
 
 const fragment = `#version 300 es
 precision highp float;
-in vec2 uv;
-uniform float angle;
+in vec3 normal, tangent, position;
+in vec2 flute;
+in float exposure;
 uniform vec3 tint;
 out vec4 color;
 
-mat2 rotation(float a) {
-  float c = cos(a), s = sin(a);
-  return mat2(c,s,-s,c);
+float strip(float x, float width) {
+  return exp(-(x*x)/(width*width));
 }
-float stroke(vec2 p, vec2 a, vec2 b) {
-  vec2 segment = b-a;
-  return length(p-a-segment*clamp(dot(p-a,segment)/dot(segment,segment),0.,1.));
-}
-float joinStrokes(float a, float b) {
-  float overlap = max(.11-abs(a-b),0.);
-  return min(a,b) - overlap*overlap/.44;
-}
-float shape(vec3 p) {
-  // Round the foot of the l through a quarter circle into its terminal.
-  vec2 ql = p.xy - vec2(-.455,-.42);
-  float elbow = ql.y > 0. ? length(vec2(ql.x+.18, max(ql.y-1.02,0.)))
-              : ql.x < 0. ? abs(length(ql)-.18) : length(ql-vec2(0.,-.18));
-  float stem = length(vec2(p.x+.01, max(abs(p.y)-.60,0.)));
-  float arm = stroke(p.xy,vec2(.086,-.126),vec2(.586,.34));
-  float leg = stroke(p.xy,vec2(.232,.01),vec2(.65,-.60));
-  float outline = min(elbow,joinStrokes(stem,joinStrokes(arm,leg)))-.162;
-  // Roll the rim into the side walls, retaining a gently convex face.
-  float bend = clamp(outline+.162,0.,.162);
-  vec2 q = vec2(outline,abs(p.z)-.16 + .49*bend*bend)+.083;
-  return min(max(q.x,q.y),0.)+length(max(q,0.))-.083;
-}
-vec3 normalAt(vec3 p) {
-  vec2 d = vec2(.0007,0.);
-  return normalize(vec3(
-    shape(p+d.xyy)-shape(p-d.xyy),
-    shape(p+d.yxy)-shape(p-d.yxy),
-    shape(p+d.yyx)-shape(p-d.yyx)));
-}
-float softbox(float x, float center, float width) {
-  float d = (x-center)/width;
-  return exp(-d*d);
-}
-
 void main() {
-  // Rotate the viewing rays rather than each point of the letterforms.
-  mat2 yaw = rotation(angle-.29), pitch = rotation(.15);
-  vec3 ray = normalize(vec3(uv*.16,-1.));
-  vec3 p = vec3(uv*.81,1.1);
-  p.yz = pitch*p.yz;
-  ray.yz = pitch*ray.yz;
-  p.xz = yaw*p.xz;
-  ray.xz = yaw*ray.xz;
-  float dist = 1.;
-  for (int i=0;i<46;i++) {
-    dist = shape(p);
-    if (dist < .00045 || dist > 2.1) break;
-    p += (.91*dist)*ray;
-  }
-  if (dist>.002) discard;
-  vec3 n = normalAt(p);
-  vec3 r = reflect(ray,n);
-  r.xz = transpose(yaw)*r.xz;
-  r.yz = transpose(pitch)*r.yz;
-  float band = dot(r,vec3(.32,.92,.24)) + .26*p.y - .07*p.x;
-  float edge = pow(1.-max(0.,dot(-ray,n)),3.);
-  float face = abs(n.z);
-  float reflection = .19+.32*smoothstep(-.32,.16,band)
-                   + .42*softbox(band,.62,.37)
-                   + .27*softbox(band,-.47,.17);
-  float highlight = .65*softbox(band,.88,.067)+.48*softbox(band,-.59,.042)
-                  + .60*softbox(r.x,-.87,.09)+.32*softbox(r.x,.81,.12);
-  float ao = clamp(shape(p+n*.14)/.14,.35,1.);
-  vec3 metal = tint*reflection*(.74+.31*face);
-  metal += vec3(.87,.94,1.)*(highlight+.58*edge);
-  color = vec4(metal*ao,1.);
+  vec3 n = normalize(normal);
+  vec3 side = normalize(cross(tangent,n));
+  float phase = atan(flute.y,flute.x)*64.;
+  float rib = sin(phase);
+  vec3 view = normalize(vec3(-position.xy*.06,1.));
+  vec3 r = reflect(-view,normalize(n + .017*rib*side));
+  float rim = pow(1.-max(0.,dot(view,n)),2.);
+  float band = dot(r,vec3(-.35,.88,.28))+.1*position.y;
+  vec3 ice = mix(tint,vec3(.74,.97,1.),.72);
+  vec3 dusk = mix(tint,vec3(.48,.27,1.),.63);
+  vec3 body = mix(dusk,tint,smoothstep(-2.8,2.6,position.y-.6*position.x));
+  float light = .32+.52*smoothstep(-.5,.5,band)+.21*sin(4.*band);
+  vec3 glass = body*light;
+  glass = mix(glass,ice, .8*strip(band-.84,.32)+.38*strip(band+.62,.15));
+  glass += vec3(.75,.9,1.)*(.63*strip(band-.74,.08)+.35*strip(band+.52,.067));
+  glass += .28*ice*strip(r.x+.78,.12)+.17*dusk*strip(r.x-.87,.14);
+  glass *= .945+.055*cos(phase);
+  glass += rim*(.68*ice+.24);
+  color = vec4(glass*exposure,1.);
 }`;
 
 function start() {
@@ -104,6 +93,17 @@ function start() {
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
+  gl.enable(gl.DEPTH_TEST);
+  const triangles = [];
+  for (let i = 0; i < rings; i++) {
+    const row = i * sides, next = (i + 1) % rings * sides;
+    for (let j = 0; j < sides; j++) {
+      const k = (j + 1) % sides;
+      triangles.push(row+j, next+j, next+k, row+j, next+k, row+k);
+    }
+  }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(triangles), gl.STATIC_DRAW);
   const rotation = gl.getUniformLocation(program, 'angle');
   const tint = gl.getUniformLocation(program, 'tint');
   const root = document.documentElement;
@@ -118,13 +118,13 @@ function start() {
     if (!size) return;
     if (canvas.width !== size) canvas.width = canvas.height = size;
     gl.viewport(0,0,size,size);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(rotation, degrees*Math.PI/180);
     const progress = changed ? Math.max(0, Math.min(1, (time - changed) / 200)) : 1;
     current = from.map((v, i) => v + (target[i] - v) * progress);
     gl.uniform3fv(tint, current);
     if (progress < 1) refresh();
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.drawElements(gl.TRIANGLES, triangles.length, gl.UNSIGNED_SHORT, 0);
     canvas.setAttribute('aria-valuenow', Math.round(degrees));
   }
   function refresh() {
@@ -169,5 +169,5 @@ function start() {
 
 if (gl) {
   try { start(); }
-  catch (error) { figure.classList.add('static-mark'); console.warn('Monogram unavailable', error); }
+  catch (error) { figure.classList.add('static-mark'); console.warn('Glass sculpture unavailable', error); }
 } else figure.classList.add('static-mark');
