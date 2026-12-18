@@ -1,4 +1,8 @@
 // A continuous fluted glass loop. The indexed surface stays on the GPU between drags.
+const canvas = document.querySelector('#knot');
+const figure = canvas.closest('figure');
+const limited = navigator.connection?.saveData || navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4;
+const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true });
 const rings = 360, sides = 96;
 
 const vertex = `#version 300 es
@@ -76,9 +80,7 @@ void main() {
   color = vec4(glass*exposure,1.);
 }`;
 
-function start(canvas, gl, onRotate) {
-  const figure = canvas.closest('figure');
-  const limited = navigator.connection?.saveData || navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4;
+function start() {
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
     const shader = gl.createShader(type);
@@ -123,13 +125,13 @@ function start(canvas, gl, onRotate) {
     gl.uniform3fv(tint, current);
     if (progress < 1) refresh();
     gl.drawElements(gl.TRIANGLES, triangles.length, gl.UNSIGNED_SHORT, 0);
+    canvas.setAttribute('aria-valuenow', Math.round(degrees));
   }
   function refresh() {
     if (!frame) frame = requestAnimationFrame(draw);
   }
   canvas.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button !== 0) return;
-    figure.querySelector('input[type=range]')?.focus({ preventScroll: true });
     canvas.setPointerCapture(e.pointerId);
     drag = { x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch', start: degrees, width: canvas.clientWidth };
   });
@@ -141,11 +143,17 @@ function start(canvas, gl, onRotate) {
       if (dy > dx) { drag = null; return; }
       drag.touch = false;
     }
-    degrees = ((drag.start + 270*(e.clientX-drag.x)/drag.width + 180)%360 + 360)%360 - 180;
-    onRotate(Math.round(degrees));
+    degrees = ((drag.start + 270*(e.clientX-drag.x)/drag.width)%360 + 360)%360;
     refresh();
   });
   canvas.addEventListener('lostpointercapture', () => { drag = null; refresh(); });
+  canvas.addEventListener('keydown', e => {
+    const changes = { ArrowLeft: -10, ArrowDown: -10, ArrowRight: 10, ArrowUp: 10, Home: -degrees, End: 360-degrees };
+    if (!Object.hasOwn(changes,e.key)) return;
+    e.preventDefault();
+    degrees = Math.min(360, Math.max(0, degrees+changes[e.key]));
+    refresh();
+  });
   new ResizeObserver(refresh).observe(canvas);
   document.addEventListener('themechange', () => {
     const next = color();
@@ -157,14 +165,9 @@ function start(canvas, gl, onRotate) {
   });
   canvas.addEventListener('webglcontextlost', () => { figure.classList.add('static-mark'); });
   draw();
-  return angle => { degrees = angle; refresh(); };
 }
 
-export function mountKnot(canvas, onRotate) {
-  const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true });
-  if (gl) {
-    try { return start(canvas, gl, onRotate); }
-    catch (error) { console.warn('Glass sculpture unavailable', error); }
-  }
-  canvas.closest('figure').classList.add('static-mark');
-}
+if (gl) {
+  try { start(); }
+  catch (error) { figure.classList.add('static-mark'); console.warn('Glass sculpture unavailable', error); }
+} else figure.classList.add('static-mark');
