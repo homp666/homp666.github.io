@@ -8,6 +8,7 @@ import { Spring } from './vendor/liquid-glass-surfaces/src/glass/springs.js';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const solidGlass = matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more)');
   const avatar = document.querySelector('.avatar');
+  const rust = document.querySelector('.rust-logo');
   const knot = document.querySelector('#knot');
 
   const logo = document.querySelector('.word');
@@ -38,6 +39,8 @@ import { Spring } from './vendor/liquid-glass-surfaces/src/glass/springs.js';
     if (solidGlass.matches) return;
     if (visiblePanel.id === 'home') {
       paintLogo(ctx, box);
+      const mark = rust.getBoundingClientRect();
+      if (rust.naturalWidth && overlaps(box, mark)) ctx.drawImage(rust, mark.left, mark.top, mark.width, mark.height);
       const model = knot.getBoundingClientRect();
       if (overlaps(box, model)) ctx.drawImage(knot, model.left, model.top, model.width, model.height);
     }
