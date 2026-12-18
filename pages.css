@@ -15,7 +15,12 @@ header p { margin-top: 12px; color: var(--muted); text-wrap: balance; }
 .symbol { display: block; margin-inline: auto; fill: var(--link); }
 a { overflow-wrap: anywhere; }
 
-.privacy { max-width: 41rem; }
+.privacy { max-width: 44rem; }
+.privacy > p { padding-inline: 8px; }
+.privacy section {
+  margin-top: 18px;
+  --card-padding: clamp(18px, 4vw, 28px);
+}
 .privacy header { margin-bottom: 28px; }
 .privacy header p { font-size: .88em; }
 .privacy .symbol { width: 44px; margin-top: 20px; }
@@ -25,7 +30,7 @@ a { overflow-wrap: anywhere; }
   font-weight: 710;
   letter-spacing: -.025em;
   line-height: 1.25;
-  margin: 32px 0 9px;
+  margin: 0 0 9px;
   text-wrap: balance;
 }
 .privacy > p, .privacy section p { color: var(--secondary); text-wrap: pretty; }
@@ -38,7 +43,8 @@ body:has(.donate) {
   min-height: 100svh;
   min-height: 100dvh;
 }
-.donate { width: 100%; max-width: 560px; }
+.donate { width: 100%; max-width: 600px; }
+.donate [data-card] { margin-top: clamp(20px, 3.5svh, 32px); }
 .donate h1 { font-size: clamp(1.6875rem, 4vw, 2.25rem); }
 .donate header p {
   max-width: 410px;
@@ -46,8 +52,7 @@ body:has(.donate) {
   line-height: 1.5;
 }
 .wallets {
-  margin: clamp(20px, 3.5svh, 32px) 0 0;
-  padding: 0;
+  padding: 2px clamp(12px, 4vw, 24px);
   list-style: none;
 }
 .wallets li {
@@ -80,20 +85,8 @@ body:has(.donate) {
   overflow-wrap: anywhere;
   user-select: all;
 }
-.wallets button {
-  min-width: 64px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-weight: 500;
-  text-align: right;
-  justify-content: flex-end;
-  cursor: pointer;
-}
+.wallets .lg-button { font-size: .9375rem; padding-inline: 14px; }
 .warning { margin-top: 5px; font-size: .875rem; line-height: 1.45; color: var(--warning); }
-.wallets button:lang(ru) { min-width: 7em; }
 .wallets button[data-copied] { color: var(--ink); }
 .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 470px) {
@@ -103,19 +96,13 @@ body:has(.donate) {
 @media (max-height: 480px) and (orientation: landscape) {
   .donate h1 { font-size: 1.75rem; }
   .donate header p { margin-top: 6px; font-size: .9375rem; }
-  .wallets { margin-top: 12px; }
+  .donate [data-card] { margin-top: 12px; }
   .wallets li { padding-block: 10px; }
 }
 .back { width: fit-content; margin-inline: auto; }
-.back, .page-settings {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .5em;
-  min-height: 44px;
-  color: var(--secondary);
-  font-size: .9375rem;
-}
+.page-settings { width: fit-content; margin-inline: auto; --card-padding: 4px; }
+.page-settings .lg-card { --card-radius: 32px; }
+.page-settings .lg-button { --lg-glass-shadow: 0 0 transparent; }
 main { padding-block: clamp(26px, 5svh, 54px); }
 .privacy a { text-decoration: underline; text-underline-offset: .16em; }
 @media (max-width: 390px) {
@@ -124,5 +111,5 @@ main { padding-block: clamp(26px, 5svh, 54px); }
 }
 @media (max-width: 360px) {
   .wallet h2 span { display: block; margin-top: 2px; }
-  .wallets button:lang(ru) { min-width: 6.5em; }
+  .wallets .lg-button { padding-inline: 10px; }
 }

@@ -99,30 +99,35 @@ nav::before {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px clamp(18px, 2.3vw, 32px);
+  gap: 10px 14px;
   margin-top: clamp(24px, 3.9svh, 38px);
   font-size: var(--link-size);
   font-weight: 510;
 }
-.hero-actions a, main button, .credits a, .profile-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: .46em;
-  min-height: 44px;
+.hero-actions .lg-button {
+  --lg-h: clamp(46px, 3.6vw, 54px);
+  font-size: var(--link-size);
+  font-weight: 540;
 }
-.hero-actions :is(a, button) { min-height: clamp(46px, 3.6vw, 54px); white-space: nowrap; color: var(--secondary); }
-.hero-actions a:first-child {
-  padding: 0 1.25em;
-  color: var(--on-accent);
-  background: var(--accent);
-  border-radius: 99px;
-  text-decoration: none;
-}
-.hero-actions svg { width: 1.22em; }
-.hero-actions a:first-child:hover { background: var(--accent-hover); }
-.sculpture { width: min(100%, max(300px, 57svh)); justify-self: center; }
+.hero-actions .lg-button__icon { width: 1.22em; height: 1.22em; }
+.sculpture { position: relative; width: min(100%, max(300px, 57svh)); justify-self: center; }
 #knot { aspect-ratio: 1; cursor: grab; touch-action: pan-y pinch-zoom; border-radius: 12%; }
 #knot:active { cursor: grabbing; }
+.rotation {
+  position: absolute;
+  width: min(60%, 200px);
+  left: 50%;
+  top: calc(100% - 10px);
+  translate: -50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 170ms ease;
+}
+.sculpture:is(:hover, :focus-within) .rotation { opacity: 1; pointer-events: auto; }
+.static-mark .rotation { display: none; }
+@media (max-aspect-ratio: 9/10), (max-width: 740px) {
+  .rotation { top: calc(100% - 20px); }
+}
 .sculpture:not(.static-mark) .app-mark, .static-mark #knot { display: none; }
 .static-mark .app-mark {
   width: 100%;
@@ -130,14 +135,13 @@ nav::before {
   height: auto;
 }
 
-#apps button { font-size: var(--link-size); font-weight: 500; }
+#rust { margin-bottom: 1.25rem; }
 .rust {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   align-items: center;
   gap: clamp(2rem, 5vw, 5rem);
-  padding: clamp(3rem, 7vw, 6.5rem) clamp(2rem, 6vw, 6rem);
-  margin-bottom: 1rem;
+  --card-padding: clamp(3rem, 7vw, 6.5rem) clamp(2rem, 6vw, 6rem);
 }
 .rust-logo { width: min(100%, 23rem); height: auto; justify-self: center; }
 .rust h2 {
@@ -153,17 +157,9 @@ nav::before {
   line-height: 1.45;
   letter-spacing: -.012em;
 }
-.rust a {
-  display: inline-flex;
-  align-items: center;
-  gap: .4em;
-  min-height: 44px;
-  margin-top: 1rem;
-  font-size: var(--link-size);
-  font-weight: 540;
-}
+.rust a { margin-top: 1.25rem; }
 @media (max-width: 760px) {
-  .rust { grid-template-columns: 1fr; padding: 2rem 1.25rem 1.5rem; gap: 1.25rem; text-align: center; }
+  .rust { grid-template-columns: 1fr; --card-padding: 2rem 1.25rem 1.5rem; gap: 1.25rem; text-align: center; }
   .rust-logo { width: min(50vw, 13rem); }
   .rust p { margin-inline: auto; text-wrap: balance; }
   .rust a { margin-top: .65rem; }
@@ -173,13 +169,13 @@ nav::before {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 12px;
-  padding-top: 22px;
+  --card-padding: 14px clamp(16px, 2.8vw, 32px);
   font-size: 15px;
   color: var(--secondary);
 }
 .byline { font-size: .875rem; color: var(--muted); letter-spacing: .01em; }
-.footer-links { display: flex; gap: 24px; }
-.footer-links a { color: inherit; }
+.footer-links { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.footer-links a { font-size: .9375rem; }
 .credits .settings { justify-self: end; }
 #updates, #apps, #github { display: grid; grid-template-columns: minmax(0,1fr); place-items: center; }
 .catalog { width: min(100%, 1020px); }
@@ -221,7 +217,7 @@ nav::before {
   font-weight: 560;
   padding: 5px 18px;
 }
-.catalog button { margin-top: 22px; }
+.catalog [data-actions] { margin-top: 18px; }
 @media (min-width: 821px) {
   .catalog li:nth-child(2)::before { content: none; }
 }
@@ -230,7 +226,7 @@ nav::before {
   .catalog ul { grid-template-columns: 1fr; }
   .catalog li { padding-block: 13px; }
   .catalog header { margin-bottom: 14px; }
-  .catalog button { margin-top: 8px; }
+  .catalog [data-actions] { margin-top: 12px; }
 }
 @media (max-width: 370px) {
   .catalog li { --icon: 44px; --space: 8px; }
@@ -253,14 +249,8 @@ nav::before {
   letter-spacing: -.038em;
   text-align: center;
 }
-.release[data-glass] { padding: clamp(18px, 4vw, 28px); }
-.release[data-glass] + .release { padding-top: 0; border-top: 0; }
-.release + .release {
-  --gap: clamp(21px, 3.4svh, 30px);
-  margin-top: var(--gap);
-  padding-top: var(--gap);
-  border-top: 1px solid var(--divider);
-}
+.release { --card-padding: clamp(18px, 4vw, 28px); }
+.release + .release { margin-top: clamp(16px, 2.5svh, 24px); }
 .release-meta {
   display: flex;
   justify-content: space-between;
@@ -288,8 +278,8 @@ nav::before {
 .release li::marker { font-size: .75em; color: var(--muted); }
 .release li + li { margin-top: 6px; }
 
-.release button { display: inline; min-height: auto; text-decoration: underline; text-underline-offset: .2em; }
-.profile { width: min(100%, 590px); text-align: center; }
+.release .lg-button { --lg-h: 36px; padding-inline: 14px; font-size: .94em; }
+.profile { width: min(100%, 650px); text-align: center; --card-padding: clamp(24px, 5vw, 48px) 20px; }
 .profile p { max-width: 25em; }
 .avatar {
   display: block;
@@ -307,7 +297,7 @@ nav::before {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 2px clamp(12px, 2.1vw, 36px);
+  gap: 10px;
   margin-top: 14px;
   font-size: clamp(1rem, 1.45vw, 1.3125rem);
 }
@@ -318,8 +308,8 @@ nav::before {
 @media (max-width: 980px) {
   :root { --gutter: max(5vw, 20px, env(safe-area-inset-left), env(safe-area-inset-right)); }
   .hero-actions { gap: 4px 17px; font-size: 15px; }
-  .hero-actions a:first-child { padding-inline: 1em; }
-  .footer-links { gap: 16px; }
+  .hero-actions .lg-button { font-size: 15px; padding-inline: 1em; }
+  .footer-links { gap: 8px; }
 }
 @media (max-aspect-ratio: 9/10), (max-width: 740px) {
   .hero { grid-template-columns: 1fr; align-content: center; gap: 22px; text-align: center; }
@@ -346,7 +336,7 @@ nav::before {
     inset: -24px 0 calc(-1 * var(--bar-edge));
     mask-image: linear-gradient(transparent, #000 22%);
   }
-  .credits { padding-top: 10px; }
+  .credits { --card-padding: 14px; }
   .avatar { width: clamp(134px, 21svh, 190px); }
   .profile-links a { gap: .18em; }
   #apps { padding-top: calc(var(--before) + 12px); }
@@ -355,19 +345,19 @@ nav::before {
 @media (max-width: 550px) {
   #updates { padding-top: calc(var(--before) + 6px); }
   .changelog h2 { margin-bottom: 1.375rem; }
-  .release + .release { --gap: clamp(1rem, 2.1svh, 1.25rem); }
   .release h3 { margin-block: .32em .4em; }
   .release li + li { margin-top: .25rem; }
-  .credits { grid-template-columns: 1fr; justify-items: center; gap: 0; }
+  .credits { grid-template-columns: minmax(0,1fr); justify-items: center; gap: 8px; }
   .credits .settings { justify-self: center; }
   .byline { grid-row: 3; margin-top: 6px; }
-  .footer-links { gap: 24px; }
-  .hero-actions { gap: 4px 18px; }
-  .hero-actions:lang(ru) { column-gap: 12px; }
+  .footer-links { gap: 8px; }
+  .credits .lg-button { padding-inline: 12px; font-size: 14px; }
+  .hero-actions { gap: 10px; }
+  .hero-actions:lang(ru) { column-gap: 8px; }
 }
 @media (max-width: 370px) {
   .hero-actions, .profile-links { font-size: 14px; column-gap: 11px; }
-  .hero-actions a:first-child { padding-inline: .85em; }
+  .hero-actions .lg-button { font-size: 14px; padding-inline: .72em; }
 }
 @media (max-height: 690px) and (orientation: portrait) {
   .sculpture { width: min(60vw, 29svh); }

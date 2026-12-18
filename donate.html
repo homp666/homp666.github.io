@@ -1,54 +1,58 @@
 <!doctype html>
-<html lang="en" data-theme="midnight">
+<html lang="en" data-theme="dark" data-palette="midnight">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="homp666">
   <meta name="application-name" content="littlekit">
-  <meta name="theme-color" content="#222930">
-  <script src="./theme.js?v=14"></script>
+  <meta name="theme-color" content="#1B2028">
+  <script src="./theme.js?v=15"></script>
   <meta name="description" data-ru="Поддержите littlekit — открытый проект homp666." content="Support littlekit, an open-source project by homp666.">
   <title data-ru="Поддержать проект — littlekit">Donate — littlekit</title>
   <link rel="icon" href="./mark.svg?v=5" type="image/svg+xml">
   <link rel="preload" href="./fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./typography.css?v=15">
-  <link rel="stylesheet" href="./pages.css?v=13">
-  <script src="./donate.js?v=4" defer></script>
+  <link rel="stylesheet" href="./assets/ui.css?v=1">
+  <link rel="stylesheet" href="./typography.css?v=16">
+  <script type="module" src="./assets/ui.js?v=1"></script>
+  <link rel="stylesheet" href="./pages.css?v=14">
+  <script type="module" src="./donate.js?v=5"></script>
 </head>
 <body>
-  <a class="back" href="./"><span aria-hidden="true">←</span> littlekit</a>
+  <div class="back" data-actions><a href="./"><span aria-hidden="true">←</span> littlekit</a></div>
   <main class="donate">
     <header>
       <h1 data-ru="Поддержать littlekit">Support littlekit</h1>
       <p data-ru="Спасибо за поддержку littlekit. Выберите сеть и скопируйте соответствующий адрес.">Thank you for supporting my work on littlekit. Choose a network and copy the matching address.</p>
     </header>
-    <ul class="wallets">
-      <li>
-        <div class="wallet">
-          <h2>TON / Gram <span>• TON</span></h2>
-          <code>UQDW322pB9K9aAs8AAh_0YhWNKC8QmkFr7emM2a6qMRwdj2p</code>
-          <p class="warning" id="ton-warning" data-ru="Адрес недействителен. Не отправляйте TON.">Invalid address. Do not send TON.</p>
-        </div>
-        <button type="button" data-ru-label="Скопировать адрес TON" aria-label="Copy TON address" aria-describedby="ton-warning" hidden>Copy</button>
-      </li>
-      <li>
-        <div class="wallet">
-          <h2>Tether USDT <span>• TRC20</span></h2>
-          <code>TLFg7jHxtHmQmo9xgZsgcsiAzVozZiC27b</code>
-        </div>
-        <button type="button" data-ru-label="Скопировать адрес Tether USDT" aria-label="Copy Tether USDT address" hidden>Copy</button>
-      </li>
-      <li>
-        <div class="wallet">
-          <h2>Bitcoin <span>• BTC</span></h2>
-          <code>bc1q4z7t8d0s06r3g97mzq8rn2tk3ygp25s5sfv3kz</code>
-        </div>
-        <button type="button" data-ru-label="Скопировать адрес Bitcoin" aria-label="Copy Bitcoin address" hidden>Copy</button>
-      </li>
-    </ul>
+    <div data-card>
+      <ul class="wallets">
+        <li>
+          <div class="wallet">
+            <h2>TON / Gram <span>• TON</span></h2>
+            <code>UQDW322pB9K9aAs8AAh_0YhWNKC8QmkFr7emM2a6qMRwdj2p</code>
+            <p class="warning" id="ton-warning" data-ru="Адрес недействителен. Не отправляйте TON.">Invalid address. Do not send TON.</p>
+          </div>
+          <button type="button" data-ru-label="Скопировать адрес TON" aria-label="Copy TON address" aria-describedby="ton-warning" hidden>Copy</button>
+        </li>
+        <li>
+          <div class="wallet">
+            <h2>Tether USDT <span>• TRC20</span></h2>
+            <code>TLFg7jHxtHmQmo9xgZsgcsiAzVozZiC27b</code>
+          </div>
+          <button type="button" data-ru-label="Скопировать адрес Tether USDT" aria-label="Copy Tether USDT address" hidden>Copy</button>
+        </li>
+        <li>
+          <div class="wallet">
+            <h2>Bitcoin <span>• BTC</span></h2>
+            <code>bc1q4z7t8d0s06r3g97mzq8rn2tk3ygp25s5sfv3kz</code>
+          </div>
+          <button type="button" data-ru-label="Скопировать адрес Bitcoin" aria-label="Copy Bitcoin address" hidden>Copy</button>
+        </li>
+      </ul>
+    </div>
     <p class="status" role="status"></p>
   </main>
-  <footer class="page-settings">
+  <footer class="page-settings" data-card>
     <button type="button" class="settings" aria-haspopup="dialog" aria-controls="preferences">
       <span data-ru="Настройки">Settings</span><span class="current"></span>
     </button>

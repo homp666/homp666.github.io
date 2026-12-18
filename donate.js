@@ -14,7 +14,8 @@ for (const row of document.querySelectorAll('.wallets li')) {
   let copied = false;
   function label() {
     copy.toggleAttribute('data-copied', copied);
-    copy.textContent = copied ? translate('Copied', 'Скопировано') : translate('Copy', 'Копировать');
+    const label = copy.querySelector('.lg-button__label') || copy;
+    label.textContent = copied ? translate('Copied', 'Скопировано') : translate('Copy', 'Копировать');
   }
   label();
   document.addEventListener('languagechange', label);

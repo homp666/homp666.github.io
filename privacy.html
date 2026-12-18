@@ -1,21 +1,23 @@
 <!doctype html>
-<html lang="en" data-theme="midnight">
+<html lang="en" data-theme="dark" data-palette="midnight">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="homp666">
   <meta name="application-name" content="littlekit">
-  <meta name="theme-color" content="#222930">
-  <script src="./theme.js?v=14"></script>
+  <meta name="theme-color" content="#1B2028">
+  <script src="./theme.js?v=15"></script>
   <meta name="description" data-ru="Конфиденциальность и условия использования сайта и приложений littlekit от homp666." content="Privacy policy and terms for the littlekit website and apps by homp666.">
   <title data-ru="Конфиденциальность и условия использования — littlekit">Privacy Policy &amp; Terms of Use — littlekit</title>
   <link rel="icon" href="./mark.svg?v=5" type="image/svg+xml">
   <link rel="preload" href="./fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./typography.css?v=15">
-  <link rel="stylesheet" href="./pages.css?v=13">
+  <link rel="stylesheet" href="./assets/ui.css?v=1">
+  <link rel="stylesheet" href="./typography.css?v=16">
+  <script type="module" src="./assets/ui.js?v=1"></script>
+  <link rel="stylesheet" href="./pages.css?v=14">
 </head>
 <body>
-  <a class="back" href="./"><span aria-hidden="true">←</span> littlekit</a>
+  <div class="back" data-actions><a href="./"><span aria-hidden="true">←</span> littlekit</a></div>
   <main class="privacy">
     <header>
       <h1 data-ru="Конфиденциальность и условия использования littlekit">littlekit Privacy Policy &amp; Terms of Use</h1>
@@ -28,36 +30,36 @@
       </svg>
     </header>
     <p data-ru="В этом документе описаны правила конфиденциальности на сайте littlekit и условия загрузки и запуска программ для Windows. Используя сайт или запуская программы с него, вы принимаете эти условия.">This document covers two simple things: how your privacy works when you visit littlekit, and the basic ground rules for downloading or running the Windows programs posted here. Using this site or launching any software from it means you accept these terms.</p>
-    <section>
+    <section data-card>
       <h2 data-ru="1. Какие данные я не собираю">1. Data I Do Not Collect</h2>
       <p data-ru="Я создаю утилиты и графические приложения, которые работают на вашем устройстве. Программы littlekit не записывают экран и нажатия клавиш, не читают личные папки и не отправляют статистику использования на удалённый сервер. Они не запрашивают и не сохраняют ваше имя, электронную почту или IP-адрес.">I build desktop tools and visual apps to run directly on your own hardware, not to gather user profiles. When you download an app from littlekit, it stays on your computer. The software never records your screen, logs your keystrokes, reads your personal folders, or sends usage stats back to a remote server. Your name, email, and IP address are never requested or stored by these tools.</p>
     </section>
-    <section>
+    <section data-card>
       <h2 data-ru="2. Посещения сайта и серверные журналы">2. Website Visits and Server Logs</h2>
       <p data-ru="После завершения настройки littlekit сохраняет язык, тему и цвет интерфейса в локальном хранилище браузера. При очистке данных сайта настройки сбрасываются и снова появляется приветственное окно. Для просмотра сайта не нужна учётная запись. На сайте нет рекламных трекеров и сторонних рекламных сетей. Хостинг автоматически обрабатывает технические данные подключения, например версию браузера и время запроса, для стабильной работы страниц и защиты от спама. Эти данные не связываются с вашей личностью и не продаются.">When you finish setup, littlekit saves your language, theme and accent color in local storage in your browser. Clearing site data resets those preferences and brings back the welcome screen. You can browse this site without creating an account, accepting marketing trackers, or dealing with third-party ad networks. Like almost every modern website, the underlying hosting provider automatically processes basic connection details—such as your browser version and request time—just to serve pages reliably and block spam traffic. None of that technical data is tied to your identity or sold to anyone.</p>
     </section>
-    <section>
+    <section data-card>
       <h2 data-ru="3. Бесплатное использование и распространение">3. Free Use and Redistribution Rules</h2>
       <p data-ru="Если в репозитории GitHub не указано иное, утилиты и веб-проекты littlekit можно бесплатно загружать и использовать в личных целях. Можно делиться прямыми ссылками на сайт. Нельзя переименовывать готовые файлы .exe, включать их в платные сборники или распространять изменённые программы под видом официальных выпусков littlekit.">Every desktop utility and web experiment released on littlekit is free to download and use for personal, everyday projects unless a specific GitHub repository states otherwise. Feel free to share direct links to this website with friends. What you cannot do is take the compiled .exe files, rename them, bundle them into paid software packs, or redistribute modified binaries while claiming they are official littlekit releases.</p>
     </section>
-    <section>
+    <section data-card>
       <h2 data-ru="4. Открытый код и проверка программ">4. Open Source and Code Verification</h2>
       <p data-ru="Незнакомые исполняемые файлы в Windows требуют осторожности. Исходный код большинства проектов littlekit открыт на GitHub. Перед запуском программы можно перейти в репозиторий через панель навигации, изучить код и историю выпусков и проверить соответствие сборки исходному коду.">Running unfamiliar executable files on Windows always requires caution, which is why transparency matters here. Most projects listed on littlekit have public source code hosted on GitHub. Before you run any downloaded app, you can open the repository via the top navigation bar, read through the actual code, check the release history, and verify that the build matches the source.</p>
     </section>
-    <section>
+    <section data-card>
       <h2 data-ru="5. Отсутствие гарантий и ответственность">5. No Warranties and System Responsibility</h2>
       <p data-ru="Все программы и веб-инструменты предоставляются «как есть», без гарантий. Даже если утилита почти не нагружает процессор и память, драйверы, фоновые процессы и конфигурации дисплеев на разных компьютерах с Windows отличаются. homp666 не отвечает за конфликты программ, графические сбои и потерю данных из-за изменений в системе или применения сторонних инструментов. Загружайте программы с этого сайта или с официальной страницы выпусков на GitHub.">All programs and web tools on this site are shared "as is" without formal warranties. Even though utilities like full-screen desktop overlays are optimized to keep CPU and RAM usage near zero, every Windows setup has different drivers, background apps, and display configurations. homp666 cannot take responsibility for software conflicts, graphics glitches, or data loss caused by system modifications or third-party tools. Always grab your downloads straight from this site or the official GitHub releases page.</p>
     </section>
-    <section>
+    <section data-card>
       <h2 data-ru="6. Изменения условий">6. Changes to These Terms</h2>
       <p data-ru="По мере выхода приложений и обновлений для Windows в 2027 году этот документ будет меняться. При изменении правил или технических сведений здесь появится новая редакция с обновлённой датой в начале страницы.">As new Windows apps and updates roll out during 2027, this page will grow and change alongside them. Whenever the rules or technical details shift, the updated text goes live right here with a fresh date at the top.</p>
     </section>
-    <section>
+    <section data-card>
       <h2 data-ru="7. Вопросы и сообщения об ошибках">7. Questions and Bug Reports</h2>
       <p><span data-ru="Если у вас есть вопрос о программе или вы заметили ошибку, откройте">If something feels unclear, you spot a bug in one of the apps, or you want to ask about how a specific file behaves on Windows, head over to the</span> <a data-ru="профиль homp666 на GitHub" href="https://github.com/homp666">official homp666 GitHub profile</a> <span data-ru="и создайте обращение или напишите на">and open an issue, or send an email directly to</span> <a href="mailto:homp.project.support@gmail.com">homp.project.support@gmail.com</a>.</p>
     </section>
   </main>
-  <footer class="page-settings">
+  <footer class="page-settings" data-card>
     <button type="button" class="settings" aria-haspopup="dialog" aria-controls="preferences">
       <span data-ru="Настройки">Settings</span><span class="current"></span>
     </button>
