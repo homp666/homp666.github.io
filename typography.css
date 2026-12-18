@@ -11,25 +11,13 @@
   font-display: swap;
   unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
-@font-face {
-  font-family: Nunito;
-  src: url('./fonts/nunito/nunito-latin-wght-normal.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: Nunito;
-  src: url('./fonts/nunito/nunito-cyrillic-wght-normal.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
 :root {
-  --display: "SF Pro Rounded", Nunito, Onest, system-ui, sans-serif;
-  --midnight: #222930;
+  --text: "SF Pro Text", "SF Pro", "Helvetica Neue", Helvetica, "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
+  --display: "SF Pro Display", "Segoe UI Variable Display", var(--text);
+  --midnight: #1B2028;
   --graphite: #54524F;
   --surface: var(--midnight);
-  --sheet: #222930;
+  --sheet: #1B2028;
   --ink: #f5f6f8;
   --secondary: #d0d7e1;
   --muted: #b1bdcc;
@@ -47,7 +35,7 @@
   scrollbar-gutter: stable both-edges;
   background-color: var(--surface);
   color: var(--ink);
-  font: 420 100%/1.54 -apple-system, BlinkMacSystemFont, Onest, system-ui, sans-serif;
+  font: 400 100%/1.5 var(--text);
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
@@ -67,7 +55,7 @@
 }
 :root[data-theme="graphite"][data-accent="cobalt"] { --link: #c2e1ff; }
 :root.ready, dialog, nav::before { transition: background-color var(--tone); }
-:where(p, time, legend, code, .current, .byline, .release-meta, .release ul, .availability) {
+:where(p, time, legend, code, .current, .byline, .release-meta, .release ul) {
   transition: color var(--tone);
 }
 @media (max-width: 720px) {
@@ -96,7 +84,7 @@ button, a {
 }
 .apple-button:active::after { opacity: max(.25, var(--press, 0)); }
 :is(button:not([role="tab"]), a):not(.apple-button):active,
-.segments input:active + span, .palette label input:active + span {
+.segments:not(.dragging) input:active + span, .palette label input:active + span {
   transform: scale(.978);
   opacity: .8;
   transition-duration: 80ms;
@@ -110,14 +98,14 @@ button, a {
 :focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
 :is(a, button, input) { scroll-margin-block: .5rem; }
 ::selection { background: #819dc05c; }
-h1, h2, h3 { line-height: 1.16; text-wrap: balance; font-family: var(--display); font-weight: 735; letter-spacing: -.029em; }
+h1, h2, h3 { line-height: 1.16; text-wrap: balance; font-family: var(--display); font-weight: 650; letter-spacing: -.029em; }
 p { text-wrap: pretty; }
 .settings {
   display: inline-flex;
   align-items: center;
   gap: .55em;
   min-height: 44px;
-  font-size: 15px;
+  font-size: .9375rem;
   color: var(--secondary);
 }
 .settings::before {
@@ -136,21 +124,29 @@ dialog:not([open]), dialog:not([open])::backdrop { pointer-events: none; }
 dialog {
   --margin-x: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
   --margin-y: max(10px, env(safe-area-inset-top), env(safe-area-inset-bottom));
-  --pad: clamp(17px, 5vw, 28px);
-  --gap: clamp(14px, 2.75dvh, 23px);
+  --pad: clamp(1rem, 5.6vw, 2rem);
+  --gap: clamp(1rem, 2.8dvh, 1.625rem);
   position: fixed;
   inset: var(--margin-y) var(--margin-x);
   margin: auto;
-  width: min(454px, 100vw - 2 * var(--margin-x));
+  width: min(30rem, 100vw - 2 * var(--margin-x));
   max-width: none;
   max-height: calc(100vh - 2 * var(--margin-y));
   max-height: calc(100dvh - 2 * var(--margin-y));
   border: none;
-  border-radius: 36px;
+  border-radius: clamp(1.875rem, 7vw, 2.5rem);
   padding: 0;
   color: var(--ink);
   background-color: var(--sheet);
-  box-shadow: 0 22px 85px #02061070, 0 4px 18px #0003;
+  box-shadow: 0 32px 88px #03071355, 0 8px 28px #03071338;
+  --glass-blur: 14;
+  --glass-depth: 30;
+  --glass-bezel: 22;
+  --glass-tone: dark;
+  --glass-tint: rgb(19 29 45 / 36%);
+  --glass-solid: rgb(22 32 48 / 54%);
+  --secondary: #eef3fc;
+  --ink: white;
   overscroll-behavior: contain;
   overflow: hidden;
 }
@@ -164,33 +160,44 @@ dialog form {
   scrollbar-width: thin;
   text-align: left;
 }
-dialog::backdrop {
-  background: rgb(3 6 14 / 40%);
+dialog::backdrop { background: rgb(2 6 15 / 27%); }
+#onboarding::backdrop { background: rgb(2 6 15 / 12%); }
+:root[data-theme="graphite"] dialog {
+  --glass-tint: rgb(41 39 38 / 40%);
+  --glass-solid: rgb(49 46 45 / 58%);
 }
-#preferences {
-  --glass-blur: 6;
-  --glass-depth: 24;
-  --glass-bezel: 20;
-  --glass-tint: color-mix(in srgb, var(--sheet) 68%, transparent);
-  --glass-solid: color-mix(in srgb, var(--sheet) 88%, transparent);
-  --secondary: #e0e6ef;
+/* Broad reflected light and a fine inner edge on the same curved surface. */
+dialog::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(143deg, #ffffff29, transparent 27%, transparent 74%, #e2eeff0f);
+  box-shadow: inset 0 1px 1px #fff9, inset 1px 0 1px #fff4,
+              inset -1px -1px 1px #dfeaff47, inset 0 0 8px #ffffff12;
+  pointer-events: none;
 }
 .app-mark {
   display: block;
-  width: clamp(58px, 9dvh, 80px);
-  margin: 0 auto 10px;
+  margin: 0 auto 1rem;
+  border-radius: 25%;
+  box-shadow: 0 5px 11px #05142c30, 0 0 0 1px #fff3;
 }
-dialog h2 { font-size: clamp(25px, 6.8vw, 31px); text-align: center; }
+dialog h2 { font-size: clamp(1.45rem, 6vw, 1.875rem); text-align: center; letter-spacing: -.032em; }
 dialog h2:focus { outline: none; }
-#onboarding h2:lang(ru) { font-size: clamp(22px, 5.5vw, 25px); }
+#onboarding h2:lang(ru) { font-size: clamp(1.35rem, 5.5vw, 1.65rem); }
 fieldset { min-inline-size: 0; padding: 0; border: 0; margin: var(--gap) 0 0; }
-legend { color: var(--secondary); padding: 0 0 7px 2px; font-size: .875rem; font-weight: 530; letter-spacing: .01em; }
+legend { color: var(--secondary); padding: 0 0 7px 2px; font-size: .875rem; font-weight: 600; letter-spacing: .005em; }
 .segments, .palette { display: flex; }
 .segments {
   position: relative;
   padding: 4px;
   border-radius: 99px;
-  background: #0206124f;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  background: #040b1c47;
   box-shadow: inset 0 1px 3px #0002, 0 1px 1px #ffffff18;
 }
 .segments::before {
@@ -199,10 +206,14 @@ legend { color: var(--secondary); padding: 0 0 7px 2px; font-size: .875rem; font
   inset: 4px auto 4px 4px;
   width: calc((100% - 8px) / 2);
   border-radius: 99px;
-  background: #ffffff24;
-  transition: transform 340ms var(--spring);
+  background: #ffffff32;
+  box-shadow: inset 0 1px 1px #fff4, 0 2px 5px #030c1e2e;
+  transform: translateX(var(--position, 0%));
+  pointer-events: none;
 }
-.segments:has(label:nth-child(2) :checked)::before { transform: translateX(100%); }
+.segments:has(label:nth-child(2) :checked)::before { transform: translateX(var(--position, 100%)); }
+.segments.dragging::before { background: #ffffff47; }
+.segments.dragging input { cursor: grabbing; }
 dialog label { position: relative; flex: 1; display: grid; place-items: center; }
 dialog label span { pointer-events: none; }
 dialog input { position: absolute; inset: 0; margin: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; touch-action: manipulation; }
@@ -214,31 +225,30 @@ dialog input:focus-visible + span { outline: 2px solid var(--link); outline-offs
   align-items: center;
   justify-content: center;
   gap: 7px;
-  font-size: clamp(14px, 3.7vw, 16px);
-  font-weight: 480;
+  font-size: clamp(.875rem, 3.9vw, 1rem);
+  font-weight: 500;
   color: var(--secondary);
   border-radius: 99px;
   transition: color var(--tone), transform var(--press-transition), opacity 160ms var(--spring);
 }
-.segments :checked + span { color: white; }
+.segments :checked + span { color: white; font-weight: 600; }
 [name="theme"] + span::before {
   content: "";
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--midnight);
-  box-shadow: inset 0 0 0 1px #ffffff80;
+  width: 1.375rem;
+  height: 1rem;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #fff3 29%, transparent 29%), var(--sample, var(--midnight));
+  box-shadow: 0 0 0 1px #ffffff73;
 }
-[value="graphite"] + span::before { background: var(--graphite); }
-@media (max-width: 410px), (max-height: 530px) {
+[value="graphite"] + span::before { --sample: var(--graphite); }
+@media (max-width: 355px), (max-height: 530px) {
   [name="theme"] + span::before { display: none; }
 }
-.palette { margin-inline: -5px; }
 .palette label { min-height: 44px; }
 .palette span {
   display: grid;
   place-items: center;
-  width: clamp(27px, 8vw, 32px);
+  width: clamp(23px, 7.1vw, 32px);
   aspect-ratio: 1;
   background: var(--sample);
   border-radius: 50%;
@@ -260,11 +270,11 @@ dialog input:focus-visible + span { outline: 2px solid var(--link); outline-offs
 #onboarding button {
   margin-top: var(--gap);
   width: 100%;
-  min-height: 48px;
+  min-height: 3.25rem;
   border-radius: 99px;
   background: var(--accent);
   color: var(--on-accent);
-  font-weight: 560;
+  font-weight: 600;
 }
 #onboarding button:hover { background: var(--accent-hover); }
 #preferences header {
@@ -277,7 +287,7 @@ dialog input:focus-visible + span { outline: 2px solid var(--link); outline-offs
   min-height: 44px;
   border-radius: 99px;
   font-size: .9375rem;
-  font-weight: 575;
+  font-weight: 600;
 }
 #preferences button[type="submit"] {
   justify-self: end;
@@ -305,25 +315,27 @@ dialog input:focus-visible + span { outline: 2px solid var(--link); outline-offs
 }
 @media (max-height: 640px) {
   #onboarding { --gap: 12px; --pad: 18px; }
-  .app-mark { width: 46px; margin-bottom: 9px; }
+  .app-mark { width: 46px; height: 46px; margin-bottom: 9px; }
   #preferences { --gap: 12px; --pad: 18px; }
 }
 @media (min-width: 540px) and (max-height: 530px) {
   #onboarding { width: min(668px, 100vw - 2 * var(--margin-x)); --pad: 16px; }
   #onboarding form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
   #onboarding header { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px; }
-  #onboarding .app-mark { margin: 0; width: 38px; }
+  #onboarding .app-mark { margin: 0; width: 38px; height: 38px; }
   #onboarding h2 { font-size: 24px; }
   #onboarding button { align-self: end; }
   #onboarding .segments span { font-size: 14px; }
   #onboarding .palette span { width: 26px; }
 }
 @media (prefers-contrast: more) {
-  #preferences { --glass-tint: var(--sheet); --glass-solid: var(--sheet); }
+  :root[data-theme] dialog { --glass-tint: var(--sheet); --glass-solid: var(--sheet); }
+  dialog::after { display: none; }
   dialog { border: 1px solid var(--secondary); }
   dialog::backdrop { background: #05080dbd; }
   :root, :root[data-theme] { --muted: var(--ink); --secondary: var(--ink); --divider: #8b97a8; }
   .segments::before { outline: 1px solid var(--ink); }
+  :root[data-theme] dialog .lg-tint { background: var(--sheet) !important; }
 }
 @supports (transition-behavior: allow-discrete) {
   dialog, dialog::backdrop {

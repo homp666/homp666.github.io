@@ -10,17 +10,16 @@
   <meta property="og:description" data-ru="Приложения и инструменты ИИ с открытым кодом для веба и Windows." content="Open-source apps and AI tools for the web and Windows.">
   <meta name="author" content="homp666">
   <meta name="application-name" content="littlekit">
-  <meta name="theme-color" content="#222930">
-  <script src="./theme.js?v=16"></script>
+  <meta name="theme-color" content="#1B2028">
+  <script src="./theme.js?v=17"></script>
   <script defer src="./vendor/millkivey-liquid-glass/liquid-glass.min.js?v=1.4.1"></script>
   <title data-ru="littlekit — Программы с открытым кодом">littlekit — Open-source software</title>
   <link rel="icon" href="./mark.svg?v=5" type="image/svg+xml">
   <link rel="preload" href="./fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
-  <link rel="stylesheet" href="./typography.css?v=17">
-  <link rel="stylesheet" href="./style.css?v=50">
+  <link rel="stylesheet" href="./typography.css?v=18">
+  <link rel="stylesheet" href="./style.css?v=51">
   <script type="module" src="./main.js?v=39"></script>
-  <script type="module" src="./knot.js?v=7"></script>
 </head>
 <body id="top">
   <nav aria-label="Main" data-ru-label="Навигация">
@@ -55,10 +54,8 @@
             <button type="button" aria-controls="updates"><span data-ru="Что нового">What’s new</span> <span aria-hidden="true">→</span></button>
           </div>
         </header>
-        <figure class="sculpture">
-          <canvas id="knot" tabindex="0" role="slider" aria-label="Rotate the glass knot" data-ru-label="Вращение стеклянного узла" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"></canvas>
-          <img class="app-mark" src="./loop.webp" alt="" loading="lazy">
-        </figure>
+        <!-- Keep the existing image hook for the tab bar backdrop. -->
+        <img id="knot" class="horizon" src="./horizon.svg" alt="" fetchpriority="high">
       </div>
 
       <section class="rust" id="rust" aria-labelledby="rust-title">
@@ -84,7 +81,7 @@
       <div class="catalog">
         <header>
           <h2 data-ru="Приложения">Apps</h2>
-          <p data-ru="Макет · Иконки из App Store">Preview · App Store icons</p>
+          <p data-ru="Пример каталога с приложениями Apple">Catalog preview with Apple apps</p>
         </header>
         <ul id="app-list">
           <li>
@@ -93,7 +90,6 @@
               <h3 data-ru="Команды">Shortcuts</h3>
               <p data-ru="Автоматизация">Automation</p>
             </div>
-            <span class="availability" data-ru="Скоро">Soon</span>
           </li>
           <li>
             <img width="64" height="64" loading="lazy" src="./icons/1069513131.jpg" alt="">
@@ -101,7 +97,6 @@
               <h3 data-ru="Погода">Weather</h3>
               <p data-ru="Прогноз погоды">Forecasts</p>
             </div>
-            <span class="availability" data-ru="Скоро">Soon</span>
           </li>
           <li>
             <img width="64" height="64" loading="lazy" src="./icons/1110145109.jpg" alt="">
@@ -109,7 +104,6 @@
               <h3 data-ru="Заметки">Notes</h3>
               <p data-ru="Продуктивность">Productivity</p>
             </div>
-            <span class="availability" data-ru="Скоро">Soon</span>
           </li>
           <li>
             <img width="64" height="64" loading="lazy" src="./icons/1069512134.jpg" alt="">
@@ -117,7 +111,6 @@
               <h3 data-ru="Диктофон">Voice Memos</h3>
               <p data-ru="Запись звука">Audio recording</p>
             </div>
-            <span class="availability" data-ru="Скоро">Soon</span>
           </li>
           <li>
             <img width="64" height="64" loading="lazy" src="./icons/1069511488.jpg" alt="">
@@ -125,7 +118,6 @@
               <h3 data-ru="Калькулятор">Calculator</h3>
               <p data-ru="Утилиты">Utilities</p>
             </div>
-            <span class="availability" data-ru="Скоро">Soon</span>
           </li>
           <li>
             <img width="64" height="64" loading="lazy" src="./icons/1514844618.jpg" alt="">
@@ -133,7 +125,6 @@
               <h3 data-ru="Перевод">Translate</h3>
               <p data-ru="Языки">Languages</p>
             </div>
-            <span class="availability" data-ru="Скоро">Soon</span>
           </li>
         </ul>
         <button type="button" aria-controls="updates"><span data-ru="Обновления проекта">Project updates</span> →</button>
@@ -161,7 +152,6 @@
           <h3 data-ru="Новое имя — littlekit">Introducing littlekit</h3>
           <ul>
             <li data-ru="У проекта новое название, логотип и значок сайта.">The project has a new name, wordmark and favicon.</li>
-            <li data-ru="На главной странице можно вращать 3D-логотип и посмотреть его код.">Rotate the 3D logo on Home and explore its source code.</li>
           </ul>
         </article>
         <article class="release">

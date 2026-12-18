@@ -11,7 +11,7 @@
     rose: ['#FFAFCA', 'Rose', 'Розовый'],
     amber: ['#FFC28B', 'Apricot', 'Абрикосовый']
   };
-  const themes = { midnight: '#222930', graphite: '#54524F' };
+  const themes = { midnight: '#1B2028', graphite: '#54524F' };
   const defaults = { language: 'en', theme: 'midnight', accent: 'cobalt' };
 
   function read() {
@@ -52,11 +52,12 @@
 
   function init() {
     const forms = [];
-    const mark = '<img class="app-mark" src="./loop.webp" alt="">';
+    let syncSegments = [];
+    const mark = '<img class="app-mark" src="./mark.svg?v=5" width="60" height="60" alt="">';
     function createWindow(firstRun) {
       const dialog = document.createElement('dialog');
       dialog.id = firstRun ? 'onboarding' : 'preferences';
-      if (!firstRun) dialog.setAttribute('data-glass', 'panel');
+      dialog.setAttribute('data-glass', 'panel');
       dialog.setAttribute('aria-labelledby', dialog.id + '-title');
       const title = firstRun
         ? '<h2 tabindex="-1" autofocus data-ru="Добро пожаловать в littlekit">Welcome to littlekit</h2>'
@@ -123,6 +124,10 @@
     const settings = createWindow(false);
     const welcome = saved ? null : createWindow(true);
 
+    import('./segments.js?v=1').then(({ attachSegment }) => {
+      syncSegments = forms.flatMap(form => [...form.querySelectorAll('.segments')].map(attachSegment));
+    }).catch(() => { /* Radio buttons still work without drag. */ });
+
     // English lives in the HTML. Only translate leaves, preserving links, icons and focus.
     const strings = [...document.querySelectorAll('[data-ru], [data-ru-label]')].map(el => {
       const attr = el.hasAttribute('data-ru-label') ? 'aria-label' : el.matches('meta') ? 'content' : null;
@@ -143,6 +148,7 @@
       for (const form of forms) {
         for (const name of Object.keys(defaults)) form.elements[name].value = choice[name];
       }
+      for (const sync of syncSegments) sync();
       document.querySelectorAll('.current').forEach(el => {
         el.textContent = choice.theme[0].toUpperCase() + choice.theme.slice(1);
       });

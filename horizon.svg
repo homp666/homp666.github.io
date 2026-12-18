@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2=".28" y2="1">
+      <stop stop-color="#121f37"/>
+      <stop offset=".47" stop-color="#183c78"/>
+      <stop offset=".78" stop-color="#5074bc"/>
+      <stop offset="1" stop-color="#87b1e8"/>
+    </linearGradient>
+    <radialGradient id="dawn" cx="1" cy=".28" r=".77">
+      <stop stop-color="#c0e5ff"/>
+      <stop offset=".25" stop-color="#689ae9"/>
+      <stop offset=".62" stop-color="#336bd8" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#3061c2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ridge" x1=".57" y1=".24" x2=".69" y2=".71">
+      <stop stop-color="#8ad9ff"/>
+      <stop offset=".2" stop-color="#3086e5"/>
+      <stop offset=".6" stop-color="#1155b5"/>
+      <stop offset="1" stop-color="#0a2661"/>
+    </linearGradient>
+    <linearGradient id="slope" x1=".36" y1=".55" x2=".24" y2="1">
+      <stop stop-color="#15295a"/>
+      <stop offset=".67" stop-color="#374eaa"/>
+      <stop offset="1" stop-color="#839ce9"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".38" y1=".52" x2=".49" y2=".91">
+      <stop stop-color="#63bbff"/>
+      <stop offset=".3" stop-color="#207be1"/>
+      <stop offset=".7" stop-color="#1646a5"/>
+      <stop offset="1" stop-color="#102558"/>
+    </linearGradient>
+    <linearGradient id="near" x1=".35" y1=".45" x2=".42" y2=".85">
+      <stop stop-color="#273f82"/>
+      <stop offset=".6" stop-color="#122c62"/>
+      <stop offset="1" stop-color="#101f39"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#94ddff" stop-opacity="0"/>
+      <stop offset=".67" stop-color="#caebff" stop-opacity=".65"/>
+      <stop offset="1" stop-color="white" stop-opacity=".05"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v960H0z"/>
+  <path fill="url(#dawn)" d="M0 0h1600v960H0z"/>
+  <path fill="url(#ridge)" d="M0 581C480 698 710 436 1073 408S1455 308 1600 140V960H0Z"/>
+  <path fill="url(#slope)" d="M0 227C341 313 412 617 899 589S1424 398 1600 469V960H0Z"/>
+  <path fill="url(#fold)" stroke="url(#edge)" stroke-width="2" d="M-4 748C431 511 819 777 1145 532S1451 335 1604 313V964H-4Z"/>
+  <path fill="url(#near)" d="M0 496C372 479 484 784 945 690S1400 423 1600 454V960H0Z"/>
+</svg>
