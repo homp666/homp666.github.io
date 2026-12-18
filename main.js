@@ -1,6 +1,6 @@
-import { mountDemo } from './vendor/cndy/website/glass-demo.js'
+import { mountDemo } from './vendor/cndy/website/glass-demo.js?v=2'
 import { getSvgPath } from './vendor/cndy/src/index.js'
-import { samplePage } from './backdrop.js'
+import { samplePage } from './backdrop.js?v=2'
 
 const panels = [...document.querySelectorAll('main > [role="tabpanel"]')]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')

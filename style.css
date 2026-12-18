@@ -1,5 +1,5 @@
 :root {
-  --bar-height: clamp(74px, 5.8vw, 90px);
+  --bar-height: clamp(63px, 4.93vw, 76.5px);
   --bar-edge: max(22px, env(safe-area-inset-top));
   --before: calc(var(--bar-height) + var(--bar-edge) + clamp(34px, 5vh, 68px));
   --after: max(32px, env(safe-area-inset-bottom));
@@ -26,12 +26,15 @@ nav::before {
   background: var(--surface);
   mask-image: linear-gradient(#000 0%, #0007 60%, transparent);
 }
+@media (min-width: 721px), (orientation: landscape) {
+  :root:not([data-theme="ink"]) nav::before { display: none; }
+}
 .glass-stage {
   position: absolute;
   left: 50%;
   top: 50%;
   translate: -50% -50%;
-  --width: min(100vw - 28px, clamp(450px, 36vw, 552px));
+  --width: min(85vw - 23.8px, clamp(382.5px, 30.6vw, 469.2px));
   width: calc(var(--width) + 3 * var(--bar-height));
   height: calc(4 * var(--bar-height));
   display: grid;
@@ -78,7 +81,7 @@ nav::before {
 .hero .wallpaper {
   position: absolute;
   z-index: -2;
-  mask-image: linear-gradient(transparent, #000 24%, #000 77%, transparent);
+  mask-image: linear-gradient(#000 77%, transparent);
 }
 .identity {
   position: relative;
@@ -155,8 +158,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 .rust-logo { width: 59%; height: auto; opacity: .84; }
 :root[data-theme="light"] .rust-logo { filter: invert(1); }
 .rust h2, .product h2 { font-size: clamp(2rem, 3.2vw, 2.75rem); letter-spacing: -.038em; }
-.rust p, .description { color: var(--secondary); font-size: var(--text-size); line-height: 1.52; }
-.rust p { margin: .75em 0 .4em; }
+.rust p { color: var(--secondary); font-size: var(--text-size); line-height: 1.52; margin: .75em 0 .4em; }
 .more, .credits a, .profile-links a {
   display: inline-flex;
   gap: .35em;
@@ -186,7 +188,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 .credits .settings { justify-self: end; }
 #apps, #updates, #github { display: grid; grid-template-columns: minmax(0,1fr); justify-items: center; }
 #github { align-items: center; }
-.product { width: min(100%, 55rem); padding-bottom: 1rem; }
+.product { width: min(100%, 65rem); padding-bottom: 1rem; }
 .product-head { display: flex; align-items: center; gap: clamp(1rem, 2.3vw, 1.85rem); }
 .icon-shadow { flex: none; filter: drop-shadow(0 8px 14px #10090733); }
 .product-icon {
@@ -208,32 +210,38 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 }
 .product-head p { color: var(--muted); line-height: 1.35; margin: .35rem 0 1rem; font-size: clamp(1rem, 1.45vw, 1.2rem); }
 .product-get { min-height: 44px; padding-inline: 1.6rem; font-size: .975rem; }
-.specs {
+.preview {
   display: grid;
-  grid-template-columns: .82fr 1.12fr 1.12fr;
-  border-block: 1px solid var(--divider);
-  margin: clamp(1.35rem, 3.6vh, 2rem) auto;
-  padding-block: 1rem;
-  text-align: center;
+  grid-template-columns: minmax(0, 1.85fr) minmax(17rem, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 4vw, 3.75rem);
+  margin-top: clamp(2.25rem, 6vh, 4rem);
 }
-.specs > div { padding-inline: .5rem; align-content: center; }
-.specs > div + div { border-left: 1px solid var(--divider); }
-.specs dt { color: var(--muted); font-size: .8125rem; font-weight: 500; letter-spacing: .012em; }
-.specs dd { font-size: clamp(.9375rem, 1.35vw, 1.0625rem); font-weight: 600; letter-spacing: -.012em; margin-top: .22rem; }
-.preview h3 { font-size: clamp(1.45rem, 2.3vw, 1.85rem); }
 .preview-open {
-  --radius: clamp(14px, 1.8vw, 22px);
   display: block;
   width: 100%;
-  margin-top: 1rem;
-  padding: 5px;
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
-  border-radius: var(--radius);
-  box-shadow: inset 0 0 0 1px var(--divider), inset 0 1px 1px #ffffff30, 0 10px 24px #0001;
   cursor: zoom-in;
+  border-radius: clamp(26px, 4vw, 52px);
 }
-.preview-open img { display: block; width: 100%; height: auto; border-radius: calc(var(--radius) - 5px); }
-.description { margin: 1.5rem 0 .4rem; max-width: 72ch; }
+.preview-open img { display: block; width: 100%; height: auto; border-radius: inherit; }
+.preview h3 { font-size: clamp(1.5rem, 2.2vw, 1.875rem); }
+.description { margin: .8rem 0 1.25rem; color: var(--secondary); line-height: 1.5; }
+.specs { margin-bottom: .65rem; }
+.specs > div {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  align-items: baseline;
+  border-top: 1px solid var(--divider);
+  padding-block: .72rem;
+  font-size: .925rem;
+}
+.specs dt { color: var(--muted); }
+.specs dd { text-align: right; font-weight: 550; }
+@media (max-width: 860px) {
+  .product { max-width: 39rem; }
+  .preview { grid-template-columns: minmax(0, 1fr); gap: 1.65rem; margin-top: 1.75rem; }
+}
 #viewer { max-width: 96vw; max-height: 94dvh; background: transparent; border-radius: 16px; }
 #viewer::backdrop { background: #030407df; }
 #viewer img { display: block; width: min(96vw, 148dvh, 1262px); height: auto; cursor: zoom-in; }
@@ -252,11 +260,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   .product h2 { font-size: clamp(1.32rem, 5.7vw, 1.825rem); }
   .product-head p { font-size: .9rem; margin: .32rem 0 .7rem; }
   .product-get { font-size: .9rem; min-height: 44px; }
-  .specs { display: block; text-align: left; padding-block: .65rem; }
-  .specs > div { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; padding: .27rem 0; }
-  .specs > div + div { border: 0; }
-  .specs dt, .specs dd { font-size: clamp(.8rem, 3.6vw, .95rem); margin: 0; }
-  .specs dd { text-align: right; }
+  .specs > div { font-size: .875rem; }
 }
 .profile p { margin: 14px auto 8px; font-size: clamp(18px, 1.6vw, 22px); color: var(--secondary); text-wrap: balance; }
 #updates { align-items: start; }
@@ -340,7 +344,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 }
 @media (max-width: 720px) and (orientation:portrait) {
   :root {
-    --bar-height: clamp(62px, 17.5vw, 76px);
+    --bar-height: clamp(53px, 14.875vw, 65px);
     --bar-edge: calc(14px + env(safe-area-inset-bottom));
     --before: max(28px, env(safe-area-inset-top));
     --after: calc(var(--bar-height) + var(--bar-edge) + 30px);
@@ -366,7 +370,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   .release + .release { --gap: 1.25rem; }
 }
 @media (max-height: 540px) and (orientation:landscape) {
-  :root { --bar-height: 60px; --bar-edge: 8px; --before: 88px; }
+  :root { --bar-height: 51px; --bar-edge: 8px; --before: 88px; }
   .hero { min-height: 100svh; }
   .identity { padding-block: .3rem; }
   .identity h1 { width: min(36vw, 12rem); }

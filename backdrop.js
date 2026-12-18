@@ -14,9 +14,7 @@ function paintImage(ctx, image, rect, surface) {
   if (image.matches('.wallpaper')) {
     ctx.filter = 'none'
     const fade = ctx.createLinearGradient(0, y, 0, y + height)
-    fade.addColorStop(0, surface)
-    fade.addColorStop(.27, 'transparent')
-    fade.addColorStop(.74, 'transparent')
+    fade.addColorStop(.77, 'transparent')
     fade.addColorStop(1, surface)
     ctx.fillStyle = fade
     ctx.fillRect(x, y, width, height)
@@ -76,6 +74,7 @@ export function samplePage(ctx, region, screen) {
   // Match the page's scroll-edge fade, retaining detail for refraction.
   ctx.globalAlpha = 1
   const mobile = region.top + region.height / 2 > innerHeight / 2
+  if (!mobile && document.documentElement.dataset.theme !== 'ink') return
   const edge = ctx.createLinearGradient(0, mobile ? innerHeight : 0, 0, mobile ? region.top + region.height / 3 : region.bottom - region.height / 3)
   edge.addColorStop(0, surface)
   edge.addColorStop(1, 'transparent')

@@ -17,8 +17,8 @@
   <link rel="icon" href="./mark.svg?v=5" type="image/svg+xml">
   <link rel="stylesheet" href="./vendor/cndy/src/glass/styles.css">
   <link rel="stylesheet" href="./typography.css?v=21">
-  <link rel="stylesheet" href="./style.css?v=54">
-  <script type="module" src="./main.js?v=40"></script>
+  <link rel="stylesheet" href="./style.css?v=55">
+  <script type="module" src="./main.js?v=41"></script>
 </head>
 <body id="top">
   <nav aria-label="Main" data-ru-label="Навигация">
@@ -87,19 +87,21 @@
             <a class="apple-button product-get" href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
           </div>
         </header>
-        <dl class="specs">
-          <div><dt data-ru="Движок">Engine</dt><dd>Rust &amp; GPUI</dd></div>
-          <div><dt data-ru="Платформы">Platforms</dt><dd>Windows · Linux · macOS</dd></div>
-          <div><dt data-ru="Архитектура">Architecture</dt><dd data-ru="Без Electron · GPU">No Electron · Native GPU</dd></div>
-        </dl>
         <section class="preview" aria-labelledby="preview-title">
-          <h3 id="preview-title" data-ru="Интерфейс">Preview</h3>
           <button type="button" class="preview-open" aria-haspopup="dialog" aria-controls="viewer" aria-label="View full-size screenshot" data-ru-label="Открыть снимок в полном размере">
-            <img src="./vidvsereduni.jpeg" width="1262" height="800" loading="lazy" alt="Discord Phoenix" decoding="async">
+            <img data-corner=".14" src="./vidvsereduni.jpeg" width="1262" height="800" loading="lazy" alt="Discord Phoenix" decoding="async">
           </button>
+          <div>
+            <h3 id="preview-title" data-ru="Версия для компьютера">Desktop version</h3>
+            <p class="description" data-ru="Phoenix быстро запускается и занимает мало памяти. Серверы, каналы и личные сообщения остаются на привычных местах.">Phoenix starts quickly and uses little memory. Your servers, channels and direct messages stay in their familiar places.</p>
+            <dl class="specs">
+              <div><dt data-ru="Движок">Engine</dt><dd>Rust &amp; GPUI</dd></div>
+              <div><dt data-ru="Платформы">Platforms</dt><dd>Windows · Linux · macOS</dd></div>
+              <div><dt data-ru="Архитектура">Architecture</dt><dd data-ru="Без Electron · GPU">No Electron · Native GPU</dd></div>
+            </dl>
+            <button type="button" class="more" aria-controls="updates"><span data-ru="Обновления проекта">Project updates</span><span aria-hidden="true">›</span></button>
+          </div>
         </section>
-        <p class="description" data-ru="Phoenix быстро запускается и занимает мало памяти. Серверы, каналы и личные сообщения остаются на привычных местах.">Phoenix starts quickly and uses little memory. Your servers, channels and direct messages stay in their familiar places.</p>
-        <button type="button" class="more" aria-controls="updates"><span data-ru="Обновления проекта">Project updates</span><span aria-hidden="true">›</span></button>
       </article>
     </section>
     <section id="updates" role="tabpanel" aria-label="Updates" data-ru-label="Новости" hidden>
