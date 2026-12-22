@@ -3,18 +3,19 @@
   const root = document.documentElement;
   const key = 'littlekit-preferences';
   const themes = { dark: '#121419', midnight: '#181C23' };
-  const defaults = { language: 'en', theme: 'dark' };
+  const defaults = { language: 'en', theme: 'dark', petals: 'off' };
   function read() {
     try {
       const value = JSON.parse(localStorage.getItem(key));
       if (!['en','ru'].includes(value?.language)) return;
       const theme = value.theme === 'midnight' ? 'midnight' : 'dark';
-      return { language: value.language, theme };
+      return { language: value.language, theme, petals: value.petals === 'on' ? 'on' : 'off' };
     } catch { /* Storage may be disabled. */ }
   }
-  function paint({language, theme}) {
+  function paint({language, theme, petals}) {
     root.lang = language;
     root.dataset.theme = theme;
+    root.dataset.petals = petals;
     document.querySelector('meta[name="theme-color"]').content = themes[theme];
   }
   let saved = read();
@@ -81,6 +82,13 @@
           <div class="segments">
             <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
             <label><input type="radio" name="theme" value="midnight"><span>Midnight</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend data-ru="Лепестки сакуры">Sakura petals</legend>
+          <div class="segments">
+            <label><input type="radio" name="petals" value="off"><span data-ru="Выкл.">Off</span></label>
+            <label><input type="radio" name="petals" value="on"><span data-ru="Вкл.">On</span></label>
           </div>
         </fieldset>
         ${firstRun ? '<button type="submit" class="apple-button" data-ru="Продолжить">Continue</button>' : ''}

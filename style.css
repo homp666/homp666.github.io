@@ -76,7 +76,7 @@ nav::before {
   place-items: center;
   text-align: center;
   color: #fff;
-  min-height: max(30rem, 84svh);
+  min-height: max(30rem, 100svh);
 }
 .hero .wallpaper {
   position: absolute;
@@ -124,9 +124,48 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   min-height: clamp(48px, 3.5vw, 54px);
   font-size: clamp(.9375rem, 1.18vw, 1.075rem);
 }
-.hero-actions .more { color: white; padding-inline: .7em; text-shadow: 0 1px 5px #0008; }
-.hero-actions { align-items: center; }
+.hero-actions svg { width: 1.22em; }
 
+.petals { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-petals="on"] .petals {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    overflow: hidden;
+    mask-image: linear-gradient(black 65%, transparent);
+  }
+  .petals i {
+    position: absolute;
+    top: -2rem;
+    left: var(--start);
+    width: 14px;
+    height: 10px;
+    border-radius: 95% 8% 85% 24%;
+    background: linear-gradient(135deg, #fff5fa, #ffa0bf);
+    animation: drift var(--time) var(--delay) linear infinite;
+  }
+  .petals i:nth-child(1) { --start: 8%; --time: 14s; --delay: -6s; }
+  .petals i:nth-child(2) { --start: 23%; --time: 17s; --delay: -3s; }
+  .petals i:nth-child(3) { --start: 33%; --time: 12s; --delay: -9s; }
+  .petals i:nth-child(4) { --start: 40%; --time: 16s; --delay: -4s; }
+  .petals i:nth-child(5) { --start: 54%; --time: 21s; --delay: -15s; }
+  .petals i:nth-child(6) { --start: 67%; --time: 15s; --delay: -2s; }
+  .petals i:nth-child(7) { --start: 77%; --time: 18s; --delay: -9s; }
+  .petals i:nth-child(8) { --start: 88%; --time: 13s; --delay: -4s; }
+  .petals i:nth-child(9) { --start: 98%; --time: 17s; --delay: -12s; }
+  .petals i:nth-child(10) { --start: 105%; --time: 19s; --delay: -7s; }
+  .petals i:nth-child(even) { width: 10px; height: 7px; filter: blur(.7px); }
+  @keyframes drift {
+    0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+    15% { opacity: .85; }
+    32% { transform: translate(-9vw, 33svh) rotate(135deg) rotateX(70deg); }
+    60% { transform: translate(-6vw, 62svh) rotate(270deg) rotateX(175deg); opacity: .65; }
+    100% { transform: translate(-17vw, 106svh) rotate(440deg) rotateX(300deg); opacity: 0; }
+  }
+}
 #home .rust {
   display: grid;
   grid-template-columns: minmax(0, .9fr) minmax(0, 1.15fr);
