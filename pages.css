@@ -36,7 +36,7 @@ a { overflow-wrap: anywhere; }
 
 body:has(.donate) {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: 1fr;
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
   min-height: 100svh;
@@ -109,16 +109,6 @@ body:has(.donate) {
   .donate header p { margin-top: 6px; font-size: .9375rem; }
   .wallets { margin-top: 12px; }
   .wallets li { padding-block: 10px; }
-}
-.back { width: fit-content; margin-inline: auto; }
-.back, .page-settings {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .5em;
-  min-height: 44px;
-  color: var(--secondary);
-  font-size: .9375rem;
 }
 main { padding-block: clamp(26px, 5svh, 54px); }
 .privacy a { text-decoration: underline; text-underline-offset: .16em; }

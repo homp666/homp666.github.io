@@ -2,14 +2,14 @@
 (() => {
   const root = document.documentElement;
   const key = 'littlekit-preferences';
-  const themes = { dark: '#121419', light: '#F8F8FA', ink: '#050706' };
+  const themes = { dark: '#121419', midnight: '#181C23' };
   const defaults = { language: 'en', theme: 'dark' };
   function read() {
     try {
       const value = JSON.parse(localStorage.getItem(key));
       if (!['en','ru'].includes(value?.language)) return;
-      const theme = value.theme === 'midnight' ? 'dark' : value.theme === 'graphite' ? 'light' : value.theme;
-      if (Object.hasOwn(themes, theme)) return { language: value.language, theme };
+      const theme = value.theme === 'midnight' ? 'midnight' : 'dark';
+      return { language: value.language, theme };
     } catch { /* Storage may be disabled. */ }
   }
   function paint({language, theme}) {
@@ -31,8 +31,9 @@
   }).catch(() => { /* The native buttons remain usable without the enhancement. */ });
 
   function init() {
+    const hasSettings = Boolean(document.querySelector('.settings'));
     const portrait = matchMedia('(orientation: portrait)');
-    const wallpaper = document.querySelector('.hero .wallpaper') || (!saved && new Image());
+    const wallpaper = document.querySelector('.hero .wallpaper') || (hasSettings && !saved && new Image());
     if (wallpaper && !wallpaper.isConnected) {
       wallpaper.className = 'wallpaper';
       wallpaper.alt = '';
@@ -40,11 +41,12 @@
     }
     function syncWallpaper() {
       if (!wallpaper?.isConnected) return;
-      wallpaper.hidden = root.dataset.theme === 'ink';
-      if (wallpaper.hidden) return;
-      const device = portrait.matches ? 'iphone' : 'pc';
-      const variant = root.dataset.theme === 'light' ? 'white' : 'black';
-      const path = './' + device + '-' + variant + '.webp';
+      wallpaper.hidden = false;
+      const isMidnight = root.dataset.theme === 'midnight';
+      const rawPath = isMidnight
+        ? (portrait.matches ? './ios 26 tel.jpg' : './ios 26 pc.jpeg')
+        : (portrait.matches ? './iphone-black.webp' : './pc-black.webp');
+      const path = encodeURI(rawPath);
       if (wallpaper.getAttribute('src') !== path) wallpaper.src = path;
     }
     if (wallpaper) portrait.addEventListener('change', syncWallpaper);
@@ -78,8 +80,7 @@
           <legend data-ru="Тема">Theme</legend>
           <div class="segments">
             <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
-            <label><input type="radio" name="theme" value="light"><span>Light</span></label>
-            <label><input type="radio" name="theme" value="ink"><span>Ink</span></label>
+            <label><input type="radio" name="theme" value="midnight"><span>Midnight</span></label>
           </div>
         </fieldset>
         ${firstRun ? '<button type="submit" class="apple-button" data-ru="Продолжить">Continue</button>' : ''}
@@ -111,8 +112,8 @@
       document.body.append(dialog);
       return dialog;
     }
-    const settings = createWindow(false);
-    const welcome = saved ? null : createWindow(true);
+    const settings = hasSettings ? createWindow(false) : null;
+    const welcome = hasSettings && !saved ? createWindow(true) : null;
     if (wallpaper && wallpaper.parentElement === document.body) {
       welcome.addEventListener('close', () => {
         portrait.removeEventListener('change', syncWallpaper);
@@ -120,9 +121,11 @@
       }, { once: true });
     }
 
-    import('./segments.js?v=2').then(({ attachSegment }) => {
-      syncSegments = forms.flatMap(form => [...form.querySelectorAll('.segments')].map(attachSegment));
-    }).catch(() => { /* Radio buttons still work without drag. */ });
+    if (hasSettings) {
+      import('./segments.js?v=2').then(({ attachSegment }) => {
+        syncSegments = forms.flatMap(form => [...form.querySelectorAll('.segments')].map(attachSegment));
+      }).catch(() => { /* Radio buttons still work without drag. */ });
+    }
 
     // English lives in the HTML. Only translate leaves, preserving links, icons and focus.
     const strings = [...document.querySelectorAll('[data-ru], [data-ru-label]')].map(el => {
@@ -151,10 +154,12 @@
       });
       if (changed) document.dispatchEvent(new Event('themechange'));
     }
-    document.querySelectorAll('.settings').forEach(button => button.addEventListener('click', () => {
-      apply(saved || initial);
-      settings.showModal();
-    }));
+    if (settings) {
+      document.querySelectorAll('.settings').forEach(button => button.addEventListener('click', () => {
+        apply(saved || initial);
+        settings.showModal();
+      }));
+    }
     window.addEventListener('storage', event => {
       if (event.key !== key) return;
       const next = read();

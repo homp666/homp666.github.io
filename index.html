@@ -3,22 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" data-ru="Приложения с открытым кодом для Windows и браузера." content="Open-source apps for Windows and the web.">
+  <meta name="description" data-ru="Приложения с открытым кодом для Windows, Android TV и браузера." content="Open-source apps for Windows, Android TV and the web.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="littlekit">
   <meta property="og:title" content="littlekit">
-  <meta property="og:description" data-ru="Приложения с открытым кодом для Windows и браузера." content="Open-source apps for Windows and the web.">
+  <meta property="og:description" data-ru="Приложения с открытым кодом для Windows, Android TV и браузера." content="Open-source apps for Windows, Android TV and the web.">
   <meta name="author" content="homp666">
   <meta name="application-name" content="littlekit">
   <meta name="theme-color" content="#121419">
-  <script src="./theme.js?v=19"></script>
+  <script src="./theme.js?v=21"></script>
   <script defer src="./vendor/millkivey-liquid-glass/liquid-glass.min.js?v=1.4.1"></script>
   <title data-ru="littlekit — Программы с открытым кодом">littlekit — Open-source software</title>
   <link rel="icon" href="./mark.svg?v=5" type="image/svg+xml">
   <link rel="stylesheet" href="./vendor/cndy/src/glass/styles.css">
-  <link rel="stylesheet" href="./typography.css?v=21">
-  <link rel="stylesheet" href="./style.css?v=55">
-  <script type="module" src="./main.js?v=41"></script>
+  <link rel="stylesheet" href="./typography.css?v=25">
+  <link rel="stylesheet" href="./style.css?v=69">
+  <script type="module" src="./main.js?v=51"></script>
 </head>
 <body id="top">
   <nav aria-label="Main" data-ru-label="Навигация">
@@ -44,28 +44,30 @@
               <path d="M785 18H831V56H864V91H831V151Q831 168 849 168H864V202H833Q785 202 785 155V91H766V56H785Z"/>
             </svg>
           </h1>
-          <p data-ru="Приложения с открытым кодом для Windows и браузера.">Open-source apps for Windows and the web.</p>
+          <p data-ru="Приложения с открытым кодом для Windows, Android TV и браузера.">Open-source apps for Windows, Android TV and the web.</p>
           <div class="hero-actions">
             <a class="apple-button" href="https://github.com/homp666/homp666.github.io" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 15 15" aria-hidden="true"><path d="M7.49933 0.25C3.49635 0.25 0.25 3.49593 0.25 7.50024C0.25 10.703 2.32715 13.4206 5.2081 14.3797C5.57084 14.446 5.70302 14.2222 5.70302 14.0299C5.70302 13.8576 5.69679 13.4019 5.69323 12.797C3.67661 13.235 3.25112 11.825 3.25112 11.825C2.92132 10.9874 2.44599 10.7644 2.44599 10.7644C1.78773 10.3149 2.49584 10.3238 2.49584 10.3238C3.22353 10.375 3.60629 11.0711 3.60629 11.0711C4.25298 12.1788 5.30335 11.8588 5.71638 11.6732C5.78225 11.205 5.96962 10.8854 6.17658 10.7043C4.56675 10.5209 2.87415 9.89918 2.87415 7.12104C2.87415 6.32925 3.15677 5.68257 3.62053 5.17563C3.54576 4.99226 3.29697 4.25521 3.69174 3.25691C3.69174 3.25691 4.30015 3.06196 5.68522 3.99973C6.26337 3.83906 6.8838 3.75895 7.50022 3.75583C8.1162 3.75895 8.73619 3.83906 9.31523 3.99973C10.6994 3.06196 11.3069 3.25691 11.3069 3.25691C11.7026 4.25521 11.4538 4.99226 11.3795 5.17563C11.8441 5.68257 12.1245 6.32925 12.1245 7.12104C12.1245 9.9063 10.4292 10.5192 8.81452 10.6985C9.07444 10.9224 9.30633 11.3648 9.30633 12.0413C9.30633 13.0102 9.29742 13.7922 9.29742 14.0299C9.29742 14.2239 9.42828 14.4496 9.79591 14.3788C12.6746 13.4179 14.75 10.7025 14.75 7.50024C14.75 3.49593 11.5036 0.25 7.49933 0.25Z"/></svg>
               <span data-ru="Код на GitHub">View on GitHub</span>
             </a>
-            <button type="button" class="apple-button glass" aria-controls="updates"><span data-ru="Что нового">What’s new</span></button>
+            <button type="button" class="apple-button secondary" aria-controls="updates"><span data-ru="Что нового">What’s new</span></button>
           </div>
         </header>
         <img class="wallpaper" alt="" fetchpriority="high">
       </div>
 
       <section class="rust" id="rust" aria-labelledby="rust-title">
-        <div class="rust-tile" data-corner=".25"><img class="rust-logo" src="./rust-logo.svg" width="76" height="76" alt=""></div>
-        <div>
+        <div class="rust-brand">
+          <div class="rust-tile" data-corner=".235"><img class="rust-logo" src="./rust.jpeg" width="1024" height="1024" alt=""></div>
           <h2 id="rust-title" data-ru="Почему Rust">Why Rust</h2>
+        </div>
+        <div class="rust-copy">
           <p data-ru="С Rust наши приложения быстро запускаются и занимают мало памяти даже при долгой работе в фоне.">Rust helps our apps start quickly and use little memory, even after hours in the background.</p>
           <a class="more" href="https://rust-lang.org/learn/" target="_blank" rel="noopener noreferrer"><span data-ru="Познакомиться с Rust">Explore Rust</span> <span aria-hidden="true">›</span></a>
         </div>
       </section>
       <footer class="credits">
-        <small class="byline">© 2026 littlekit · homp666</small>
+        <small class="byline">© 2026 littlekit</small>
         <div class="footer-links">
           <a href="./privacy.html" target="_blank" rel="noopener noreferrer" data-ru="Конфиденциальность">Privacy Policy</a>
           <a href="./donate.html" target="_blank" rel="noopener noreferrer" data-ru="Поддержать">Donate</a>
@@ -76,104 +78,211 @@
       </footer>
     </div>
     <section id="apps" role="tabpanel" aria-label="Apps" data-ru-label="Приложения" hidden>
-      <article class="product">
-        <header class="product-head">
-          <div class="icon-shadow">
-            <div class="product-icon" data-corner=".235"><img src="./discord.png" width="1024" height="1024" alt=""></div>
-          </div>
-          <div>
-            <h2>Discord Phoenix</h2>
-            <p data-ru="Лёгкий клиент Discord для компьютера">A lightweight desktop client for Discord</p>
-            <a class="apple-button product-get" href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
-          </div>
+      <div class="apps-store">
+        <header class="apps-header">
+          <h2 data-ru="Приложения">Apps</h2>
+          <label class="apps-search">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.8 12.8L17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input type="search" id="apps-search-input" placeholder="Search apps, tools, and clients..." data-ru-placeholder="Поиск приложений, утилит и клиентов..." aria-label="Search apps" data-ru-label="Поиск приложений">
+          </label>
         </header>
-        <section class="preview" aria-labelledby="preview-title">
-          <button type="button" class="preview-open" aria-haspopup="dialog" aria-controls="viewer" aria-label="View full-size screenshot" data-ru-label="Открыть снимок в полном размере">
-            <img data-corner=".14" src="./vidvsereduni.jpeg" width="1262" height="800" loading="lazy" alt="Discord Phoenix" decoding="async">
-          </button>
-          <div>
-            <h3 id="preview-title" data-ru="Версия для компьютера">Desktop version</h3>
-            <p class="description" data-ru="Phoenix быстро запускается и занимает мало памяти. Серверы, каналы и личные сообщения остаются на привычных местах.">Phoenix starts quickly and uses little memory. Your servers, channels and direct messages stay in their familiar places.</p>
-            <dl class="specs">
-              <div><dt data-ru="Движок">Engine</dt><dd>Rust &amp; GPUI</dd></div>
-              <div><dt data-ru="Платформы">Platforms</dt><dd>Windows · Linux · macOS</dd></div>
-              <div><dt data-ru="Архитектура">Architecture</dt><dd data-ru="Без Electron · GPU">No Electron · Native GPU</dd></div>
-            </dl>
-            <button type="button" class="more" aria-controls="updates"><span data-ru="Обновления проекта">Project updates</span><span aria-hidden="true">›</span></button>
-          </div>
-        </section>
-      </article>
+        <div class="apps-list">
+          <article class="product-card" data-app="discord" data-search="discord phoenix rust desktop client" tabindex="0" role="button" aria-label="Discord Phoenix — open details" data-ru-label="Discord Phoenix — открыть подробности">
+            <div class="icon-shadow">
+              <div class="product-icon" data-corner=".235"><img src="./discord.png" width="1024" height="1024" alt=""></div>
+            </div>
+            <div class="product-summary">
+              <h3>Discord Phoenix</h3>
+              <p data-ru="Лёгкий клиент Discord для компьютера">A lightweight desktop client for Discord</p>
+              <span class="product-meta" data-ru="Rust, настольное приложение">Rust desktop app</span>
+            </div>
+            <div class="product-actions">
+              <a class="apple-button product-get" href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </div>
+            <span class="row-chevron" aria-hidden="true">›</span>
+            <div class="product-detail" hidden>
+              <div class="detail-head">
+                <div class="icon-shadow">
+                  <div class="product-icon" data-corner=".235"><img src="./discord.png" width="1024" height="1024" alt=""></div>
+                </div>
+                <div>
+                  <h2>Discord Phoenix</h2>
+                  <p data-ru="Лёгкий клиент Discord для компьютера">A lightweight desktop client for Discord</p>
+                  <div class="product-actions">
+                    <a class="apple-button product-get" href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  </div>
+                </div>
+              </div>
+              <div class="detail-shot">
+                <img src="./vidvsereduni.jpeg" width="1148" height="717" loading="lazy" alt="Discord Phoenix" decoding="async">
+              </div>
+              <div class="detail-copy">
+                <h3 data-ru="Версия для компьютера">Desktop version</h3>
+                <p class="description" data-ru="Phoenix быстро запускается и занимает мало памяти. Серверы, каналы и личные сообщения остаются на привычных местах.">Phoenix starts quickly and uses little memory. Your servers, channels and direct messages stay in their familiar places.</p>
+                <dl class="specs">
+                  <div><dt data-ru="Движок">Engine</dt><dd>Rust &amp; GPUI</dd></div>
+                  <div><dt data-ru="Платформы">Platforms</dt><dd>Windows, Linux, macOS</dd></div>
+                  <div><dt data-ru="Архитектура">Architecture</dt><dd data-ru="Нативный GPU">Native GPU</dd></div>
+                </dl>
+                <button type="button" class="more" aria-controls="updates"><span data-ru="Обновления проекта">Project updates</span> <span aria-hidden="true">›</span></button>
+              </div>
+            </div>
+          </article>
+          <article class="product-card" data-app="flowtv" data-search="flow tv launcher android tv kotlin liquid glass apk" tabindex="0" role="button" aria-label="Flow TV Launcher — open details" data-ru-label="Flow TV Launcher — открыть подробности">
+            <div class="icon-shadow">
+              <div class="product-icon" data-corner=".235"><img class="flow-icon" src="./flow444.jpeg" width="1024" height="1024" alt=""></div>
+            </div>
+            <div class="product-summary">
+              <h3>Flow TV Launcher</h3>
+              <p data-ru="Лаунчер в стиле Liquid Glass для Android TV 9+">Liquid Glass launcher for Android TV 9+</p>
+              <span class="product-meta" data-ru="Android TV 9+, лаунчер">Android TV 9+ launcher</span>
+            </div>
+            <div class="product-actions">
+              <a class="apple-button product-get" href="https://github.com/LipNip/flow-tv-launcher/releases/download/v1.0.0/FlowTvLauncher-v1.0.0.apk" target="_blank" rel="noopener noreferrer" data-ru="Скачать APK">Download APK</a>
+              <a class="apple-button secondary product-get" href="https://github.com/LipNip/flow-tv-launcher" target="_blank" rel="noopener noreferrer" data-ru="Код на GitHub">GitHub</a>
+            </div>
+            <span class="row-chevron" aria-hidden="true">›</span>
+            <div class="product-detail" hidden>
+              <div class="detail-head">
+                <div class="icon-shadow">
+                  <div class="product-icon" data-corner=".235"><img class="flow-icon" src="./flow444.jpeg" width="1024" height="1024" alt=""></div>
+                </div>
+                <div>
+                  <h2>Flow TV Launcher</h2>
+                  <p data-ru="Лаунчер в стиле Liquid Glass для Android TV 9+">Liquid Glass launcher for Android TV 9+</p>
+                  <div class="product-actions">
+                    <a class="apple-button product-get" href="https://github.com/LipNip/flow-tv-launcher/releases/download/v1.0.0/FlowTvLauncher-v1.0.0.apk" target="_blank" rel="noopener noreferrer" data-ru="Скачать APK">Download APK</a>
+                    <a class="apple-button secondary product-get" href="https://github.com/LipNip/flow-tv-launcher" target="_blank" rel="noopener noreferrer" data-ru="Код на GitHub">GitHub</a>
+                  </div>
+                </div>
+              </div>
+              <div class="detail-shot">
+                <img src="./flowtv-home.png" width="1920" height="1080" loading="lazy" alt="Flow TV Launcher" decoding="async">
+              </div>
+              <div class="detail-copy">
+                <h3 data-ru="Новый интерфейс для ТВ">TV interface reimagined</h3>
+                <p class="description" data-ru="Лёгкий лаунчер без рекламы в стиле Apple TV. Живые каналы Flow TV, датчики Home Assistant и поддержка TizenTube Cobalt.">Ad-free Apple TV-style launcher for Android TV. Live Flow TV channels, Home Assistant climate, and TizenTube Cobalt support.</p>
+                <dl class="specs">
+                  <div><dt data-ru="Движок">Engine</dt><dd>Kotlin &amp; Media3</dd></div>
+                  <div><dt data-ru="Платформы">Platforms</dt><dd>Android TV 9+</dd></div>
+                  <div><dt data-ru="Пакет">Package</dt><dd>13.8 MB APK (MIT)</dd></div>
+                </dl>
+                <button type="button" class="more" aria-controls="updates"><span data-ru="Обновления проекта">Project updates</span> <span aria-hidden="true">›</span></button>
+              </div>
+            </div>
+          </article>
+        </div>
+        <p class="apps-empty" hidden data-ru="Ничего не найдено.">No matching apps found.</p>
+      </div>
     </section>
     <section id="updates" role="tabpanel" aria-label="Updates" data-ru-label="Новости" hidden>
-      <div class="changelog">
-        <h2 data-ru="Что нового">What’s new</h2>
-        <article class="release" id="latest">
-          <div class="release-meta">
-            <span data-ru="Последнее обновление">Latest update</span>
-            <time datetime="2026-12-18" data-ru="18 декабря 2026 г.">December 18, 2026</time>
-          </div>
-          <h3 data-ru="Discord Phoenix и три темы">Discord Phoenix and three themes</h3>
-          <ul>
-            <li data-ru="На вкладке «Приложения» можно рассмотреть интерфейс Discord Phoenix в полном размере.">Open Apps to see a full-size preview of Discord Phoenix.</li>
-            <li data-ru="Выберите Dark, Light или Ink. Цвет акцента меняется вместе с темой.">Choose Dark, Light or Ink. The accent color follows your theme.</li>
-          </ul>
-        </article>
-        <article class="release">
-          <div class="release-meta">
-            <span data-ru="Сайт">Website</span>
-            <time datetime="2026-12-16" data-ru="16 декабря 2026 г.">December 16, 2026</time>
-          </div>
-          <h3 data-ru="Новое имя — littlekit">Introducing littlekit</h3>
-          <ul>
-            <li data-ru="У проекта новое название, логотип и значок сайта.">The project has a new name, wordmark and favicon.</li>
-          </ul>
-        </article>
-        <article class="release">
-          <div class="release-meta">
-            <span data-ru="Версия 1.1">Version 1.1</span>
-            <time datetime="2026-12-14" data-ru="14 декабря 2026 г.">December 14, 2026</time>
-          </div>
-          <h3 data-ru="Профиль и поддержка проекта">Profile and donations</h3>
-          <ul>
-            <li data-ru="Страницу поддержки можно открыть из вкладки GitHub.">Open Donate from the GitHub tab.</li>
-            <li data-ru="Скопируйте адрес кошелька одним нажатием.">Copy a wallet address in one tap.</li>
-          </ul>
-        </article>
-        <article class="release">
-          <div class="release-meta">
-            <span data-ru="Версия 1.0">Version 1.0</span>
-            <time datetime="2026-12-14" data-ru="14 декабря 2026 г.">December 14, 2026</time>
-          </div>
-          <h3 data-ru="Новый дизайн портфолио">Portfolio redesign</h3>
-          <ul>
-            <li data-ru="Переключайте вкладки нажатием или свайпом по стеклянной панели.">Tap or swipe the glass bar to switch tabs.</li>
-            <li><span data-ru="Новые инструменты появятся в разделе">New tools will appear in</span> <button type="button" aria-controls="apps" data-ru="Приложения">Apps</button>.</li>
-          </ul>
-        </article>
+      <div class="updates-layout">
+        <div class="changelog">
+          <h2 data-ru="Что нового">What’s new</h2>
+          <p class="changelog-lead" data-ru="Последние релизы, улучшения и обновления платформы.">Latest releases, improvements, and platform updates.</p>
+          <article class="release" id="latest">
+            <div class="release-meta">
+              <span data-ru="Последнее обновление">Latest update</span>
+              <time datetime="2026-12-20" data-ru="20 декабря 2026 г.">December 20, 2026</time>
+            </div>
+            <h3 data-ru="Flow TV Launcher v1.0.0">Flow TV Launcher v1.0.0</h3>
+            <ul>
+              <li data-ru="Открытый лаунчер в стиле Liquid Glass для Android TV 9+ (APK) уже доступен во вкладке Apps.">Open-source Liquid Glass launcher for Android TV 9+ (APK) is now live in the Apps tab.</li>
+              <li data-ru="48 живых каналов Google Flow TV по HTTPS, датчики Home Assistant, Smart Pulse и поддержка TizenTube Cobalt.">48 live Google Flow TV channels over HTTPS, Home Assistant climate, Smart Pulse, and TizenTube Cobalt support.</li>
+            </ul>
+            <button type="button" class="more" aria-controls="apps"><span data-ru="Открыть Apps">Open Apps</span> <span aria-hidden="true">›</span></button>
+          </article>
+          <article class="release">
+            <div class="release-meta">
+              <span data-ru="Обновление">Update</span>
+              <time datetime="2026-12-18" data-ru="18 декабря 2026 г.">December 18, 2026</time>
+            </div>
+            <h3 data-ru="Discord Phoenix и две темы">Discord Phoenix and two themes</h3>
+            <ul>
+              <li data-ru="На вкладке «Приложения» можно рассмотреть интерфейс Discord Phoenix в полном размере.">Open Apps to see a full-size preview of Discord Phoenix.</li>
+              <li data-ru="Выберите Dark или Midnight. Цвет акцента меняется вместе с темой.">Choose Dark or Midnight. The accent color follows your theme.</li>
+            </ul>
+          </article>
+          <article class="release">
+            <div class="release-meta">
+              <span data-ru="Сайт">Website</span>
+              <time datetime="2026-12-16" data-ru="16 декабря 2026 г.">December 16, 2026</time>
+            </div>
+            <h3 data-ru="Новое имя littlekit">Introducing littlekit</h3>
+            <ul>
+              <li data-ru="У проекта новое название, логотип и значок сайта.">The project has a new name, wordmark and favicon.</li>
+            </ul>
+          </article>
+          <article class="release">
+            <div class="release-meta">
+              <span data-ru="Версия 1.1">Version 1.1</span>
+              <time datetime="2026-12-14" data-ru="14 декабря 2026 г.">December 14, 2026</time>
+            </div>
+            <h3 data-ru="Профиль и поддержка проекта">Profile and donations</h3>
+            <ul>
+              <li data-ru="Страницу поддержки можно открыть из вкладки GitHub.">Open Donate from the GitHub tab.</li>
+              <li data-ru="Скопируйте адрес кошелька одним нажатием.">Copy a wallet address in one tap.</li>
+            </ul>
+          </article>
+          <article class="release">
+            <div class="release-meta">
+              <span data-ru="Версия 1.0">Version 1.0</span>
+              <time datetime="2026-12-14" data-ru="14 декабря 2026 г.">December 14, 2026</time>
+            </div>
+            <h3 data-ru="Новый дизайн портфолио">Portfolio redesign</h3>
+            <ul>
+              <li data-ru="Переключайте вкладки нажатием или свайпом по стеклянной панели.">Tap or swipe the glass bar to switch tabs.</li>
+              <li><span data-ru="Новые инструменты появятся в разделе">New tools will appear in</span> <button type="button" aria-controls="apps" data-ru="Приложения">Apps</button>.</li>
+            </ul>
+          </article>
+        </div>
+        <div class="mascot" aria-hidden="true">
+          <svg viewBox="0 0 200 200" fill="none">
+            <rect x="14" y="14" width="172" height="172" rx="52" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+            <rect x="58" y="84" width="22" height="28" rx="11" fill="var(--accent)"/>
+            <rect x="120" y="84" width="22" height="28" rx="11" fill="var(--accent)"/>
+            <path d="M84 128C92 137 108 137 116 128" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"/>
+          </svg>
+        </div>
       </div>
     </section>
     <section id="github" role="tabpanel" aria-label="GitHub" hidden>
       <div class="profile">
-        <img class="avatar" src="./avatar.jpeg" width="210" height="210" alt="" loading="lazy" decoding="async">
-        <h2>@homp666</h2>
-        <p data-ru="Я разрабатываю программы с открытым кодом на Python и JavaScript.">I develop open-source software in Python and JavaScript.</p>
-        <div class="profile-links">
-          <a href="https://github.com/homp666" target="_blank" rel="noopener noreferrer">
-            <span data-ru="Профиль">GitHub profile</span> <span aria-hidden="true">›</span>
-          </a>
-          <a href="https://github.com/homp666/homp666.github.io" target="_blank" rel="noopener noreferrer">
-            <span data-ru="Код сайта">Source code</span> <span aria-hidden="true">›</span>
-          </a>
-          <a href="./donate.html" target="_blank" rel="noopener noreferrer">
-            <span data-ru="Поддержать">Donate</span> <span aria-hidden="true">›</span>
-          </a>
+        <div class="profile-info">
+          <h2>@homp666</h2>
+          <p data-ru="Я разрабатываю программы с открытым кодом на Rust, Python и JavaScript.">I develop open-source software in Rust, Python, and JavaScript.</p>
+          <div class="profile-links">
+            <a class="apple-button" href="https://github.com/homp666" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 15 15" aria-hidden="true"><path d="M7.49933 0.25C3.49635 0.25 0.25 3.49593 0.25 7.50024C0.25 10.703 2.32715 13.4206 5.2081 14.3797C5.57084 14.446 5.70302 14.2222 5.70302 14.0299C5.70302 13.8576 5.69679 13.4019 5.69323 12.797C3.67661 13.235 3.25112 11.825 3.25112 11.825C2.92132 10.9874 2.44599 10.7644 2.44599 10.7644C1.78773 10.3149 2.49584 10.3238 2.49584 10.3238C3.22353 10.375 3.60629 11.0711 3.60629 11.0711C4.25298 12.1788 5.30335 11.8588 5.71638 11.6732C5.78225 11.205 5.96962 10.8854 6.17658 10.7043C4.56675 10.5209 2.87415 9.89918 2.87415 7.12104C2.87415 6.32925 3.15677 5.68257 3.62053 5.17563C3.54576 4.99226 3.29697 4.25521 3.69174 3.25691C3.69174 3.25691 4.30015 3.06196 5.68522 3.99973C6.26337 3.83906 6.8838 3.75895 7.50022 3.75583C8.1162 3.75895 8.73619 3.83906 9.31523 3.99973C10.6994 3.06196 11.3069 3.25691 11.3069 3.25691C11.7026 4.25521 11.4538 4.99226 11.3795 5.17563C11.8441 5.68257 12.1245 6.32925 12.1245 7.12104C12.1245 9.9063 10.4292 10.5192 8.81452 10.6985C9.07444 10.9224 9.30633 11.3648 9.30633 12.0413C9.30633 13.0102 9.29742 13.7922 9.29742 14.0299C9.29742 14.2239 9.42828 14.4496 9.79591 14.3788C12.6746 13.4179 14.75 10.7025 14.75 7.50024C14.75 3.49593 11.5036 0.25 7.49933 0.25Z"/></svg>
+              <span data-ru="Профиль">GitHub profile</span>
+            </a>
+            <a class="apple-button secondary" href="https://github.com/homp666/homp666.github.io" target="_blank" rel="noopener noreferrer">
+              <span data-ru="Код сайта">Source code</span>
+            </a>
+            <a class="apple-button secondary" href="./donate.html" target="_blank" rel="noopener noreferrer">
+              <span data-ru="Поддержать">Donate</span>
+            </a>
+          </div>
         </div>
+        <img class="avatar" src="./avatar.jpeg" width="300" height="300" alt="" loading="lazy" decoding="async">
       </div>
     </section>
   </main>
+  <div class="app-shade" aria-hidden="true"></div>
+  <div class="app-sheet" role="dialog" aria-modal="true" aria-label="App details" hidden>
+    <div class="app-sheet-inner">
+      <div class="app-sheet-bar">
+        <button type="button" class="app-back">
+          <span aria-hidden="true">‹</span>
+          <span data-ru="Назад к Apps">Back to Apps</span>
+        </button>
+      </div>
+      <div class="app-sheet-body"></div>
+    </div>
+  </div>
   <dialog id="viewer" aria-label="Discord Phoenix">
     <button type="button" class="close" aria-label="Close" data-ru-label="Закрыть" autofocus><span aria-hidden="true"></span></button>
-    <img width="1262" height="800" alt="Discord Phoenix">
+    <img width="1148" height="717" alt="Discord Phoenix">
   </dialog>
 </body>
 </html>

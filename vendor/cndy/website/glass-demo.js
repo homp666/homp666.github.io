@@ -130,7 +130,9 @@ export function mountDemo(stage, panels, render, open) {
       try {
         tabs = createLiquidTabs({
           host, labels, label, selected, tabWidth, height, theme, resolution, backdrop,
-          accentColor, frost: .18, contourOpacity: .16,
+          accentColor,
+          frost: theme === 'light' ? .85 : .18,
+          contourOpacity: theme === 'light' ? .28 : .16,
           drawIcon,
           onSelect(index) {
             if (pointer == null) commit(index)
