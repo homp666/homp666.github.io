@@ -232,28 +232,3 @@ sheetBody.addEventListener('click', event => {
   const idx = panels.findIndex(p => p.id === 'updates')
   if (idx !== -1) nav.select(idx)
 })
-
-// Live search filter in Apps tab
-const searchInput = document.getElementById('apps-search-input')
-const appCards = [...document.querySelectorAll('.apps-list .product-card')]
-const emptyState = document.querySelector('.apps-empty')
-function syncSearchPlaceholder() {
-  if (!searchInput) return
-  if (!searchInput.dataset.enPlaceholder) searchInput.dataset.enPlaceholder = searchInput.getAttribute('placeholder')
-  searchInput.placeholder = document.documentElement.lang === 'ru'
-    ? searchInput.dataset.ruPlaceholder
-    : searchInput.dataset.enPlaceholder
-}
-document.addEventListener('languagechange', syncSearchPlaceholder)
-syncSearchPlaceholder()
-searchInput?.addEventListener('input', () => {
-  const q = searchInput.value.trim().toLowerCase()
-  let visible = 0
-  for (const card of appCards) {
-    const text = (card.dataset.search + ' ' + card.textContent).toLowerCase()
-    const match = !q || text.includes(q)
-    card.hidden = !match
-    if (match) visible++
-  }
-  if (emptyState) emptyState.hidden = visible > 0
-})
