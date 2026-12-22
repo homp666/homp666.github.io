@@ -189,7 +189,34 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 .footer-links a { color: inherit; }
 .credits .settings { justify-self: end; }
 #apps, #updates, #github { display: grid; grid-template-columns: minmax(0,1fr); justify-items: center; }
-#github { align-items: center; }
+#github {
+  --profile-width: min(100%, 61rem);
+  align-content: center;
+  gap: clamp(2rem, 6vh, 4rem);
+}
+.repo {
+  width: var(--profile-width);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.4rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: 1.75rem;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 68%), #ffffff08;
+  border: 1px solid var(--divider);
+}
+.repo h3 { font-size: 1.55rem; letter-spacing: -.03em; }
+.repo p { margin-top: .25rem; color: var(--secondary); text-wrap: pretty; }
+.repo img { border-radius: 23%; }
+@media (max-width: 760px) {
+  .repo { grid-template-columns: auto 1fr; gap: .9rem; align-items: start; }
+  .repo img { width: 48px; height: auto; }
+  .repo a { grid-column: 2; justify-self: start; }
+}
+@media (max-width: 375px) {
+  .repo { grid-template-columns: 1fr; }
+  .repo a { grid-column: 1; }
+}
 #apps { align-items: start; }
 .apps-store {
   width: min(100%, 880px);
@@ -505,17 +532,18 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   .mascot svg { width: clamp(7.5rem, 28vw, 10.5rem); }
 }
 .profile {
-  width: min(100%, 1160px);
+  width: var(--profile-width);
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) auto;
   align-items: center;
   gap: clamp(2.5rem, 6vw, 6rem);
   text-align: left;
 }
-.profile p { max-width: 24em; }
+.profile .bio-note { margin-top: .2rem; color: var(--muted); }
 .avatar {
   display: block;
-  width: clamp(180px, 21vw, 290px);
+  width: clamp(180px, 20vw, 260px);
+  box-shadow: 0 0 0 1px var(--divider), 0 16px 48px #0003;
   height: auto;
   aspect-ratio: 1;
   margin: 0;
@@ -556,7 +584,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   .identity::before { inset: -40% -64%; }
   .identity h1 { width: min(68vw, 20rem); }
   .identity p { max-width: 19em; }
-  .avatar { width: clamp(128px, 20vh, 180px); }
+  .avatar { width: clamp(104px, 16vh, 150px); }
 }
 @media (max-width: 550px) {
   .credits { grid-template-columns: 1fr; justify-items: center; gap: 0; }
