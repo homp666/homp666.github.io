@@ -7,10 +7,26 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let current = panels.find(panel => !panel.hidden)
 let entrance
 
+// Keep one set of cards, details and event handlers across tabs.
+const featured = document.querySelector('.featured')
+const catalog = document.querySelector('.apps-store')
+const grid = document.querySelector('.apps-list')
+const profile = document.querySelector('.profile')
+
 function show(panel) {
   if (current === panel) return
   entrance?.cancel()
   current.hidden = true
+  if (panel.id === 'home') {
+    panel.querySelector('.hero').after(featured)
+    featured.append(grid)
+    panel.append(profile)
+  } else if (panel.id === 'apps') {
+    catalog.append(grid)
+  } else if (panel.id === 'github') {
+    featured.append(grid)
+    panel.append(profile, featured)
+  }
   panel.hidden = false
   current = panel
   window.scrollTo({ top: 0, behavior: 'instant' })
@@ -231,29 +247,4 @@ sheetBody.addEventListener('click', event => {
   closeSheet()
   const idx = panels.findIndex(p => p.id === 'updates')
   if (idx !== -1) nav.select(idx)
-})
-
-// Live search filter in Apps tab
-const searchInput = document.getElementById('apps-search-input')
-const appCards = [...document.querySelectorAll('.apps-list .product-card')]
-const emptyState = document.querySelector('.apps-empty')
-function syncSearchPlaceholder() {
-  if (!searchInput) return
-  if (!searchInput.dataset.enPlaceholder) searchInput.dataset.enPlaceholder = searchInput.getAttribute('placeholder')
-  searchInput.placeholder = document.documentElement.lang === 'ru'
-    ? searchInput.dataset.ruPlaceholder
-    : searchInput.dataset.enPlaceholder
-}
-document.addEventListener('languagechange', syncSearchPlaceholder)
-syncSearchPlaceholder()
-searchInput?.addEventListener('input', () => {
-  const q = searchInput.value.trim().toLowerCase()
-  let visible = 0
-  for (const card of appCards) {
-    const text = (card.dataset.search + ' ' + card.textContent).toLowerCase()
-    const match = !q || text.includes(q)
-    card.hidden = !match
-    if (match) visible++
-  }
-  if (emptyState) emptyState.hidden = visible > 0
 })
