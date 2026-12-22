@@ -8,7 +8,7 @@
 }
 main { overflow: clip; }
 main > [role="tabpanel"] {
-  padding: var(--before) var(--gutter) 2rem;
+  padding: var(--before) var(--gutter) var(--after);
 }
 svg { display: block; width: 100%; fill: currentColor; }
 nav {
@@ -175,10 +175,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   .rust p { max-width: 36ch; text-wrap: balance; }
 }
 .credits {
-  width: min(calc(100% - 2 * var(--gutter)), 1120px);
-  margin-inline: auto;
   border-top: 1px solid rgba(255,255,255,.08);
-  padding-bottom: var(--after);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -195,7 +192,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 #github { gap: 2rem; }
 #apps { align-items: start; }
 .apps-store {
-  width: min(100%, 1120px);
+  width: min(100%, 880px);
 }
 .featured h2, .apps-header h2 {
   font-size: clamp(2.25rem, 3.8vw, 3.25rem);
@@ -214,6 +211,32 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 @media (max-width: 800px) {
   .apps-list { grid-template-columns: minmax(0, 1fr); }
 }
+.apps-store .apps-list { display: block; }
+.apps-store .preview { display: none; }
+.apps-store .product-card {
+  grid-template-rows: auto;
+  border: none;
+  border-radius: 0;
+  padding-block: 1.5rem;
+}
+.apps-store .product-card + .product-card { border-top: 1px solid var(--divider); }
+.apps-store .product-card:not(:hover) { background: transparent; }
+@media (min-width: 760px) {
+  .apps-store .product-card { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .apps-store .product-actions { grid-column: 3; align-self: center; }
+}
+.repo-links { width: min(100%, 1120px); }
+.repo-links h2 { margin-bottom: 1rem; letter-spacing: -.025em; }
+.repo-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.15rem 0;
+  border-top: 1px solid var(--divider);
+  color: var(--ink);
+  font-size: var(--text-size);
+}
+.repo-links a:hover, .repo-links a:active, .repo-links [aria-hidden] { color: var(--link); }
 .preview, .release img {
   display: block;
   width: 100%;

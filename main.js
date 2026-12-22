@@ -11,22 +11,13 @@ let entrance
 const featured = document.querySelector('.featured')
 const catalog = document.querySelector('.apps-store')
 const grid = document.querySelector('.apps-list')
-const profile = document.querySelector('.profile')
 
 function show(panel) {
   if (current === panel) return
   entrance?.cancel()
   current.hidden = true
-  if (panel.id === 'home') {
-    panel.querySelector('.hero').after(featured)
-    featured.append(grid)
-    panel.append(profile)
-  } else if (panel.id === 'apps') {
-    catalog.append(grid)
-  } else if (panel.id === 'github') {
-    featured.append(grid)
-    panel.append(profile, featured)
-  }
+  if (panel.id === 'home') featured.append(grid)
+  if (panel.id === 'apps') catalog.append(grid)
   panel.hidden = false
   current = panel
   window.scrollTo({ top: 0, behavior: 'instant' })
