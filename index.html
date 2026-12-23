@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="./vendor/cndy/src/glass/styles.css">
   <link rel="stylesheet" href="./typography.css?v=25">
   <link rel="stylesheet" href="./style.css?v=78">
-  <script type="module" src="./main.js?v=57"></script>
+  <script type="module" src="./main.js?v=58"></script>
 </head>
 <body id="top">
   <nav aria-label="Main" data-ru-label="Навигация">
@@ -278,10 +278,10 @@
     <fieldset class="moon-controls">
       <legend>Live2D · Moon Rabbit</legend>
       <a href="https://booth.pm/en/items/5905149" target="_blank" rel="noopener">チャイナ風女の子 ↗ · 月並のこ</a>
-      <p data-ru="ZIP хранится только в этом браузере.">The ZIP stays in this browser.</p>
+      <button type="button" hidden id="moon-toggle"></button>
+      <p data-ru="Свой ZIP можно выбрать по желанию. Он останется в браузере.">Optional ZIP imports stay in this browser.</p>
       <input type="file" hidden id="moon-file" accept=".zip">
       <button type="button" id="moon-import" data-ru="Выбрать ZIP">Choose ZIP</button>
-      <button type="button" hidden id="moon-toggle"></button>
       <button type="button" hidden id="moon-remove" data-ru="Удалить">Remove</button>
       <p role="status"></p>
     </fieldset>

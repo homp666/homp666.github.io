@@ -1,4 +1,4 @@
-// Only local object URLs reach Cubism. Never load paths supplied by the manifest.
+// The built-in model uses same-origin assets. Optional ZIP imports stay local.
 const $ = id => document.getElementById('moon-' + id)
 const root = document.getElementById('moon')
 const language = (en, ru) => document.documentElement.lang === 'ru' ? ru : en
@@ -10,10 +10,11 @@ const script = name => new Promise((resolve, reject) => {
   document.head.append(tag)
 })
 let libraries
-async function render(file, reduced) {
+let zipLibrary
+async function localAssets(file, urls) {
   if (file.size > 65000000) throw Error('ZIP size')
-  libraries ??= Promise.all([script('zip'), script('core.min'), script('pixi')]).then(() => script('display'))
-  await libraries
+  zipLibrary ??= script('zip')
+  await zipLibrary
   const names = ['003.model3.json', '003.moc3', 'textures/texture_00.png', '003.physics3.json',
     'ParamEyaStar.exp3.json', 'ParamTere.exp3.json', 'ParamBrow.exp3.json']
   let total = 0
@@ -25,39 +26,48 @@ async function render(file, reduced) {
       return true
     }
   })
-  const urls = []
   function url(blob) {
     const src = URL.createObjectURL(blob)
     urls.push(src)
     return src
   }
   const asset = name => url(new Blob([entries[name]]))
+  if (!names.slice(0, 4).every(name => entries[name])) throw Error('Expected Moon Rabbit 003')
+  const png = entries[names[2]]
+  const size = new DataView(png.buffer, png.byteOffset)
+  if (size.getUint32(16) > 8192 || size.getUint32(20) > 8192) throw Error('Texture size')
+  const image = await createImageBitmap(new Blob([png], { type: 'image/png' }), { resizeWidth: 2048, resizeQuality: 'high' })
+  const canvas = document.createElement('canvas')
+  canvas.width = image.width
+  canvas.height = image.height
+  canvas.getContext('2d').drawImage(image, 0, 0)
+  image.close()
+  const texture = await new Promise(resolve => canvas.toBlob(resolve))
+  return {
+    Moc: asset(names[1]), Textures: [url(texture)], Physics: asset(names[3]),
+    Expressions: names.slice(4).filter(name => entries[name]).map(name => ({ Name: name, File: asset(name) }))
+  }
+}
+
+async function render(file, reduced) {
+  libraries ??= Promise.all([script('core.min'), script('pixi')]).then(() => script('display'))
+  await libraries
+  const urls = []
   const app = new PIXI.Application({ width: 600, height: 600, backgroundAlpha: 0, autoStart: false })
   function dispose() {
     app.destroy(true, { children: true, texture: true, baseTexture: true })
     urls.forEach(src => URL.revokeObjectURL(src))
   }
   try {
-    if (!names.slice(0, 4).every(name => entries[name])) throw Error('Expected Moon Rabbit 003')
-    const png = entries[names[2]]
-    const size = new DataView(png.buffer, png.byteOffset)
-    if (size.getUint32(16) > 8192 || size.getUint32(20) > 8192) throw Error('Texture size')
-    const image = await createImageBitmap(new Blob([png], { type: 'image/png' }), { resizeWidth: 2048, resizeQuality: 'high' })
-    const canvas = document.createElement('canvas')
-    canvas.width = image.width
-    canvas.height = image.height
-    canvas.getContext('2d').drawImage(image, 0, 0)
-    image.close()
-    const texture = await new Promise(resolve => canvas.toBlob(resolve))
     const settings = new PIXI.live2d.Cubism4ModelSettings({
-      url: location.href, Version: 3,
-      FileReferences: {
-        Moc: asset(names[1]), Textures: [url(texture)], Physics: asset(names[3]),
-        Expressions: names.slice(4).filter(name => entries[name]).map(name => ({ Name: name, File: asset(name) }))
+      url: new URL('./vendor/moon/model/003.model3.json', location.href).href, Version: 3,
+      FileReferences: file ? await localAssets(file, urls) : {
+        Moc: '003.moc3', Textures: ['texture.png'], Physics: '003.physics3.json',
+        Expressions: ['ParamEyaStar', 'ParamTere', 'ParamBrow'].map(Name => ({ Name, File: Name + '.exp3.json' }))
       },
       Groups: [{ Target: 'Parameter', Name: 'EyeBlink', Ids: ['ParamEyeLOpen', 'ParamEyeROpen'] }]
     })
-    settings.resolveURL = src => {
+    if (file) settings.resolveURL = src => {
       if (!urls.includes(src)) throw Error('Unknown model asset')
       return src
     }
@@ -122,7 +132,7 @@ function storage(action, value) {
   })
 }
 
-export function setupMoon(navigate, reduced) {
+export async function setupMoon(navigate, reduced) {
   if (!$('file')) return
   const status = document.querySelector('.moon-controls [role=status]')
   let dispose, saved = false
@@ -141,8 +151,8 @@ export function setupMoon(navigate, reduced) {
     $('menu').hidden = !open
   }
   function refresh() {
-    $('toggle').hidden = !dispose && !saved
-    $('remove').hidden = !dispose && !saved
+    $('toggle').hidden = false
+    $('remove').hidden = !saved
     $('toggle').textContent = root.hidden ? language('Show', 'Показать') : language('Hide', 'Скрыть')
   }
   function visible(show) {
@@ -156,8 +166,8 @@ export function setupMoon(navigate, reduced) {
     $('import').disabled = $('toggle').disabled = $('remove').disabled = true
     status.textContent = language('Loading…', 'Загрузка…')
     try {
-      const file = input || await storage('get')
-      if (!file) throw Error('Missing ZIP')
+      const file = input || (saved && await storage('get').catch(() => null))
+      if (!input) saved = Boolean(file)
       const cleanup = await render(file, reduced)
       dispose?.()
       dispose = cleanup
@@ -173,7 +183,7 @@ export function setupMoon(navigate, reduced) {
       }
     } catch (error) {
       console.error(error)
-      status.textContent = language('Check the Moon Rabbit 003 ZIP and WebGL support.', 'Проверьте ZIP Moon Rabbit 003 и поддержку WebGL.')
+      status.textContent = !input && !saved ? language('Check your connection and WebGL support.', 'Проверьте подключение и поддержку WebGL.') : language('Check the Moon Rabbit 003 ZIP and WebGL support.', 'Проверьте ZIP Moon Rabbit 003 и поддержку WebGL.')
     } finally {
       $('import').disabled = $('toggle').disabled = $('remove').disabled = false
       refresh()
@@ -189,13 +199,14 @@ export function setupMoon(navigate, reduced) {
   $('remove').onclick = async () => {
     try {
       await storage('delete')
-      localStorage.removeItem('moon-visible')
+      const showDefault = !root.hidden
       saved = false
       root.hidden = true
       dispose?.()
       dispose = null
       status.textContent = ''
-      refresh()
+      if (showDefault) await start()
+      else refresh()
     } catch { status.textContent = language('Could not remove ZIP.', 'Не удалось удалить ZIP.') }
   }
   $('toggle').onclick = () => dispose ? visible(root.hidden) : start()
@@ -214,8 +225,13 @@ export function setupMoon(navigate, reduced) {
   document.addEventListener('languagechange', refresh)
   try {
     const state = localStorage.getItem('moon-visible')
-    saved = state !== null
+    if (state !== null) {
+      $('import').disabled = true
+      saved = Boolean(await storage('get').catch(() => null))
+      $('import').disabled = false
+    }
     refresh()
-    if (state === 'true') start()
+    if (state === 'false') return
   } catch {}
+  start()
 }
