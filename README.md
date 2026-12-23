@@ -6,7 +6,7 @@ Open-source apps and AI tools for the web and Windows. Created by [homp666](http
 
 Serve the repository root over HTTP for a local preview. The Apps screen features Discord Phoenix with a full-size interface preview. Home includes a Rust overview and the site source.
 
-The welcome dialog and Settings save language and theme on this device. Dark and Light use separate phone and desktop wallpapers. Ink uses a plain background. Each theme defines its own accent.
+The welcome dialog and Settings save language and theme on this device. Midnight and Dark use green and blue wave wallpapers. Each theme defines its own accent.
 
 The tab bar uses [Liquid Glass Surfaces](./vendor/liquid-glass-surfaces/README.md). The dialogs use [Liquid Glass](./vendor/millkivey-liquid-glass/LICENSE).
 

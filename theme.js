@@ -2,13 +2,13 @@
 (() => {
   const root = document.documentElement;
   const key = 'littlekit-preferences';
-  const themes = { light: '#f4f8fd', dark: '#151d29' };
-  const defaults = { language: 'en', theme: 'dark', weather: 'off' };
+  const themes = { midnight: '#1b222c', dark: '#151d29' };
+  const defaults = { language: 'en', theme: 'midnight', weather: 'off' };
   function read() {
     try {
       const value = JSON.parse(localStorage.getItem(key));
       if (!['en','ru'].includes(value?.language)) return;
-      const theme = value.theme === 'light' ? 'light' : 'dark';
+      const theme = value.theme === 'dark' ? 'dark' : 'midnight';
       const weather = ['off', 'sakura', 'rain'].includes(value.weather)
         ? value.weather : value.petals === 'on' ? 'sakura' : 'off';
       return { language: value.language, theme, weather };
@@ -76,7 +76,7 @@
         <fieldset>
           <legend data-ru="Тема">Theme</legend>
           <div class="segments">
-            <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+            <label><input type="radio" name="theme" value="midnight"><span>Midnight</span></label>
             <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
           </div>
         </fieldset>

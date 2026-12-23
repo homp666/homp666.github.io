@@ -1,4 +1,4 @@
-import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=2'
+import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=3'
 import { getSvgPath } from './vendor/liquid-glass-surfaces/src/index.js'
 
 import { setupRain } from './rain.js'
@@ -7,14 +7,16 @@ const panels = [...document.querySelectorAll('main > [role="tabpanel"]')]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let current = panels.find(panel => !panel.hidden)
 let entrance
+const positions = new WeakMap()
 
 function show(panel) {
   if (current === panel) return
   entrance?.cancel()
+  positions.set(current, window.scrollY)
   current.hidden = true
   panel.hidden = false
   current = panel
-  window.scrollTo({ top: 0, behavior: 'instant' })
+  window.scrollTo({ top: positions.get(panel) || 0, behavior: 'instant' })
   const frames = reduced.matches
     ? [{ opacity: .5 }, { opacity: 1 }]
     : [{ opacity: 0, transform: 'translateY(6px)' },
@@ -27,6 +29,7 @@ function show(panel) {
 const nav = mountDemo(document.querySelector('.glass-stage'), panels, show)
 for (const button of document.querySelectorAll('main button[aria-controls]:not([aria-haspopup])')) {
   const index = panels.findIndex(panel => panel.id === button.getAttribute('aria-controls'))
+  if (index < 0 || button.closest('.product-detail')) continue
   button.addEventListener('click', () => {
     nav.select(index)
     document.querySelectorAll('nav [role="tab"]')[index].focus({ preventScroll: true })
@@ -147,11 +150,13 @@ function startAnim() {
 
 function finishClose() {
   sheet.hidden = true
+  document.querySelector('main').inert = false
+  document.querySelector('nav').inert = false
   shade.style.pointerEvents = 'none'
   if (activeCard && activeDetail) {
     activeDetail.hidden = true
     activeCard.append(activeDetail)
-    activeCard.focus({ preventScroll: true })
+    activeCard.querySelector('.details').focus({ preventScroll: true })
   }
   activeCard = null
   activeDetail = null
@@ -171,6 +176,9 @@ function openCard(card) {
   sheetBody.append(detail)
   sheetInner.scrollTop = 0
   sheet.hidden = false
+  document.querySelector('main').inert = true
+  document.querySelector('nav').inert = true
+  sheet.setAttribute('aria-label', detail.querySelector('h2').textContent)
   shade.style.pointerEvents = 'auto'
 
   if (reduced.matches) {
@@ -204,19 +212,12 @@ document.querySelectorAll('.product-card').forEach(card => {
     if (event.target.closest('a')) return
     openCard(card)
   })
-  card.addEventListener('keydown', event => {
-    if (event.target !== card) return
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      openCard(card)
-    }
-  })
 })
 
 backBtn.addEventListener('click', closeSheet)
 shade.addEventListener('click', closeSheet)
 window.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && activeCard) closeSheet()
+  if (event.key === 'Escape' && activeCard && !viewer.open) closeSheet()
 })
 window.addEventListener('resize', () => {
   if (activeCard && wide.to === 1) {
@@ -229,9 +230,68 @@ window.addEventListener('resize', () => {
 sheetBody.addEventListener('click', event => {
   const btn = event.target.closest('button[aria-controls="updates"]')
   if (!btn) return
-  closeSheet()
+  finishClose()
+  shade.style.opacity = '0'
   const idx = panels.findIndex(p => p.id === 'updates')
-  if (idx !== -1) nav.select(idx)
+  if (idx !== -1) {
+    positions.delete(panels[idx])
+    document.querySelector('.filters button').click()
+    nav.select(idx)
+    document.querySelector('#tab-updates').focus({ preventScroll: true })
+  }
 })
 
 setupRain(reduced)
+
+sheetBody.addEventListener('click', event => {
+  const preview = event.target.closest('.detail-shot')
+  if (!preview) return
+  const img = preview.querySelector('img')
+  full.src = img.src
+  full.alt = img.alt
+  full.width = img.naturalWidth || img.width
+  full.height = img.naturalHeight || img.height
+  viewer.setAttribute('aria-label', img.alt)
+  viewer.showModal()
+  viewer.scrollTo(0, 0)
+})
+
+function choose(group, action) {
+  const buttons = document.querySelectorAll(group + ' button')
+  for (const button of buttons) button.addEventListener('click', () => {
+    for (const item of buttons) item.setAttribute('aria-pressed', String(item === button))
+    action(button)
+    nav.refresh()
+  })
+}
+choose('.filters', button => {
+  const filter = button.dataset.filter
+  for (const release of document.querySelectorAll('.release')) {
+    release.hidden = filter !== 'all' && release.dataset.section !== filter
+  }
+})
+choose('.tool-picker', button => {
+  for (const note of document.querySelectorAll('.tool-notes > div')) {
+    note.hidden = note.id !== button.getAttribute('aria-controls')
+  }
+})
+
+const command = document.querySelector('.clone code')
+const status = document.querySelector('.repo [role=status]')
+let feedbackTimer
+document.querySelector('.clone button').onclick = async () => {
+  const ru = document.documentElement.lang === 'ru'
+  try {
+    await navigator.clipboard.writeText(command.textContent)
+    status.textContent = ru ? 'Скопировано' : 'Command copied'
+  } catch {
+    const range = document.createRange()
+    range.selectNodeContents(command)
+    const selection = window.getSelection()
+    selection.removeAllRanges()
+    selection.addRange(range)
+    status.textContent = ru ? 'Скопируйте выделенную команду' : 'Copy the selected command'
+  }
+  clearTimeout(feedbackTimer)
+  feedbackTimer = setTimeout(() => { status.textContent = '' }, 3000)
+}

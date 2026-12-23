@@ -1,7 +1,9 @@
 :root {
-  --content: 61rem;
-  --bar-height: clamp(63px, 4.93vw, 76.5px);
-  --bar-width: min(85vw - 23.8px, clamp(382.5px, 30.6vw, 469.2px));
+  --content: 68rem;
+  --base-height: clamp(63px, 4.93vw, 76.5px);
+  --bar-height: max(44px, calc(var(--base-height) * .83));
+  --base-width: min(85vw - 23.8px, clamp(382.5px, 30.6vw, 469.2px));
+  --bar-width: calc(.83 * var(--base-width));
   --bar-edge: max(22px, env(safe-area-inset-top));
   --before: calc(var(--bar-height) + var(--bar-edge) + clamp(34px, 5vh, 68px));
   --after: max(32px, env(safe-area-inset-bottom));
@@ -39,6 +41,7 @@ nav {
   pointer-events: auto;
   font: 600 1rem/1.2 var(--text);
 }
+.glass-mount .liquid-tabs button { font-size: max(10.5px, 1em); }
 .plain-tabs {
   display: flex;
   background: var(--surface);
@@ -60,7 +63,7 @@ nav {
   place-items: center;
   text-align: center;
   color: var(--ink);
-  min-height: max(30rem, 100svh);
+  min-height: clamp(31rem, 69svh, 48rem);
 }
 .hero .wallpaper {
   position: absolute;
@@ -71,7 +74,7 @@ nav {
 .identity {
   position: relative;
   width: min(100%, 46rem);
-  padding-block: 2rem 4rem;
+  padding-block: 2rem 3rem;
   transition: opacity var(--tone);
 }
 /* Size the contrast layer to the content, leaving the outer wallpaper untouched. */
@@ -83,15 +86,11 @@ nav {
   pointer-events: none;
   background: radial-gradient(ellipse closest-side, #09162b96, #09162b70 45%, transparent);
 }
-[data-theme="light"] .identity::before { background: none; }
-[data-theme="light"] .identity p { text-shadow: none; }
-[data-theme="light"] .hero-actions .secondary { --tint: #ffffffdf; }
-[data-theme="light"] .app-sheet { background: var(--surface); }
 body:has(#onboarding[open]) .identity { opacity: 0; }
 .identity h1 { width: clamp(15rem, 34vw, 29rem); max-width: 78vw; margin-inline: auto; }
 .identity p {
   margin: clamp(1.25rem, 3svh, 1.875rem) auto 0;
-  max-width: 26em;
+  max-width: 24em;
   font-size: clamp(1.25rem, 2vw, 1.75rem);
   line-height: 1.34;
   letter-spacing: -.018em;
@@ -151,22 +150,32 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
     100% { transform: translate(-17vw, 106svh) rotate(440deg) rotateX(300deg); opacity: 0; }
   }
 }
-#home .rust {
+.workbench {
   display: grid;
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.15fr);
-  align-items: center;
+  grid-template-columns: 2fr 3fr;
   gap: clamp(2rem, 5vw, 5rem);
-  max-width: var(--content);
-  padding: clamp(3rem, 6vw, 5.5rem) 0;
-}
-.rust-brand {
-  display: flex;
   align-items: center;
-  gap: clamp(1.25rem, 2.5vw, 2.25rem);
+  padding-block: clamp(2rem, 5vh, 4rem);
+}
+.workbench h2 { font-size: clamp(1.8rem, 3vw, 2.7rem); }
+.tool-notes > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem; align-items: center; }
+.tool-notes svg { width: 5rem; color: var(--accent); }
+.tool-notes p { color: var(--secondary); font-size: clamp(1rem, 1.35vw, 1.18rem); }
+.tool-picker, .filters { display: flex; flex-wrap: wrap; gap: 4px; margin: 1rem 0 0; }
+:is(.tool-picker, .filters) button {
+  padding-inline: .85rem;
+  color: var(--muted);
+  min-height: 44px;
+  border-radius: 99px;
+  font-weight: 550;
+}
+:is(.tool-picker, .filters) button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
 }
 .rust-tile {
   flex: none;
-  width: clamp(6rem, 11vw, 9rem);
+  width: clamp(5rem, 8vw, 7rem);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -184,9 +193,6 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   pointer-events: none;
 }
 .rust-logo { position: absolute; width: 165%; height: 165%; max-width: none; object-fit: cover; }
-[data-theme="light"] .rust-logo { filter: invert(1) hue-rotate(180deg) saturate(1.5) brightness(1.1); }
-.rust h2, .product h2 { font-size: clamp(2.125rem, 3.4vw, 3rem); letter-spacing: -.038em; }
-.rust p { color: var(--secondary); font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.52; margin: 0 0 .5em; }
 .more, .credits a {
   display: inline-flex;
   gap: .35em;
@@ -196,10 +202,11 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 .more { font-weight: 550; font-size: 1rem; }
 .more [aria-hidden] { font-size: 1.35em; line-height: 1; margin-top: -.08em; }
 @media (max-width: 760px) {
-  #home .rust { grid-template-columns: 1fr; gap: 1.5rem; justify-items: center; text-align: center; }
-  .rust-brand { flex-direction: column; gap: 1rem; }
-  .rust-tile { width: 5.25rem; }
-  .rust p { max-width: 36ch; text-wrap: balance; }
+  .workbench { grid-template-columns: 1fr; gap: 1.5rem; }
+  .tool-notes > div { gap: 1rem; align-items: start; }
+  .tool-notes svg, .rust-tile { width: 4rem; }
+  .tool-picker, .filters { margin-left: 0; font-size: .9rem; }
+  .hero { min-height: max(27rem, 61svh); }
 }
 .credits {
   display: grid;
@@ -218,7 +225,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 #github {
   --profile-width: min(100%, var(--content));
   align-content: center;
-
+  gap: clamp(2rem, 7vh, 5rem);
 }
 #apps { align-items: start; }
 .apps-store {
@@ -231,26 +238,47 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   letter-spacing: -.038em;
 }
 .apps-list {
-  margin-top: clamp(1.25rem, 3vh, 2rem);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.75rem, 3vw, 2.5rem);
+  margin-top: clamp(1.75rem, 4vh, 3rem);
 }
 .product-card {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-content: start;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
   align-items: center;
-  gap: clamp(.95rem, 2vw, 1.5rem);
-  padding: clamp(1.15rem, 2.2vh, 1.65rem) 0;
-  border-radius: 22px;
+  border-radius: 18px;
   cursor: pointer;
   touch-action: manipulation;
-  transition: transform 180ms var(--spring), background-color 180ms ease;
+  transition: transform 180ms var(--spring);
 }
-.product-card + .product-card {
-  border-top: 1px solid var(--divider);
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
+.preview {
+  grid-column: 1 / -1;
+  width: 100%;
+  aspect-ratio: 16/10;
+  object-fit: cover;
+  border-radius: 18px;
+  margin-bottom: .4rem;
+  box-shadow: 0 10px 26px #0003;
+  transition: transform 220ms var(--spring);
 }
-@media (hover: hover) {
-  .product-card:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.product-card > .product-actions {
+  grid-column: 2;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: .4rem 1.25rem;
+}
+.product-card:has(.details:focus-visible) { outline: 2px solid var(--accent); outline-offset: 6px; }
+.product-card .details:focus-visible { outline: none; }
+@media (max-width: 490px) {
+  .product-card > .product-actions { grid-column: 1 / -1; justify-content: space-between; }
+  .clone code { font-size: .85rem; }
+}
+.product-card > .icon-shadow .product-icon { width: clamp(3.75rem, 5vw, 4.5rem); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .product-card:hover .preview { transform: translateY(-4px); }
 }
 .product-card:active { transform: scale(.99); transition-duration: 80ms; }
 .product-summary { min-width: 0; }
@@ -291,13 +319,8 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   align-items: flex-end;
   gap: .45rem;
 }
-.product-get { min-height: 36px; padding-inline: 1.15rem; font-size: .9rem; white-space: nowrap; }
-.row-chevron {
-  font-size: 1.5rem;
-  line-height: 1;
-  color: var(--muted);
-  padding-left: .15rem;
-}
+.product-get { min-height: 44px; padding-inline: 1.15rem; font-size: .9rem; white-space: nowrap; }
+
 
 
 /* Spring-morphed App Store detail sheet */
@@ -364,6 +387,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 .detail-head .product-icon { width: clamp(5.5rem, 8vw, 7rem); }
 .detail-head .product-actions { flex-direction: row; align-items: center; }
 .detail-shot {
+  cursor: zoom-in;
   border-radius: 18px;
   overflow: hidden;
   background: rgb(0 0 0 / 28%);
@@ -391,24 +415,19 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 .specs dt { color: var(--muted); }
 .specs dd { text-align: right; font-weight: 550; font-variant-numeric: tabular-nums; }
 @media (max-width: 720px) {
-  .product-card {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    padding-inline: 0;
-  }
-  .product-actions {
-    flex-wrap: wrap;
-    grid-column: 2 / -1;
-    flex-direction: row;
-    justify-content: flex-start;
-    margin-top: .35rem;
-  }
-  .row-chevron { grid-row: 1; grid-column: 3; }
+  .apps-list { grid-template-columns: 1fr; gap: 1.25rem; margin-top: 1.25rem; }
+  .preview { aspect-ratio: 16/9; margin-bottom: .15rem; }
+  .product-card { gap: .55rem .85rem; }
+  .detail-head .product-actions { flex-wrap: wrap; }
+  .detail-head .product-icon { width: 4.25rem; }
+  .detail-head { align-items: flex-start; }
+  .detail-head h2 { font-size: 1.4rem; }
   .product-detail { grid-template-columns: minmax(0, 1fr); }
 }
 #viewer { max-width: 96vw; max-height: 94dvh; background: transparent; border-radius: 16px; }
 #viewer::backdrop { background: #030407df; }
-#viewer img { display: block; width: min(96vw, 148dvh, 1148px); height: auto; border-radius: clamp(18px, 2.5vw, 32px); cursor: zoom-in; }
-#viewer.zoom img { width: auto; max-width: none; border-radius: 0; cursor: zoom-out; }
+#viewer img { display: block; width: min(96vw, 148dvh, 1920px); height: auto; border-radius: clamp(18px, 2.5vw, 32px); cursor: zoom-in; }
+#viewer.zoom img { width: max(145vw, 1148px); max-width: none; border-radius: 0; cursor: zoom-out; }
 #viewer .close {
   position: fixed;
   z-index: 1;
@@ -454,13 +473,10 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   letter-spacing: -.038em;
   text-align: left;
 }
-.changelog-lead {
-  color: var(--muted);
-  font-size: clamp(1rem, 1.25vw, 1.125rem);
-  margin-bottom: clamp(28px, 4svh, 40px);
-}
+.filters { margin-bottom: 2rem; }
+.release p { color: var(--secondary); }
 #latest .release-meta span:first-child { color: var(--link); }
-.release + .release {
+.release:not([hidden]) ~ .release:not([hidden]) {
   --gap: clamp(21px, 3.4svh, 30px);
   margin-top: var(--gap);
   padding-top: var(--gap);
@@ -503,10 +519,30 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   gap: clamp(2.5rem, 6vw, 6rem);
   text-align: left;
 }
-.profile .bio-note { margin-top: .2rem; color: var(--muted); }
+.repo { width: var(--profile-width); min-width: 0; }
+.repo h3 a { color: var(--ink); }
+.repo-links { display: flex; flex-wrap: wrap; gap: 1.5rem; margin: .5rem 0 1rem; }
+.repo-links a, .clone button { display: inline-flex; align-items: center; min-height: 44px; }
+.clone {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem 1rem;
+  justify-content: space-between;
+  padding: .75rem 1.25rem;
+  background: #0003;
+  border-radius: 16px;
+}
+.clone code { color: var(--secondary); overflow-wrap: anywhere; }
+.repo [role=status] { display: block; min-height: 1.5em; color: var(--accent); }
+html:has(.app-sheet:not([hidden])) { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .product-card:active { transform: none; }
+}
+
 .avatar {
   display: block;
-  width: clamp(180px, 20vw, 260px);
+  width: clamp(150px, 16vw, 210px);
   box-shadow: 0 0 0 1px var(--divider), 0 16px 48px #0003;
   height: auto;
   aspect-ratio: 1;
@@ -539,7 +575,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 }
 @media (max-width: 720px) and (orientation:portrait) {
   :root {
-    --bar-height: clamp(53px, 14.875vw, 65px);
+    --base-height: clamp(53px, 14.875vw, 65px);
     --bar-edge: calc(14px + env(safe-area-inset-bottom));
     --before: max(28px, env(safe-area-inset-top));
     --after: calc(var(--bar-height) + var(--bar-edge) + 30px);
@@ -559,14 +595,14 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   .hero-actions { gap: .55rem; }
   .hero-actions .apple-button { font-size: clamp(.875rem, 3.9vw, .98rem); padding-inline: .9em; }
   .profile-links { gap: .25rem 1rem; }
-  .profile-links .apple-button { margin-inline: 25%; white-space: nowrap; }
+  .profile-links .apple-button { white-space: nowrap; }
   .profile-links .apple-button { font-size: clamp(.875rem, 3.9vw, .98rem); padding-inline: 1em; min-height: 44px; }
   .identity p { font-size: 1.125rem; }
   .changelog h2 { margin-bottom: 1.5rem; }
   .release + .release { --gap: 1.25rem; }
 }
 @media (max-height: 540px) and (orientation:landscape) {
-  :root { --bar-height: 51px; --bar-edge: 8px; --before: 88px; }
+  :root { --base-height: 51px; --bar-edge: 8px; --before: 88px; }
   .hero { min-height: 100svh; }
   .identity { padding-block: .3rem; }
   .identity h1 { width: min(36vw, 12rem); }

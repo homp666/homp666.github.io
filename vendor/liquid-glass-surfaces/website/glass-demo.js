@@ -18,7 +18,7 @@ const icons = [
   Q20.3 19.6 19.8 22 Q19.4 22.8 19 22 Q18.5 19.6 16.2 19.2
   Q15.4 18.8 16.2 18.4 Q18.5 18 19 15.6 Q19.4 14.8 19.8 15.6Z
 `,
-  document.querySelector('.hero-actions a svg path').getAttribute('d')
+  document.querySelector('.profile-links a svg path').getAttribute('d')
 ].map(path => new Path2D(path))
 
 function drawIcon(ctx, index, size) {
@@ -32,15 +32,18 @@ export function mountDemo(stage, panels, show) {
   const backdrop = pageBackdrop(stage)
   let selected = 0
   const activate = index => {
+    if (host.contains(document.activeElement)) document.activeElement.blur()
     selected = index
     show(panels[index])
   }
   let tabs
   let size
   function mount() {
-    const height = Math.min(host.clientHeight, Math.floor(host.clientWidth / 4.125))
-    const tabWidth = Math.floor((host.clientWidth - height / 8) / labels.length)
-    const key = height + ':' + tabWidth
+    // Scale the original whole-pixel slots, keeping a minimum 44px touch target.
+    const rect = host.getBoundingClientRect()
+    const height = Math.max(44, Math.round(rect.height / .83) * .83)
+    const tabWidth = Math.floor((Math.round(rect.width / .83) - height / .83 / 8) / labels.length) * .83
+    const key = height + ':' + tabWidth + ':' + document.documentElement.dataset.theme
     if (!height || size === key) return
     size = key
     tabs?.destroy()
@@ -48,7 +51,7 @@ export function mountDemo(stage, panels, show) {
       tabs = createLiquidTabs({
         host, labels, drawIcon, backdrop, onSelect: activate,
         selected, height, tabWidth, resolution: 1.5, frost: 0.65,
-        theme: document.documentElement.dataset.theme, accentColor: '#0A84FF'
+        theme: 'dark', accentColor: document.documentElement.dataset.theme === 'midnight' ? '#9BE4C7' : '#A5D1FF'
       })
     } catch (error) {
       console.warn('Liquid Tabs requires WebGL2', error)
@@ -66,7 +69,7 @@ export function mountDemo(stage, panels, show) {
         list.append(button)
       })
       host.replaceChildren(list)
-      select(0)
+      select(selected)
       tabs = { select, refresh() {}, destroy: () => list.remove() }
     }
     host.querySelectorAll('[role=tab]').forEach((button, i) => {
@@ -88,7 +91,7 @@ export function mountDemo(stage, panels, show) {
   window.addEventListener('scroll', refresh, { passive: true })
   document.addEventListener('load', refresh, true)
   document.addEventListener('themechange', () => {
-    tabs.setTheme?.(document.documentElement.dataset.theme)
+    mount()
     refresh()
   })
   document.addEventListener('languagechange', refresh)
