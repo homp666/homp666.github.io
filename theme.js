@@ -124,6 +124,8 @@
       return dialog;
     }
     const settings = hasSettings ? createWindow(false) : null;
+    const moon = document.querySelector('#moon-settings');
+    if (settings && moon) settings.querySelector('form').append(moon.content.cloneNode(true));
     const welcome = hasSettings && !saved ? createWindow(true) : null;
     if (wallpaper && wallpaper.parentElement === document.body) {
       welcome.addEventListener('close', () => {

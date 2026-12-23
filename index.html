@@ -11,14 +11,14 @@
   <meta name="author" content="homp666">
   <meta name="application-name" content="littlekit">
   <meta name="theme-color" content="#121419">
-  <script src="./theme.js?v=25"></script>
+  <script src="./theme.js?v=26"></script>
   <script defer src="./vendor/millkivey-liquid-glass/liquid-glass.min.js?v=1.4.1"></script>
   <title data-ru="littlekit — Программы с открытым кодом">littlekit — Open-source software</title>
   <link rel="icon" href="./mark.svg?v=5" type="image/svg+xml">
   <link rel="stylesheet" href="./vendor/cndy/src/glass/styles.css">
   <link rel="stylesheet" href="./typography.css?v=25">
-  <link rel="stylesheet" href="./style.css?v=77">
-  <script type="module" src="./main.js?v=56"></script>
+  <link rel="stylesheet" href="./style.css?v=78">
+  <script type="module" src="./main.js?v=57"></script>
 </head>
 <body id="top">
   <nav aria-label="Main" data-ru-label="Навигация">
@@ -274,5 +274,26 @@
     <button type="button" class="close" aria-label="Close" data-ru-label="Закрыть" autofocus><span aria-hidden="true"></span></button>
     <img width="1148" height="717" alt="Discord Phoenix">
   </dialog>
+  <template id="moon-settings">
+    <fieldset class="moon-controls">
+      <legend>Live2D · Moon Rabbit</legend>
+      <a href="https://booth.pm/en/items/5905149" target="_blank" rel="noopener">チャイナ風女の子 ↗ · 月並のこ</a>
+      <p data-ru="ZIP хранится только в этом браузере.">The ZIP stays in this browser.</p>
+      <input type="file" hidden id="moon-file" accept=".zip">
+      <button type="button" id="moon-import" data-ru="Выбрать ZIP">Choose ZIP</button>
+      <button type="button" hidden id="moon-toggle"></button>
+      <button type="button" hidden id="moon-remove" data-ru="Удалить">Remove</button>
+      <p role="status"></p>
+    </fieldset>
+  </template>
+  <aside id="moon" hidden aria-label="Live2D">
+    <div id="moon-menu" hidden>
+      <button data-app-id="discord">Discord Phoenix · PC</button>
+      <button data-app-id="flowtv">Flow TV · Android TV</button>
+      <button id="moon-news" data-ru="Новости">What’s new</button>
+      <button id="moon-hide" data-ru="Скрыть">Hide</button>
+    </div>
+    <button id="moon-open" aria-controls="moon-menu" aria-expanded="false" aria-label="Quick links" data-ru-label="Быстрые ссылки"></button>
+  </aside>
 </body>
 </html>

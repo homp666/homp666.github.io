@@ -598,3 +598,20 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 
 .rain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; mask-image: linear-gradient(black 70%, transparent); }
 .segments:has(label:nth-child(3) :checked) { --position: 200%; }
+
+.moon-controls { font-size: .9rem; }
+.moon-controls p { margin-top: 4px; opacity: .85; }
+.moon-controls a { text-decoration: underline; text-underline-offset: 3px; }
+.moon-controls button { padding: 10px 14px; background: var(--selection); border-radius: 24px; margin-top: 10px; }
+#moon { position: fixed; left: 0; bottom: 0; z-index: 5; width: min(330px, 23vw, 42vh); }
+#moon-open, #moon canvas { display: block; width: 100%; aspect-ratio: 1; }
+#moon-menu { position: absolute; bottom: 100%; left: 12px; width: 212px; padding: 6px; background: var(--surface); border: 1px solid #ffffff26; border-radius: 20px; box-shadow: 0 8px 32px #0004; }
+#moon-menu button { display: block; text-align: left; width: 100%; padding: 11px 14px; border-radius: 14px; }
+#moon-menu button:is(:hover,:focus-visible) { background: #ffffff16; }
+#moon.away, body:has(.app-sheet:not([hidden])) #moon { display: none; }
+@media (max-width: 1250px) {
+  #moon { width: min(160px, 25vw); }
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  #moon { bottom: calc(var(--bar-height) + var(--bar-edge) + 6px); width: min(32vw, 145px); }
+}

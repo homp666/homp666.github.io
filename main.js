@@ -236,3 +236,12 @@ sheetBody.addEventListener('click', event => {
 })
 
 setupRain(reduced)
+
+function initMoon() {
+  import('./moon.js').then(({ setupMoon }) => setupMoon((id, appId) => {
+    nav.select(panels.findIndex(panel => panel.id === id))
+    if (appId) requestAnimationFrame(() => openCard(document.querySelector('[data-app="' + appId + '"]')))
+  }, reduced))
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initMoon)
+else initMoon()
