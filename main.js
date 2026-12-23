@@ -1,4 +1,4 @@
-import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=3'
+import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=4'
 import { getSvgPath } from './vendor/liquid-glass-surfaces/src/index.js'
 
 import { setupRain } from './rain.js'

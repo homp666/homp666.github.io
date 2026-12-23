@@ -41,8 +41,9 @@ export function mountDemo(stage, panels, show) {
   function mount() {
     // Scale the original whole-pixel slots, keeping a minimum 44px touch target.
     const rect = host.getBoundingClientRect()
-    const height = Math.max(44, Math.round(rect.height / .83) * .83)
-    const tabWidth = Math.floor((Math.round(rect.width / .83) - height / .83 / 8) / labels.length) * .83
+    const scale = Number(getComputedStyle(host).getPropertyValue('--bar-scale'))
+    const height = Math.max(44, Math.round(rect.height / scale) * scale)
+    const tabWidth = Math.floor((Math.round(rect.width / scale) - height / scale / 8) / labels.length) * scale
     const key = height + ':' + tabWidth + ':' + document.documentElement.dataset.theme
     if (!height || size === key) return
     size = key
