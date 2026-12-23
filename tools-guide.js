@@ -29,6 +29,7 @@ export function attachTools({button, dialog, t}) {
   if (!document.querySelector('dialog[open]')) greet()
   button.addEventListener('pointerenter', greet)
   function change() {
+    if (root.dataset.guide !== 'on') return document.dispatchEvent(new Event('switchguide'))
     outfit = (outfit + 1) % filters.length
     apply()
     try { localStorage.setItem('lk-outfit', String(outfit)) } catch {}
@@ -39,16 +40,11 @@ export function attachTools({button, dialog, t}) {
       const canvas = document.createElement('canvas')
       canvas.width = canvas.height = 800
       const ctx = canvas.getContext('2d')
-      if (root.dataset.guide === 'witch') {
-        const svg = button.querySelector('svg').cloneNode(true)
-        svg.setAttribute('width', '800')
-        svg.setAttribute('height', '672')
-        svg.setAttribute('fill', 'none')
-        for (const element of svg.querySelectorAll('.costume')) element.style.filter = filters[outfit]
-        const image = new Image()
-        image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg))
-        await image.decode()
-        ctx.drawImage(image, 0, 64)
+      if (root.dataset.guide !== 'on') {
+        const image = button.querySelector('img.' + root.dataset.guide)
+        canvas.width = image.naturalWidth
+        canvas.height = image.naturalHeight
+        ctx.drawImage(image, 0, 0)
       } else {
         const model = button.querySelector('iframe.rendered').contentDocument.querySelector('#live2d')
         ctx.filter = filters[outfit]
@@ -88,6 +84,7 @@ export function attachTools({button, dialog, t}) {
       ['xmark', t('Hide assistant','Скрыть помощницу'), hide]
     ]
     for (const [name, label, run] of actions) {
+      if (name === 'shirt' && root.dataset.guide !== 'on') continue
       const item = document.createElement('button')
       item.innerHTML = icons['fa_' + name]
       item.setAttribute('aria-label', label)
@@ -102,4 +99,5 @@ export function attachTools({button, dialog, t}) {
   }
   render()
   document.addEventListener('languagechange', render)
+  new MutationObserver(render).observe(root, {attributes: true, attributeFilter: ['data-guide']})
 }

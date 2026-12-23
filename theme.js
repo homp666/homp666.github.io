@@ -11,7 +11,7 @@
       const theme = value.theme === 'midnight' ? 'midnight' : 'dark';
       const weather = ['off', 'sakura', 'rain'].includes(value.weather)
         ? value.weather : value.petals === 'on' ? 'sakura' : 'off';
-      return { language: value.language, theme, weather, guide: ['off', 'witch', 'on'].includes(value.guide) ? value.guide : defaults.guide };
+      return { language: value.language, theme, weather, guide: ['off', 'witch', 'elf', 'on'].includes(value.guide) ? value.guide : defaults.guide };
     } catch { /* Storage may be disabled. */ }
   }
   function paint({language, theme, weather, guide}) {
@@ -99,7 +99,8 @@
           <legend data-ru="Помощница">Assistant</legend>
           <div class="segments">
             <label><input type="radio" name="guide" value="off"><span data-ru="Выкл.">Off</span></label>
-            <label><input type="radio" name="guide" value="witch"><span data-ru="Ведьмочка">Witch</span></label>
+            <label><input type="radio" name="guide" value="witch"><span data-ru="Ведьма">Witch</span></label>
+            <label><input type="radio" name="guide" value="elf"><span data-ru="Эльф">Elf</span></label>
             <label><input type="radio" name="guide" value="on"><span>Live2D</span></label>
           </div>
         </fieldset>
@@ -176,7 +177,7 @@
     }
     document.addEventListener('switchguide', () => {
       const choice = saved || initial;
-      saved = { ...choice, guide: choice.guide === 'witch' ? 'on' : 'witch' };
+      saved = { ...choice, guide: ({ witch: 'elf', elf: 'on' })[choice.guide] || 'witch' };
       try { localStorage.setItem(key, JSON.stringify(saved)); } catch { /* Session only. */ }
       apply(saved);
     });

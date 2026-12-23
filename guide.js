@@ -1,22 +1,13 @@
-import { attachTools } from './tools-guide.js'
+import { attachTools } from './tools-guide.js?v=2'
 
-async function witch(button, reduced) {
-  const response = await fetch('./witch.svg')
-  if (!response.ok) throw new Error('Portrait unavailable')
-  const svg = new DOMParser().parseFromString(await response.text(), 'image/svg+xml').documentElement
-  svg.setAttribute('aria-hidden', 'true')
-  button.append(svg)
-  const pupils = svg.querySelector('#pupils')
-  const head = svg.querySelector('#head')
-  function look(e) {
-    if (reduced.matches || !svg.clientWidth) return
-    const box = svg.getBoundingClientRect()
-    const x = Math.tanh((e.clientX - box.left - box.width / 2) / 320)
-    const y = Math.tanh((e.clientY - box.top - box.height / 2) / 300)
-    pupils.setAttribute('transform', 'translate(' + x * 2.2 + ' ' + y * 1.4 + ')')
-    head.setAttribute('transform', 'rotate(' + x * 3 + ' 150 158)')
-  }
-  document.addEventListener('pointermove', look, { passive: true })
+async function illustration(button, choice) {
+  const image = new Image()
+  image.alt = ''
+  image.className = choice
+  image.draggable = false
+  image.src = './vendor/guide/' + choice + '.png'
+  await image.decode()
+  button.append(image)
 }
 
 async function portrait(button, reduced) {
@@ -55,8 +46,11 @@ export function setupGuide({ select, open, reduced }) {
     if (choice !== 'on') started.delete('on')
     if (!choice || choice === 'off' || started.has(choice) || document.querySelector('.preferences[open]')) return
     started.add(choice)
-    const create = choice === 'witch' ? witch : portrait
-    create(button, reduced).catch(error => console.warn('Portrait unavailable', error))
+    const ready = choice === 'on' ? portrait(button, reduced) : illustration(button, choice)
+    ready.catch(error => {
+      started.delete(choice)
+      console.warn('Portrait unavailable', error)
+    })
   }
   new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-guide'] })
   document.addEventListener('close', sync, true)
@@ -113,7 +107,7 @@ export function setupGuide({ select, open, reduced }) {
       : [t('See what’s new', 'Что нового'), go('updates')]
     menu(t('Choose your device to check compatibility and find downloads.', 'Выберите устройство, чтобы проверить совместимость и найти загрузки.'), [
       ['Android TV', tv], ['Windows · Linux · macOS', desktop], extra,
-      [root.dataset.guide === 'witch' ? t('Switch to Arch-chan', 'Выбрать Arch-chan') : t('Switch to Witch', 'Выбрать ведьмочку'), () => {
+      [t('Switch character', 'Сменить персонажа'), () => {
         dialog.close()
         document.dispatchEvent(new Event('switchguide'))
       }],

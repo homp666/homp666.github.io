@@ -615,18 +615,14 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 }
 [data-guide]:not([data-guide="off"]) body:not(:has(dialog[open], .app-sheet:not([hidden]))) #waifu:not(.waifu-hidden) { display: grid; }
 #guide { display: grid; width: 100%; place-items: center; }
-#guide svg, #guide iframe { display: none; }
-[data-guide="witch"] #guide svg, [data-guide="on"] #guide iframe { display: block; }
-[data-guide="witch"] #guide:has(svg) span,
+#guide img, #guide iframe { display: none; }
+[data-guide="witch"] #guide .witch, [data-guide="elf"] #guide .elf,
+[data-guide="on"] #guide iframe { display: block; }
+[data-guide="witch"] #guide:has(.witch) span,
+[data-guide="elf"] #guide:has(.elf) span,
 [data-guide="on"] #guide:has(iframe.rendered) span { display: none; }
-#guide svg { fill: none; overflow: visible; }
+#guide img { width: 100%; height: auto; user-select: none; }
 #guide span { position: absolute; align-self: center; }
-@media (prefers-reduced-motion: no-preference) {
-  #eyes { transform-origin: 148px 119px; animation: blink 5.3s linear infinite; }
-  #wings { transform-origin: 150px 192px; animation: flutter 3s ease-in-out infinite alternate; }
-  @keyframes blink { 0%, 94%, 98%, 100% { transform: none; } 96% { transform: scaleY(.08); } }
-  @keyframes flutter { to { transform: scaleY(.78) translateY(4px); } }
-}
 #guide iframe { color-scheme: dark; background: transparent; border:0; pointer-events:none; width: 100%; height: auto; aspect-ratio:1; mask-image: linear-gradient(black 85%,transparent); }
 #guide span, #help .dismiss {
   display: grid;
@@ -670,7 +666,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 @media (max-width: 1300px), (max-height: 600px) {
   #waifu.waifu-active { width: clamp(104px, 12vw, 146px); left: 8px; bottom: 10px; }
   [data-guide]:not([data-guide="off"]) main > [role="tabpanel"] { padding-bottom: calc(var(--after) + 162px); }
-  #guide svg { mask-image: linear-gradient(black 89%, transparent); }
+  #guide img { mask-image: linear-gradient(black 89%, transparent); }
   #guide iframe { background: var(--surface); border-radius: 50%; mask-image: none; border: 1px solid var(--divider); }
 }
 @media (max-width: 720px) and (orientation: portrait) {
@@ -678,7 +674,8 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { #guide:active { transform: none; } }
 
-.segments:has([name="guide"]) { --count: 3; }
+.segments:has([name="guide"]) { --count: 4; }
+.segments:has(label:nth-child(4) :checked) { --position: 300%; }
 @media (max-width: 360px) {
   .segments:has([name="guide"]) span { font-size: .8rem; }
 }
@@ -708,7 +705,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 #waifu-toggle svg { width: 24px; }
 #waifu:has(#guide iframe.rendered) #guide { min-height: 0; }
 [data-guide="on"] #guide iframe { filter: var(--outfit, none); }
-#guide .costume { filter: var(--outfit, none); }
+
 @media (max-width: 1490px), (max-height: 600px), (hover: none) {
   #waifu, #waifu:hover { transform: none; }
   #waifu-tool { display: none; }

@@ -2,7 +2,7 @@ import { mountDemo } from './vendor/cndy/website/glass-demo.js?v=3'
 import { getSvgPath } from './vendor/cndy/src/index.js'
 import { samplePage } from './backdrop.js?v=2'
 
-import { setupGuide } from './guide.js'
+import { setupGuide } from './guide.js?v=2'
 import { setupRain } from './rain.js'
 
 const panels = [...document.querySelectorAll('main > [role="tabpanel"]')]
