@@ -3,7 +3,7 @@
   const root = document.documentElement;
   const key = 'littlekit-preferences';
   const themes = { dark: '#121419', midnight: '#181C23' };
-  const defaults = { language: 'en', theme: 'dark', weather: 'off', guide: 'witch' };
+  const defaults = { language: 'en', theme: 'dark', weather: 'off' };
   function read() {
     try {
       const value = JSON.parse(localStorage.getItem(key));
@@ -11,14 +11,13 @@
       const theme = value.theme === 'midnight' ? 'midnight' : 'dark';
       const weather = ['off', 'sakura', 'rain'].includes(value.weather)
         ? value.weather : value.petals === 'on' ? 'sakura' : 'off';
-      return { language: value.language, theme, weather, guide: ['off', 'witch', 'elf', 'on'].includes(value.guide) ? value.guide : defaults.guide };
+      return { language: value.language, theme, weather };
     } catch { /* Storage may be disabled. */ }
   }
-  function paint({language, theme, weather, guide}) {
+  function paint({language, theme, weather}) {
     root.lang = language;
     root.dataset.theme = theme;
     root.dataset.weather = weather;
-    root.dataset.guide = guide;
     document.querySelector('meta[name="theme-color"]').content = themes[theme];
   }
   let saved = read();
@@ -95,15 +94,6 @@
             <label><input type="radio" name="weather" value="rain"><span data-ru="Дождь">Rain</span></label>
           </div>
         </fieldset>
-        <fieldset>
-          <legend data-ru="Помощница">Assistant</legend>
-          <div class="segments">
-            <label><input type="radio" name="guide" value="off"><span data-ru="Выкл.">Off</span></label>
-            <label><input type="radio" name="guide" value="witch"><span data-ru="Ведьма">Witch</span></label>
-            <label><input type="radio" name="guide" value="elf"><span data-ru="Эльф">Elf</span></label>
-            <label><input type="radio" name="guide" value="on"><span>Live2D</span></label>
-          </div>
-        </fieldset>
         ${firstRun ? '<button type="submit" class="apple-button" data-ru="Продолжить">Continue</button>' : ''}
       </form>`;
       const form = dialog.querySelector('form');
@@ -175,12 +165,6 @@
       });
       if (changed) document.dispatchEvent(new Event('themechange'));
     }
-    document.addEventListener('switchguide', () => {
-      const choice = saved || initial;
-      saved = { ...choice, guide: ({ witch: 'elf', elf: 'on' })[choice.guide] || 'witch' };
-      try { localStorage.setItem(key, JSON.stringify(saved)); } catch { /* Session only. */ }
-      apply(saved);
-    });
     if (settings) {
       document.querySelectorAll('.settings').forEach(button => button.addEventListener('click', () => {
         apply(saved || initial);
