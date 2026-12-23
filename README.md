@@ -8,7 +8,7 @@ Serve the repository root over HTTP for a local preview. The Apps screen feature
 
 The welcome dialog and Settings save language and theme on this device. Dark and Light use separate phone and desktop wallpapers. Ink uses a plain background. Each theme defines its own accent.
 
-The tab bar uses [Liquid Glass Surfaces](./vendor/cndy/README.md). The dialogs use [Liquid Glass](./vendor/millkivey-liquid-glass/LICENSE).
+The tab bar uses [Liquid Glass Surfaces](./vendor/liquid-glass-surfaces/README.md). The dialogs use [Liquid Glass](./vendor/millkivey-liquid-glass/LICENSE).
 
 ## littlekit на русском
 

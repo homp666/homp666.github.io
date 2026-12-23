@@ -118,8 +118,6 @@
       return dialog;
     }
     const settings = hasSettings ? createWindow(false) : null;
-    const moon = document.querySelector('#moon-settings');
-    if (settings && moon) settings.querySelector('form').append(moon.content.cloneNode(true));
     const welcome = hasSettings && !saved ? createWindow(true) : null;
     if (wallpaper && wallpaper.parentElement === document.body) {
       welcome.addEventListener('close', () => {
@@ -128,7 +126,7 @@
     }
 
     if (hasSettings) {
-      import('./segments.js?v=2').then(({ attachSegment }) => {
+      import('./segments.js?v=3').then(({ attachSegment }) => {
         syncSegments = forms.flatMap(form => [...form.querySelectorAll('.segments')].map(attachSegment));
       }).catch(() => { /* Radio buttons still work without drag. */ });
     }

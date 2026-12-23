@@ -1,6 +1,5 @@
-import { mountDemo } from './vendor/cndy/website/glass-demo.js?v=3'
-import { getSvgPath } from './vendor/cndy/src/index.js'
-import { samplePage } from './backdrop.js?v=2'
+import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js'
+import { getSvgPath } from './vendor/liquid-glass-surfaces/src/index.js'
 
 import { setupRain } from './rain.js'
 
@@ -25,7 +24,7 @@ function show(panel) {
   entrance.onfinish = nav.refresh
 }
 
-const nav = mountDemo(document.querySelector('.glass-stage'), panels, samplePage, show)
+const nav = mountDemo(document.querySelector('.glass-stage'), panels, show)
 for (const button of document.querySelectorAll('main button[aria-controls]:not([aria-haspopup])')) {
   const index = panels.findIndex(panel => panel.id === button.getAttribute('aria-controls'))
   button.addEventListener('click', () => {
@@ -236,12 +235,3 @@ sheetBody.addEventListener('click', event => {
 })
 
 setupRain(reduced)
-
-function initMoon() {
-  import('./moon.js?v=2').then(({ setupMoon }) => setupMoon((id, appId) => {
-    nav.select(panels.findIndex(panel => panel.id === id))
-    if (appId) requestAnimationFrame(() => openCard(document.querySelector('[data-app="' + appId + '"]')))
-  }, reduced))
-}
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initMoon)
-else initMoon()

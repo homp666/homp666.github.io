@@ -1,6 +1,6 @@
 :root {
   --content: 61rem;
-  --bar-height: clamp(63px, 4.93vw, 76.5px);
+  --bar-height: 64px;
   --bar-edge: max(22px, env(safe-area-inset-top));
   --before: calc(var(--bar-height) + var(--bar-edge) + clamp(34px, 5vh, 68px));
   --after: max(32px, env(safe-area-inset-bottom));
@@ -20,60 +20,33 @@ nav {
   z-index: 4;
   pointer-events: none;
 }
-nav::before {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--bar-edge)) 0 -26px;
-  background: var(--surface);
-  mask-image: linear-gradient(#000 0%, #0007 60%, transparent);
-}
-@media (min-width: 721px), (orientation: landscape) {
-  nav::before { display: none !important; }
-}
 .glass-stage {
   position: absolute;
-  left: 50%;
   top: 50%;
+  left: 50%;
   translate: -50% -50%;
-  --width: min(85vw - 23.8px, clamp(382.5px, 30.6vw, 469.2px));
-  width: calc(var(--width) + 3 * var(--bar-height));
-  height: calc(4 * var(--bar-height));
+  width: 528px;
+  height: 264px;
   display: grid;
   place-items: center;
 }
 .glass-mount {
-  width: var(--width);
-  height: var(--bar-height);
   display: grid;
-  place-items: center;
   pointer-events: auto;
-  font: 550 1rem/1.3 var(--text);
+  font: 600 1rem/1.2 var(--text);
 }
-[data-theme="light"] .glass-mount {
-  border-radius: 999px;
-  outline: 1px solid rgb(38 75 116 / 30%);
-  box-shadow: 0 5px 18px rgb(24 62 107 / 17%), 0 1px 4px rgb(24 62 107 / 12%);
+@media (max-width: 350px) {
+  .glass-mount { scale: .92; }
 }
-[data-theme="light"] .glass-mount [aria-selected="true"] {
-  border-radius: 999px;
-  background-color: rgb(32 129 235 / 13%);
-}
-.glass-mount:lang(ru) .liquid-tabs button { font-size: min(1em, var(--width) / 32); }
-.basic-tabs {
+.plain-tabs {
   display: flex;
-  width: 100%;
-  padding: 4px;
-  touch-action: none;
+  background: var(--surface);
   border-radius: 99px;
-  background: color-mix(in srgb, var(--surface) 90%, var(--ink));
-  font-size: min(.875rem, var(--width) / 32);
+  box-shadow: 0 2px 12px #0002;
+  padding: 4px;
 }
-.basic-tabs button { display: grid; justify-items: center; align-content: center; flex: 1; min-width: 0; border-radius: 99px; min-height: 44px; color: var(--ink); }
-.basic-tabs canvas { width: 24px; height: 24px; }
-.basic-tabs [aria-selected="true"] { background: var(--surface); color: var(--link); }
-@media (forced-colors: active) {
-  .basic-tabs [aria-selected="true"] { outline: 2px solid Highlight; }
-}
+.plain-tabs button { width: 80px; min-height: 48px; color: var(--ink); font-size: .85rem; }
+.plain-tabs [aria-selected="true"] { color: var(--on-accent); background: var(--accent); border-radius: 99px; }
 #home { display: flex; flex-direction: column; }
 #home > :not(.hero) { width: 100%; max-width: var(--content); margin-inline: auto; }
 .hero {
@@ -210,6 +183,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   pointer-events: none;
 }
 .rust-logo { position: absolute; width: 165%; height: 165%; max-width: none; object-fit: cover; }
+[data-theme="light"] .rust-logo { filter: invert(1) hue-rotate(180deg) saturate(1.5) brightness(1.1); }
 .rust h2, .product h2 { font-size: clamp(2.125rem, 3.4vw, 3rem); letter-spacing: -.038em; }
 .rust p { color: var(--secondary); font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.52; margin: 0 0 .5em; }
 .more, .credits a {
@@ -231,7 +205,6 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 12px;
-  border-top: 1px solid var(--divider);
   padding-top: 1.125rem;
   font-size: .9375rem;
   color: var(--secondary);
@@ -565,13 +538,11 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 }
 @media (max-width: 720px) and (orientation:portrait) {
   :root {
-    --bar-height: clamp(53px, 14.875vw, 65px);
     --bar-edge: calc(14px + env(safe-area-inset-bottom));
     --before: max(28px, env(safe-area-inset-top));
     --after: calc(var(--bar-height) + var(--bar-edge) + 30px);
   }
   nav { top: auto; bottom: var(--bar-edge); }
-  nav::before { inset: -26px 0 calc(-1 * var(--bar-edge)); mask-image: linear-gradient(transparent, #0008 40%, #000); }
   .identity { padding-block: 2rem 1rem; }
   .identity::before { inset: -40% -64%; }
   .identity h1 { width: min(68vw, 20rem); }
@@ -593,7 +564,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   .release + .release { --gap: 1.25rem; }
 }
 @media (max-height: 540px) and (orientation:landscape) {
-  :root { --bar-height: 51px; --bar-edge: 8px; --before: 88px; }
+  :root { --bar-edge: 8px; --before: 96px; }
   .hero { min-height: 100svh; }
   .identity { padding-block: .3rem; }
   .identity h1 { width: min(36vw, 12rem); }
@@ -608,20 +579,3 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 
 .rain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; mask-image: linear-gradient(black 70%, transparent); }
 .segments:has(label:nth-child(3) :checked) { --position: 200%; }
-
-.moon-controls { font-size: .9rem; }
-.moon-controls p { margin-top: 4px; opacity: .85; }
-.moon-controls a { text-decoration: underline; text-underline-offset: 3px; }
-.moon-controls button { padding: 10px 14px; background: var(--selection); border-radius: 24px; margin-top: 10px; }
-#moon { position: fixed; left: 0; bottom: 0; z-index: 5; width: min(330px, 23vw, 42vh); }
-#moon-open, #moon canvas { display: block; width: 100%; aspect-ratio: 1; }
-#moon-menu { position: absolute; bottom: 100%; left: 12px; width: 212px; padding: 6px; background: var(--surface); border: 1px solid var(--divider); border-radius: 20px; box-shadow: 0 8px 32px #0004; }
-#moon-menu button { display: block; text-align: left; width: 100%; padding: 11px 14px; border-radius: 14px; }
-#moon-menu button:is(:hover,:focus-visible) { background: var(--divider); }
-#moon.away, body:has(.app-sheet:not([hidden])) #moon { display: none; }
-@media (max-width: 1250px) {
-  #moon { width: min(160px, 25vw); }
-}
-@media (max-width: 720px) and (orientation: portrait) {
-  #moon { bottom: calc(var(--bar-height) + var(--bar-edge) + 6px); width: min(32vw, 145px); }
-}

@@ -134,9 +134,7 @@ export class GlassEngine {
     this._drag = { grabOffset: barX - center, lastX: barX, panel: this.barRaw.x }
     this.tracker.reset()
     this._press()
-    // littlekit: lengthen only drag tracking by 25%. Response scales as 1/sqrt(k).
-    const position = this.cfg.motion.position
-    this.x.setParams({ ...position, stiffness: position.stiffness / 1.25 ** 2 })
+    this.x.setParams(this.cfg.motion.position)
     this.vel.setParams(this.cfg.motion.velocity)
     this._wake()
   }

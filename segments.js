@@ -1,4 +1,4 @@
-import { Spring } from './vendor/cndy/src/glass/springs.js';
+import { Spring } from './vendor/liquid-glass-surfaces/src/glass/springs.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 

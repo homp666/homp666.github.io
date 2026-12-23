@@ -9,7 +9,6 @@
   --accent: #a5d1ff;
   --on-accent: #0d2540;
   --link: #a5d1ff;
-  --tab-accent: #add7ff;
   --warning: #ffb1a8;
   --spring: cubic-bezier(.2,.82,.23,1);
   --tone: 260ms ease;
@@ -33,7 +32,6 @@
   --accent: #095fbc;
   --on-accent: #fff;
   --link: #0757a9;
-  --tab-accent: #034f9d;
   --warning: #a32a20;
 }
 @media (pointer: fine) {
