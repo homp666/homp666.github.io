@@ -2,13 +2,13 @@
 (() => {
   const root = document.documentElement;
   const key = 'littlekit-preferences';
-  const themes = { dark: '#121419', midnight: '#181C23' };
+  const themes = { light: '#f4f8fd', dark: '#151d29' };
   const defaults = { language: 'en', theme: 'dark', weather: 'off' };
   function read() {
     try {
       const value = JSON.parse(localStorage.getItem(key));
       if (!['en','ru'].includes(value?.language)) return;
-      const theme = value.theme === 'midnight' ? 'midnight' : 'dark';
+      const theme = value.theme === 'light' ? 'light' : 'dark';
       const weather = ['off', 'sakura', 'rain'].includes(value.weather)
         ? value.weather : value.petals === 'on' ? 'sakura' : 'off';
       return { language: value.language, theme, weather };
@@ -35,7 +35,6 @@
 
   function init() {
     const hasSettings = Boolean(document.querySelector('.settings'));
-    const portrait = matchMedia('(orientation: portrait)');
     const wallpaper = document.querySelector('.hero .wallpaper') || (hasSettings && !saved && new Image());
     if (wallpaper && !wallpaper.isConnected) {
       wallpaper.className = 'wallpaper';
@@ -45,14 +44,9 @@
     function syncWallpaper() {
       if (!wallpaper?.isConnected) return;
       wallpaper.hidden = false;
-      const isMidnight = root.dataset.theme === 'midnight';
-      const rawPath = isMidnight
-        ? (portrait.matches ? './ios 26 tel.jpg' : './ios 26 pc.jpeg')
-        : (portrait.matches ? './iphone-black.webp' : './pc-black.webp');
-      const path = encodeURI(rawPath);
+      const path = './waves-' + root.dataset.theme + '.jpeg';
       if (wallpaper.getAttribute('src') !== path) wallpaper.src = path;
     }
-    if (wallpaper) portrait.addEventListener('change', syncWallpaper);
 
     const forms = [];
     let syncSegments = [];
@@ -82,8 +76,8 @@
         <fieldset>
           <legend data-ru="Тема">Theme</legend>
           <div class="segments">
+            <label><input type="radio" name="theme" value="light"><span>Light</span></label>
             <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
-            <label><input type="radio" name="theme" value="midnight"><span>Midnight</span></label>
           </div>
         </fieldset>
         <fieldset>
@@ -129,7 +123,6 @@
     const welcome = hasSettings && !saved ? createWindow(true) : null;
     if (wallpaper && wallpaper.parentElement === document.body) {
       welcome.addEventListener('close', () => {
-        portrait.removeEventListener('change', syncWallpaper);
         wallpaper.remove();
       }, { once: true });
     }
