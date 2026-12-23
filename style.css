@@ -1,4 +1,5 @@
 :root {
+  --content: 61rem;
   --bar-height: clamp(63px, 4.93vw, 76.5px);
   --bar-edge: max(22px, env(safe-area-inset-top));
   --before: calc(var(--bar-height) + var(--bar-edge) + clamp(34px, 5vh, 68px));
@@ -65,7 +66,7 @@ nav::before {
   .basic-tabs [aria-selected="true"] { outline: 2px solid Highlight; }
 }
 #home { display: flex; flex-direction: column; }
-#home > :not(.hero) { width: 100%; max-width: 1250px; margin-inline: auto; }
+#home > :not(.hero) { width: 100%; max-width: var(--content); margin-inline: auto; }
 .hero {
   position: relative;
   isolation: isolate;
@@ -128,7 +129,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 
 .petals { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  [data-petals="on"] .petals {
+  [data-weather="sakura"] .petals {
     display: block;
     position: absolute;
     inset: 0;
@@ -171,7 +172,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   grid-template-columns: minmax(0, .9fr) minmax(0, 1.15fr);
   align-items: center;
   gap: clamp(2rem, 5vw, 5rem);
-  max-width: 1160px;
+  max-width: var(--content);
   padding: clamp(3rem, 6vw, 5.5rem) 0;
 }
 .rust-brand {
@@ -231,13 +232,13 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 .credits .settings { justify-self: end; }
 #apps, #updates, #github { display: grid; grid-template-columns: minmax(0,1fr); justify-items: center; }
 #github {
-  --profile-width: min(100%, 61rem);
+  --profile-width: min(100%, var(--content));
   align-content: center;
 
 }
 #apps { align-items: start; }
 .apps-store {
-  width: min(100%, 960px);
+  width: min(100%, var(--content));
 }
 .apps-header h2 {
   font-size: clamp(2.25rem, 3.8vw, 3.25rem);
@@ -253,7 +254,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: clamp(.95rem, 2vw, 1.5rem);
-  padding: clamp(1.15rem, 2.2vh, 1.65rem) clamp(.5rem, 1.2vw, .9rem);
+  padding: clamp(1.15rem, 2.2vh, 1.65rem) 0;
   border-radius: 22px;
   cursor: pointer;
   touch-action: manipulation;
@@ -408,7 +409,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 @media (max-width: 720px) {
   .product-card {
     grid-template-columns: auto minmax(0, 1fr) auto;
-    padding-inline: .25rem;
+    padding-inline: 0;
   }
   .product-actions {
     flex-wrap: wrap;
@@ -442,7 +443,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 }
 .profile p { margin: 14px 0 0; font-size: clamp(1.125rem, 1.7vw, 1.45rem); color: var(--secondary); text-wrap: balance; }
 #updates { align-items: start; }
-.updates-layout { width: min(100%, 900px); }
+.updates-layout { width: min(100%, var(--content)); }
 @media (min-width: 761px) {
   .release { display: grid; grid-template-columns: 12rem minmax(0, 1fr); column-gap: 2rem; }
   .release > * { grid-column: 2; }
@@ -594,3 +595,130 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   .profile p { font-size: 1rem; margin: 6px 0; }
   .profile-links { margin-top: .75rem; }
 }
+
+.rain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; mask-image: linear-gradient(black 70%, transparent); }
+.segments:has(label:nth-child(3) :checked) { --position: 200%; }
+#waifu, #help {
+  position: fixed;
+  inset: auto auto max(16px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  z-index: 5;
+}
+#waifu {
+  display: none;
+  width: clamp(148px, calc(50vw - 520px), 300px);
+  aspect-ratio: 300 / 252;
+  left: max(4px, env(safe-area-inset-left));
+  bottom: 0;
+  align-items: end;
+  justify-items: center;
+  filter: drop-shadow(0 4px 12px #0006);
+}
+[data-guide]:not([data-guide="off"]) body:not(:has(dialog[open], .app-sheet:not([hidden]))) #waifu:not(.waifu-hidden) { display: grid; }
+#guide { display: grid; width: 100%; place-items: center; }
+#guide svg, #guide iframe { display: none; }
+[data-guide="witch"] #guide svg, [data-guide="on"] #guide iframe { display: block; }
+[data-guide="witch"] #guide:has(svg) span,
+[data-guide="on"] #guide:has(iframe.rendered) span { display: none; }
+#guide svg { fill: none; overflow: visible; }
+#guide span { position: absolute; align-self: center; }
+@media (prefers-reduced-motion: no-preference) {
+  #eyes { transform-origin: 148px 119px; animation: blink 5.3s linear infinite; }
+  #wings { transform-origin: 150px 192px; animation: flutter 3s ease-in-out infinite alternate; }
+  @keyframes blink { 0%, 94%, 98%, 100% { transform: none; } 96% { transform: scaleY(.08); } }
+  @keyframes flutter { to { transform: scaleY(.78) translateY(4px); } }
+}
+#guide iframe { color-scheme: dark; background: transparent; border:0; pointer-events:none; width: 100%; height: auto; aspect-ratio:1; mask-image: linear-gradient(black 85%,transparent); }
+#guide span, #help .dismiss {
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 1.5rem;
+}
+#help {
+  margin: 0;
+  width: min(23rem, 100% - 36px);
+  max-height: calc(100dvh - 2.5rem);
+  overflow-y: auto;
+  padding: 1rem 1.35rem .75rem;
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: 26px;
+  box-shadow: inset 0 0 0 1px var(--divider), 0 14px 60px #0006;
+}
+#help::backdrop { background: #05081152; }
+#help header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+#help h2 { font-size: 1.35rem; }
+#help .dismiss { background: #ffffff0e; flex: none; }
+.answers p { color: var(--secondary); margin: .8rem 0 1rem; }
+.answers :is(a,button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 50px;
+  text-align: left;
+  border-top: 1px solid var(--divider);
+  font-weight: 550;
+}
+.answers button::after { content: '›'; }
+.answers a::after { content: '↗'; }
+@media (max-width: 1300px), (max-height: 600px) {
+  #waifu.waifu-active { width: clamp(104px, 12vw, 146px); left: 8px; bottom: 10px; }
+  [data-guide]:not([data-guide="off"]) main > [role="tabpanel"] { padding-bottom: calc(var(--after) + 162px); }
+  #guide svg { mask-image: linear-gradient(black 89%, transparent); }
+  #guide iframe { background: var(--surface); border-radius: 50%; mask-image: none; border: 1px solid var(--divider); }
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  #waifu.waifu-active { width: clamp(92px, 28vw, 126px); bottom: calc(var(--bar-height) + var(--bar-edge) + 10px); }
+}
+@media (prefers-reduced-motion: reduce) { #guide:active { transform: none; } }
+
+.segments:has([name="guide"]) { --count: 3; }
+@media (max-width: 360px) {
+  .segments:has([name="guide"]) span { font-size: .8rem; }
+}
+
+#waifu { transition: transform .3s ease-out; transform: translateY(4px); }
+#waifu:hover { transform: translateY(0); }
+#waifu-tips {
+  box-sizing: border-box;
+  top: auto;
+  bottom: calc(100% + 4px);
+  margin: 0;
+  left: 5%;
+  width: min(270px, 80vw);
+  min-height: 72px;
+  text-align: left;
+  color: #362837;
+  background-color: rgba(255,244,226,.95);
+  word-break: normal;
+  pointer-events: none;
+}
+#waifu-tool { top: auto; bottom: 8px; right: -18px; gap: 0; }
+#waifu-tool button { display:grid; place-items:center; width:32px; height:32px; }
+#waifu-tool svg { width: 22px; fill: #bdc9da; filter: drop-shadow(0 1px 2px #0008); }
+#waifu-tool button:is(:hover,:focus-visible) svg { fill: var(--accent); }
+#waifu:focus-within #waifu-tool { opacity: 1; }
+#waifu-toggle { z-index: 5; }
+#waifu-toggle svg { width: 24px; }
+#waifu:has(#guide iframe.rendered) #guide { min-height: 0; }
+[data-guide="on"] #guide iframe { filter: var(--outfit, none); }
+#guide .costume { filter: var(--outfit, none); }
+@media (max-width: 1490px), (max-height: 600px), (hover: none) {
+  #waifu, #waifu:hover { transform: none; }
+  #waifu-tool { display: none; }
+  #waifu-tips { width: min(252px, 85vw); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #waifu, #waifu-tips, #waifu-tool { animation: none; transition: none; transform: none; }
+}
+
+.guide-actions { display: flex; justify-content: space-around; border-top: 1px solid var(--divider); }
+.guide-actions button { width: 48px; min-height: 44px; display:grid; place-items:center; }
+.guide-actions svg { width: 21px; fill: currentColor; }
+#waifu-toggle:focus-visible { margin-left: 0; }

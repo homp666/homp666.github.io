@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Arch-chan · Live2D Widget</title>
+<style>
+  html { color-scheme: dark; background: transparent; }
+  body { margin:0; overflow:hidden; }
+  #waifu-toggle,#waifu-tips,#waifu-tool { display:none; }
+  #live2d { position:absolute; width:215vw; height:215vw; top:-8vw; left:-57.5vw; }
+</style>
+<body>
+<script type="module">
+  import './waifu-tips.js'
+  // Keep the preserved WebGL frame still when the visitor requests less motion.
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const schedule = window.requestAnimationFrame.bind(window)
+  const queue = new Map()
+  let last = 0, ready = false, running = false, id = 0
+  function resume() {
+    if (running || !queue.size || (ready && reduced.matches)) return
+    running = true
+    schedule(draw)
+  }
+  function draw(now) {
+    if (now - last < 33) return schedule(draw)
+    last = now
+    running = false
+    const jobs = Array.from(queue.values())
+    queue.clear()
+    for (const job of jobs) job(now)
+    if (!ready && document.querySelector('#waifu.waifu-active')) {
+      const canvas = document.querySelector('#live2d')
+      const gl = canvas.getContext('webgl2')
+      if (!gl) return
+      const pixel = new Uint8Array(4)
+      gl.readPixels(canvas.width >> 1, Math.floor(canvas.height * .8), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
+      if (pixel[3]) {
+        ready = true
+        frameElement?.classList.add('rendered')
+      }
+    }
+  }
+  window.requestAnimationFrame = callback => {
+    queue.set(++id, callback)
+    resume()
+    return id
+  }
+  window.cancelAnimationFrame = token => queue.delete(token)
+  reduced.addEventListener('change', resume)
+  initWidget({ cdnPath: './', cubism5Path: '../core.min.js', tools: [], drag: false, logLevel: 'warn' })
+</script>
+</body>

@@ -11,14 +11,15 @@
   <meta name="author" content="homp666">
   <meta name="application-name" content="littlekit">
   <meta name="theme-color" content="#121419">
-  <script src="./theme.js?v=22"></script>
+  <script src="./theme.js?v=23"></script>
   <script defer src="./vendor/millkivey-liquid-glass/liquid-glass.min.js?v=1.4.1"></script>
   <title data-ru="littlekit — Программы с открытым кодом">littlekit — Open-source software</title>
   <link rel="icon" href="./mark.svg?v=5" type="image/svg+xml">
   <link rel="stylesheet" href="./vendor/cndy/src/glass/styles.css">
   <link rel="stylesheet" href="./typography.css?v=25">
-  <link rel="stylesheet" href="./style.css?v=74">
-  <script type="module" src="./main.js?v=53a"></script>
+  <link rel="stylesheet" href="./vendor/guide/widget/waifu.css">
+  <link rel="stylesheet" href="./style.css?v=75">
+  <script type="module" src="./main.js?v=54"></script>
 </head>
 <body id="top">
   <nav aria-label="Main" data-ru-label="Навигация">
@@ -53,6 +54,7 @@
             <button type="button" class="apple-button secondary" aria-controls="updates"><span data-ru="Что нового">What’s new</span></button>
           </div>
         </header>
+        <canvas class="rain" hidden aria-hidden="true"></canvas>
         <div class="petals" aria-hidden="true">
           <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
         </div>
@@ -257,6 +259,21 @@
       </div>
     </section>
   </main>
+  <button id="waifu-toggle" type="button" hidden aria-label="Show assistant" data-ru-label="Вернуть помощницу"></button>
+  <aside id="waifu" class="waifu-active">
+    <div id="waifu-tips" role="status"></div>
+    <button id="guide" type="button" aria-haspopup="dialog" aria-controls="help" aria-label="Open assistant" data-ru-label="Открыть помощницу">
+    <span aria-hidden="true">?</span>
+    </button>
+    <div id="waifu-tool"></div>
+  </aside>
+  <dialog id="help" aria-labelledby="help-title">
+    <header>
+      <h2 id="help-title" data-ru="Чем помочь?">How can I help?</h2>
+      <button class="dismiss" aria-label="Close" data-ru-label="Закрыть" type="button">×</button>
+    </header>
+    <div class="answers" aria-live="polite"></div>
+  </dialog>
   <div class="app-shade" aria-hidden="true"></div>
   <div class="app-sheet" role="dialog" aria-modal="true" aria-label="App details" hidden>
     <div class="app-sheet-inner">

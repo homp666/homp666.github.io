@@ -2,6 +2,9 @@ import { mountDemo } from './vendor/cndy/website/glass-demo.js?v=3'
 import { getSvgPath } from './vendor/cndy/src/index.js'
 import { samplePage } from './backdrop.js?v=2'
 
+import { setupGuide } from './guide.js'
+import { setupRain } from './rain.js'
+
 const panels = [...document.querySelectorAll('main > [role="tabpanel"]')]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let current = panels.find(panel => !panel.hidden)
@@ -232,3 +235,10 @@ sheetBody.addEventListener('click', event => {
   const idx = panels.findIndex(p => p.id === 'updates')
   if (idx !== -1) nav.select(idx)
 })
+
+setupGuide({
+  select: id => nav.select(panels.findIndex(panel => panel.id === id)),
+  open: openCard,
+  reduced
+})
+setupRain(reduced)

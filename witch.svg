@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 252">
+<defs>
+  <linearGradient id="hair" x2=".2" y2="1">
+    <stop stop-color="#8974b4"/><stop offset=".43" stop-color="#efeaff"/><stop offset=".8" stop-color="#faf7ff"/><stop offset="1" stop-color="#cbb8ff"/>
+  </linearGradient>
+  <linearGradient id="hat" x2=".8" y2=".5">
+    <stop stop-color="#785264"/><stop offset=".52" stop-color="#503854"/><stop offset="1" stop-color="#322942"/>
+  </linearGradient>
+  <linearGradient id="silk" x2=".4" y2="1">
+    <stop stop-color="#80609a"/><stop offset=".6" stop-color="#452d61"/><stop offset="1" stop-color="#281f43"/>
+  </linearGradient>
+  <linearGradient id="gold" x2="0" y2="1">
+    <stop stop-color="#fffbc1"/><stop offset=".6" stop-color="#ffd482"/><stop offset="1" stop-color="#bf7645"/>
+  </linearGradient>
+  <linearGradient id="eye" x2="0" y2="1">
+    <stop stop-color="#331839"/><stop offset=".55" stop-color="#bd3476"/><stop offset="1" stop-color="#ffaaa4"/>
+  </linearGradient>
+  <radialGradient id="blush"><stop stop-color="#ff8d98" stop-opacity=".65"/><stop offset="1" stop-color="#fb8590" stop-opacity="0"/></radialGradient>
+  <path id="star" d="M0-10 3-3 10-2 5 3 6 10 0 6-7 10-5 3-10-2-3-3Z" fill="url(#gold)" stroke="#a76748" stroke-width=".7"/>
+  <g id="wing">
+    <path d="M121 206Q87 192 80 156Q35 163 4 195Q34 182 47 215Q78 195 108 231Z" fill="url(#silk)" stroke="#261f3f" stroke-width="2"/>
+    <path d="M7 193Q44 166 77 159Q61 184 47 213Q59 178 66 171Q41 175 7 193M80 158Q79 195 104 224Q70 194 80 158" fill="#aca0d4"/>
+    <path d="M81 158Q81 184 118 203" stroke="#d7cbe5" stroke-width="2" fill="none"/>
+  </g>
+  <g id="iris">
+    <ellipse rx="7.3" ry="9.8" fill="url(#eye)" stroke="#52213f" stroke-width=".8"/>
+    <ellipse rx="3" ry="6" fill="#5d1948"/>
+    <path d="M-5 5Q0 9 5 5Q1 12-5 5" fill="#ffcf9a"/>
+    <circle cx="-3" cy="-4" r="2.6" fill="white"/><circle cx="4" cy="3" r="1.5" fill="white"/>
+  </g>
+  <g id="lock">
+    <path d="M109 95Q105 141 91 177L100 171 93 193Q116 179 124 132L121 98Z" fill="url(#hair)" stroke="#55456c"/>
+    <path d="M112 114Q108 165 96 183Q114 161 116 119" fill="#c2aff7"/>
+  </g>
+  <g id="bow">
+    <path d="M150 181L125 162Q116 170 121 194L147 188 131 206 143 204 150 187" fill="#e63483" stroke="#7b275f"/>
+    <path d="M123 167L146 181 125 176 124 189Q120 183 123 167" fill="#ff90c1"/>
+  </g>
+</defs>
+<g id="wings"><use href="#wing"/><use href="#wing" transform="translate(300) scale(-1 1)"/></g>
+<g class="costume" stroke="#34213e" stroke-linejoin="round">
+  <path d="M118 152L99 171 72 239 91 252H211L228 238 202 171 181 152Z" fill="url(#hat)"/>
+  <path d="M107 172L89 221 111 234 98 252H201L188 230 209 220 192 166 156 151Z" fill="#382f51"/>
+  <path d="M94 209L113 223 99 245 85 238M206 209L187 223 201 245 215 238" stroke="url(#gold)" fill="none" stroke-width="3"/>
+  <path d="M116 168L150 211 184 168 154 219 159 252H141L146 219Z" fill="url(#gold)"/>
+  <path d="M124 148L150 204 176 148Z" fill="#fffcff"/>
+  <path d="M137 144V164L150 174 163 164V144" fill="#ffdfd9"/>
+</g>
+<g id="head">
+  <path d="M107 94Q112 56 155 58Q203 61 194 130L191 176 167 153 125 152 104 174Z" fill="url(#hair)" stroke="#503956"/>
+  <path d="M111 102Q109 142 133 150L148 155Q162 156 181 141L189 105Q145 61 111 102" fill="#fff0e9" stroke="#814f68"/>
+  <ellipse cx="123" cy="131" rx="13" ry="6" fill="url(#blush)"/><ellipse cx="174" cy="131" rx="13" ry="6" fill="url(#blush)"/>
+  <path d="M117 106Q124 101 132 106M157 106Q168 101 176 107" fill="none" stroke="#986c8d" stroke-width="1.5"/>
+  <g id="eyes">
+    <path d="M116 116Q126 103 136 116V127H119ZM156 116Q167 103 178 116L175 128H156Z" fill="white"/>
+    <g id="pupils"><use href="#iris" x="126" y="119"/><use href="#iris" x="166" y="120"/></g>
+    <path d="M114 108L119 111Q132 103 137 118Q130 105 117 116L113 113 118 114ZM155 118Q160 104 174 111L180 108 177 113 181 112 176 117Q163 106 155 118" fill="#38233e" stroke="#38233e"/>
+  </g>
+  <path d="M142 140Q147 144 153 139" stroke="#b34d68" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+  <path d="M115 84L114 109 125 94 131 105 135 94Q142 105 145 119L150 99 161 108 167 98 178 113 183 93Z" fill="url(#hair)" stroke="#786396"/>
+  <use href="#lock"/><use href="#lock" transform="translate(300) scale(-1 1)"/>
+  <g class="costume" stroke="#2b2035" stroke-linejoin="round">
+    <path d="M33 71Q149 65 275 119Q272 130 196 116L106 100Q48 84 33 71" fill="#30253b"/>
+    <path d="M99 84L119 42 143 20 212 9Q227 7 231 26L248 81 204 46 193 102Z" fill="url(#hat)"/>
+    <path d="M206 11L222 55 206 48 193 93 151 85 164 54 140 42 178 43Z" fill="#30213d" stroke="none"/>
+    <path d="M112 63L198 80 193 103 105 84Z" fill="#a67cad"/>
+    <path d="M112 75L109 43 123 66 140 49 147 76 166 53 176 81 195 62 198 89 225 70 194 105Z" fill="none" stroke="url(#gold)" stroke-width="3"/>
+    <use href="#star" x="140" y="48"/><use href="#star" x="167" y="54"/>
+    <path d="M32 71Q90 68 149 81Q213 96 275 119Q234 121 145 101Q57 84 32 71Z" fill="url(#hat)"/>
+    <path d="M37 72Q129 86 271 119" stroke="#ac899e" fill="none"/>
+  </g>
+</g>
+<g class="costume"><use href="#bow"/><use href="#bow" transform="translate(300) scale(-1 1)"/>
+<use href="#star" x="150" y="184"/>
+<circle cx="150" cy="216" r="10" fill="#34234d" stroke="url(#gold)" stroke-width="3"/>
+<circle cx="147" cy="212" r="3" fill="#a9c4ff"/>
+</g></svg>

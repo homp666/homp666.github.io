@@ -3,19 +3,22 @@
   const root = document.documentElement;
   const key = 'littlekit-preferences';
   const themes = { dark: '#121419', midnight: '#181C23' };
-  const defaults = { language: 'en', theme: 'dark', petals: 'off' };
+  const defaults = { language: 'en', theme: 'dark', weather: 'off', guide: 'witch' };
   function read() {
     try {
       const value = JSON.parse(localStorage.getItem(key));
       if (!['en','ru'].includes(value?.language)) return;
       const theme = value.theme === 'midnight' ? 'midnight' : 'dark';
-      return { language: value.language, theme, petals: value.petals === 'on' ? 'on' : 'off' };
+      const weather = ['off', 'sakura', 'rain'].includes(value.weather)
+        ? value.weather : value.petals === 'on' ? 'sakura' : 'off';
+      return { language: value.language, theme, weather, guide: ['off', 'witch', 'on'].includes(value.guide) ? value.guide : defaults.guide };
     } catch { /* Storage may be disabled. */ }
   }
-  function paint({language, theme, petals}) {
+  function paint({language, theme, weather, guide}) {
     root.lang = language;
     root.dataset.theme = theme;
-    root.dataset.petals = petals;
+    root.dataset.weather = weather;
+    root.dataset.guide = guide;
     document.querySelector('meta[name="theme-color"]').content = themes[theme];
   }
   let saved = read();
@@ -85,10 +88,19 @@
           </div>
         </fieldset>
         <fieldset>
-          <legend data-ru="Лепестки сакуры">Sakura petals</legend>
+          <legend data-ru="Эффекты">Atmosphere</legend>
+          <div class="segments" style="--count:3">
+            <label><input type="radio" name="weather" value="off"><span data-ru="Нет">Off</span></label>
+            <label><input type="radio" name="weather" value="sakura"><span data-ru="Сакура">Sakura</span></label>
+            <label><input type="radio" name="weather" value="rain"><span data-ru="Дождь">Rain</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend data-ru="Помощница">Assistant</legend>
           <div class="segments">
-            <label><input type="radio" name="petals" value="off"><span data-ru="Выкл.">Off</span></label>
-            <label><input type="radio" name="petals" value="on"><span data-ru="Вкл.">On</span></label>
+            <label><input type="radio" name="guide" value="off"><span data-ru="Выкл.">Off</span></label>
+            <label><input type="radio" name="guide" value="witch"><span data-ru="Ведьмочка">Witch</span></label>
+            <label><input type="radio" name="guide" value="on"><span>Live2D</span></label>
           </div>
         </fieldset>
         ${firstRun ? '<button type="submit" class="apple-button" data-ru="Продолжить">Continue</button>' : ''}
@@ -162,6 +174,12 @@
       });
       if (changed) document.dispatchEvent(new Event('themechange'));
     }
+    document.addEventListener('switchguide', () => {
+      const choice = saved || initial;
+      saved = { ...choice, guide: choice.guide === 'witch' ? 'on' : 'witch' };
+      try { localStorage.setItem(key, JSON.stringify(saved)); } catch { /* Session only. */ }
+      apply(saved);
+    });
     if (settings) {
       document.querySelectorAll('.settings').forEach(button => button.addEventListener('click', () => {
         apply(saved || initial);
