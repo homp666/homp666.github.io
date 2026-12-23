@@ -5,16 +5,38 @@ const holder = document.createElement('div')
 holder.className = 'winter-sky'
 holder.setAttribute('aria-hidden', 'true')
 document.body.append(holder)
-let load, flakes, small
+let load, flakes, small, loadingV2
 
 function sync() {
-  const enabled = root.dataset.weather === 'snow'
-  holder.hidden = !enabled
-  if (!enabled) {
+  const mobile = innerWidth < 720
+  holder.hidden = reduced.matches
+  if (reduced.matches || root.dataset.weather !== 'snow1') {
     flakes?.destroy()
     flakes = null
+    if (reduced.matches) {
+      window.Snow?.destroy()
+      return
+    }
+    if (!window.Snow) {
+      loadingV2 ??= import('./vendor/snow-fx/snow.js').then(sync)
+      return
+    }
+    if (window.Snow.running && small === mobile) return
+    small = mobile
+    window.Snow.start({
+      bounds: holder, behindContent: false, zIndex: 0, maxDpr: 1.5,
+      maxFlakes: mobile ? 128 : 420, intensity: .86,
+      speed: [26, 94], wind: -9, sway: {amount: [6, 26], speed: [.3, 1.1]},
+      gusts: {strength: 32, interval: [5, 14]}, mouseWind: {enabled: false},
+      opacity: [.45, .94], colour: '#f4faff',
+      kinds: [
+        {type: 'dot', weight: 9, size: [2.5, 7], soft: .32},
+        {type: 'dot', weight: 1, size: [7, 14], speed: [72, 125], opacity: [.32, .68], soft: .08}
+      ]
+    })
     return
   }
+  if (window.Snow?.running) window.Snow.destroy()
   if (!window.Snowflakes) {
     if (!load) {
       load = document.createElement('script')
@@ -24,7 +46,6 @@ function sync() {
     }
     return
   }
-  const mobile = innerWidth < 720
   if (!flakes || small !== mobile) {
     flakes?.destroy()
     small = mobile

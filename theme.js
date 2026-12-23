@@ -1,24 +1,19 @@
-// Apply the saved colors and language before the first paint on every page.
+// Apply the saved snowfall and language before the first paint on every page.
 (() => {
   const root = document.documentElement;
   const key = 'littlekit-preferences';
-  const themes = { midnight: '#1b222c', dark: '#151d29' };
-  const defaults = { language: 'en', theme: 'midnight', weather: 'snow' };
+  const defaults = { language: 'en', weather: 'snow2' };
   function read() {
     try {
       const value = JSON.parse(localStorage.getItem(key));
       if (!['en','ru'].includes(value?.language)) return;
-      const theme = value.theme === 'dark' ? 'dark' : 'midnight';
-      const weather = value.atmosphereVersion === 2 && ['off', 'sakura', 'rain', 'snow'].includes(value.weather)
-        ? value.weather : defaults.weather;
-      return { language: value.language, theme, weather };
+      const weather = value.atmosphereVersion === 3 && value.weather === 'snow1' ? 'snow1' : defaults.weather;
+      return { language: value.language, weather };
     } catch { /* Storage may be disabled. */ }
   }
-  function paint({language, theme, weather}) {
+  function paint({language, weather}) {
     root.lang = language;
-    root.dataset.theme = theme;
     root.dataset.weather = weather;
-    document.querySelector('meta[name="theme-color"]').content = themes[theme];
   }
   let saved = read();
   const initial = saved || defaults;
@@ -44,7 +39,7 @@
     function syncWallpaper() {
       if (!wallpaper?.isConnected) return;
       wallpaper.hidden = false;
-      const path = './waves-' + root.dataset.theme + '.jpeg';
+      const path = './waves-midnight.jpeg';
       if (wallpaper.getAttribute('src') !== path) wallpaper.src = path;
     }
 
@@ -74,19 +69,10 @@
           </div>
         </fieldset>
         <fieldset>
-          <legend data-ru="Тема">Theme</legend>
+          <legend data-ru="Снег">Snow</legend>
           <div class="segments">
-            <label><input type="radio" name="theme" value="midnight"><span>Midnight</span></label>
-            <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend data-ru="Эффекты">Atmosphere</legend>
-          <div class="segments" style="--count:4">
-            <label><input type="radio" name="weather" value="snow"><span data-ru="Снег">Snow</span></label>
-            <label><input type="radio" name="weather" value="off"><span data-ru="Нет">Off</span></label>
-            <label><input type="radio" name="weather" value="sakura"><span data-ru="Сакура">Sakura</span></label>
-            <label><input type="radio" name="weather" value="rain"><span data-ru="Дождь">Rain</span></label>
+            <label><input type="radio" name="weather" value="snow1"><span>Snow V1</span></label>
+            <label><input type="radio" name="weather" value="snow2"><span>Snow V2</span></label>
           </div>
         </fieldset>
         ${firstRun ? '<button type="submit" class="apple-button" data-ru="Продолжить">Continue</button>' : ''}
@@ -97,7 +83,7 @@
       form.addEventListener('change', () => apply(selection()));
       function finish() {
         saved = selection();
-        try { localStorage.setItem(key, JSON.stringify({ ...saved, atmosphereVersion: 2 })); } catch { /* Session only. */ }
+        try { localStorage.setItem(key, JSON.stringify({ ...saved, atmosphereVersion: 3 })); } catch { /* Session only. */ }
         dialog.close();
       }
       function cancel() {
@@ -127,7 +113,7 @@
     }
 
     if (hasSettings) {
-      import('./segments.js?v=3').then(({ attachSegment }) => {
+      import('./segments.js?v=4').then(({ attachSegment }) => {
         syncSegments = forms.flatMap(form => [...form.querySelectorAll('.segments')].map(attachSegment));
       }).catch(() => { /* Radio buttons still work without drag. */ });
     }
@@ -139,7 +125,7 @@
     });
     let language;
     function apply(choice) {
-      const changed = language !== choice.language || root.dataset.theme !== choice.theme;
+      const changed = language !== choice.language;
       paint(choice);
       syncWallpaper();
       if (language !== choice.language) {
@@ -155,7 +141,7 @@
       }
       for (const sync of syncSegments) sync();
       document.querySelectorAll('.current').forEach(el => {
-        el.textContent = choice.theme[0].toUpperCase() + choice.theme.slice(1);
+        el.textContent = choice.weather === 'snow1' ? 'Snow V1' : 'Snow V2';
       });
       if (changed) document.dispatchEvent(new Event('themechange'));
     }

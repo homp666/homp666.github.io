@@ -1,8 +1,7 @@
 import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=4'
 import './corners.js'
-import './winter.js'
+import './winter.js?v=2'
 
-import { setupRain } from './rain.js'
 
 const panels = [...document.querySelectorAll('main > [role="tabpanel"]')]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -44,7 +43,6 @@ function followLink() {
 }
 window.addEventListener('hashchange', followLink)
 followLink()
-setupRain(reduced)
 
 function choose(group, action) {
   const buttons = document.querySelectorAll(group + ' button')
