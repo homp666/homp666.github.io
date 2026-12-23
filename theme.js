@@ -3,14 +3,14 @@
   const root = document.documentElement;
   const key = 'littlekit-preferences';
   const themes = { midnight: '#1b222c', dark: '#151d29' };
-  const defaults = { language: 'en', theme: 'midnight', weather: 'off' };
+  const defaults = { language: 'en', theme: 'midnight', weather: 'snow' };
   function read() {
     try {
       const value = JSON.parse(localStorage.getItem(key));
       if (!['en','ru'].includes(value?.language)) return;
       const theme = value.theme === 'dark' ? 'dark' : 'midnight';
-      const weather = ['off', 'sakura', 'rain'].includes(value.weather)
-        ? value.weather : value.petals === 'on' ? 'sakura' : 'off';
+      const weather = value.atmosphereVersion === 2 && ['off', 'sakura', 'rain', 'snow'].includes(value.weather)
+        ? value.weather : defaults.weather;
       return { language: value.language, theme, weather };
     } catch { /* Storage may be disabled. */ }
   }
@@ -82,7 +82,8 @@
         </fieldset>
         <fieldset>
           <legend data-ru="Эффекты">Atmosphere</legend>
-          <div class="segments" style="--count:3">
+          <div class="segments" style="--count:4">
+            <label><input type="radio" name="weather" value="snow"><span data-ru="Снег">Snow</span></label>
             <label><input type="radio" name="weather" value="off"><span data-ru="Нет">Off</span></label>
             <label><input type="radio" name="weather" value="sakura"><span data-ru="Сакура">Sakura</span></label>
             <label><input type="radio" name="weather" value="rain"><span data-ru="Дождь">Rain</span></label>
@@ -96,12 +97,12 @@
       form.addEventListener('change', () => apply(selection()));
       function finish() {
         saved = selection();
-        try { localStorage.setItem(key, JSON.stringify(saved)); } catch { /* Session only. */ }
+        try { localStorage.setItem(key, JSON.stringify({ ...saved, atmosphereVersion: 2 })); } catch { /* Session only. */ }
         dialog.close();
       }
       function cancel() {
         if (firstRun) return finish();
-        apply(saved);
+        apply(saved || initial);
         dialog.close();
       }
       form.addEventListener('submit', event => {
@@ -118,7 +119,7 @@
       return dialog;
     }
     const settings = hasSettings ? createWindow(false) : null;
-    const welcome = hasSettings && !saved ? createWindow(true) : null;
+    const welcome = hasSettings && !saved && !['#apps', '#updates', '#github'].includes(location.hash) ? createWindow(true) : null;
     if (wallpaper && wallpaper.parentElement === document.body) {
       welcome.addEventListener('close', () => {
         wallpaper.remove();

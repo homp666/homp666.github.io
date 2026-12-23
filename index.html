@@ -11,14 +11,14 @@
   <meta name="author" content="homp666">
   <meta name="application-name" content="littlekit">
   <meta name="theme-color" content="#1b222c">
-  <script src="./theme.js?v=29"></script>
+  <script src="./theme.js?v=30"></script>
   <script defer src="./vendor/millkivey-liquid-glass/liquid-glass.min.js?v=1.4.1"></script>
   <title data-ru="littlekit — Программы с открытым кодом">littlekit — Open-source software</title>
   <link rel="icon" href="./mark.svg?v=5" type="image/svg+xml">
   <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
-  <link rel="stylesheet" href="./typography.css?v=28">
-  <link rel="stylesheet" href="./style.css?v=84">
-  <script type="module" src="./main.js?v=62"></script>
+  <link rel="stylesheet" href="./typography.css?v=29">
+  <link rel="stylesheet" href="./style.css?v=85">
+  <script type="module" src="./main.js?v=63"></script>
 </head>
 <body id="top">
   <nav aria-label="Main" data-ru-label="Навигация">
@@ -50,6 +50,7 @@
             <button type="button" class="apple-button secondary" aria-controls="updates"><span data-ru="Что нового">What’s new</span></button>
           </div>
         </header>
+        <div class="garland" aria-hidden="true"></div>
         <canvas class="rain" hidden aria-hidden="true"></canvas>
         <div class="petals" aria-hidden="true">
           <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
@@ -102,7 +103,6 @@
         </header>
         <div class="apps-list">
           <article class="product-card" data-app="discord">
-            <img class="preview" loading="lazy" decoding="async" alt="" src="./vidvsereduni.jpeg">
             <div class="icon-shadow">
               <div class="product-icon" data-corner=".235"><img src="./discord.png" width="1024" height="1024" alt=""></div>
             </div>
@@ -112,35 +112,10 @@
               <span class="product-meta">Windows · Linux · macOS</span>
             </div>
             <div class="product-actions">
-              <button type="button" class="more details" aria-haspopup="dialog" aria-label="Discord Phoenix details" data-ru-label="Подробнее о Discord Phoenix"><span data-ru="Подробнее">Details</span> <span aria-hidden="true">›</span></button>
-            </div>
-            <div class="product-detail" hidden>
-              <div class="detail-head">
-                <div class="icon-shadow">
-                  <div class="product-icon" data-corner=".235"><img src="./discord.png" width="1024" height="1024" alt=""></div>
-                </div>
-                <div>
-                  <h2>Discord Phoenix</h2>
-                  <p data-ru="Лёгкий клиент Discord для компьютера">A lightweight desktop client for Discord</p>
-                </div>
-              </div>
-              <button type="button" class="detail-shot" aria-haspopup="dialog" aria-label="Enlarge screenshot" data-ru-label="Увеличить снимок">
-                <img src="./vidvsereduni.jpeg" width="1148" height="717" loading="lazy" alt="Discord Phoenix" decoding="async">
-              </button>
-              <div class="detail-copy">
-                <h3 data-ru="Версия для компьютера">Desktop version</h3>
-                <p class="description" data-ru="Phoenix быстро запускается и занимает мало памяти. Серверы, каналы и личные сообщения остаются на привычных местах.">Phoenix starts quickly and uses little memory. Your servers, channels and direct messages stay in their familiar places.</p>
-                <dl class="specs">
-                  <div><dt data-ru="Движок">Engine</dt><dd>Rust &amp; GPUI</dd></div>
-                  <div><dt data-ru="Платформы">Platforms</dt><dd>Windows, Linux, macOS</dd></div>
-                  <div><dt data-ru="Архитектура">Architecture</dt><dd data-ru="Нативный GPU">Native GPU</dd></div>
-                </dl>
-                <button type="button" class="more" aria-controls="updates"><span data-ru="Обновления проекта">Project updates</span> <span aria-hidden="true">›</span></button>
-              </div>
+              <a href="./discord-phoenix.html" class="more details" aria-label="Discord Phoenix details" data-ru-label="Подробнее о Discord Phoenix"><span data-ru="Подробнее">Details</span> <span aria-hidden="true">›</span></a>
             </div>
           </article>
           <article class="product-card" data-app="flowtv">
-            <img class="preview" loading="lazy" decoding="async" alt="" src="./flowtv-home.png">
             <div class="icon-shadow">
               <div class="product-icon" data-corner=".235"><img class="flow-icon" src="./flow444.jpeg" width="1024" height="1024" alt=""></div>
             </div>
@@ -150,37 +125,9 @@
               <span class="product-meta">Kotlin · APK · 13.8 MB</span>
             </div>
             <div class="product-actions">
-              <button type="button" class="more details" aria-haspopup="dialog" aria-label="Flow TV Launcher details" data-ru-label="Подробнее о Flow TV Launcher"><span data-ru="Подробнее">Details</span> <span aria-hidden="true">›</span></button>
+              <a href="./flow-tv-launcher.html" class="more details" aria-label="Flow TV Launcher details" data-ru-label="Подробнее о Flow TV Launcher"><span data-ru="Подробнее">Details</span> <span aria-hidden="true">›</span></a>
               <a class="apple-button product-get" href="https://github.com/LipNip/flow-tv-launcher/releases/download/v1.0.0/FlowTvLauncher-v1.0.0.apk" target="_blank" rel="noopener noreferrer" data-ru="Скачать APK">Download APK</a>
 
-            </div>
-            <div class="product-detail" hidden>
-              <div class="detail-head">
-                <div class="icon-shadow">
-                  <div class="product-icon" data-corner=".235"><img class="flow-icon" src="./flow444.jpeg" width="1024" height="1024" alt=""></div>
-                </div>
-                <div>
-                  <h2>Flow TV Launcher</h2>
-                  <p data-ru="Лаунчер в стиле Liquid Glass для Android TV 9+">Liquid Glass launcher for Android TV 9+</p>
-                  <div class="product-actions">
-                    <a class="apple-button product-get" href="https://github.com/LipNip/flow-tv-launcher/releases/download/v1.0.0/FlowTvLauncher-v1.0.0.apk" target="_blank" rel="noopener noreferrer" data-ru="Скачать APK">Download APK</a>
-                    <a class="more" href="https://github.com/LipNip/flow-tv-launcher" target="_blank" rel="noopener noreferrer" data-ru="Код на GitHub">GitHub</a>
-                  </div>
-                </div>
-              </div>
-              <button type="button" class="detail-shot" aria-haspopup="dialog" aria-label="Enlarge screenshot" data-ru-label="Увеличить снимок">
-                <img src="./flowtv-home.png" width="1920" height="1080" loading="lazy" alt="Flow TV Launcher" decoding="async">
-              </button>
-              <div class="detail-copy">
-                <h3 data-ru="Новый интерфейс для ТВ">Live TV and home controls</h3>
-                <p class="description" data-ru="Лёгкий лаунчер без рекламы в стиле Apple TV. Живые каналы Flow TV, датчики Home Assistant и поддержка TizenTube Cobalt.">Ad-free Apple TV-style launcher for Android TV. Live Flow TV channels, Home Assistant climate, and TizenTube Cobalt support.</p>
-                <dl class="specs">
-                  <div><dt data-ru="Движок">Engine</dt><dd>Kotlin &amp; Media3</dd></div>
-                  <div><dt data-ru="Платформы">Platforms</dt><dd>Android TV 9+</dd></div>
-                  <div><dt data-ru="Пакет">Package</dt><dd>13.8 MB APK (MIT)</dd></div>
-                </dl>
-                <button type="button" class="more" aria-controls="updates"><span data-ru="Обновления проекта">Project updates</span> <span aria-hidden="true">›</span></button>
-              </div>
             </div>
           </article>
         </div>
@@ -287,21 +234,5 @@
       </section>
     </section>
   </main>
-  <div class="app-shade" aria-hidden="true"></div>
-  <div class="app-sheet" role="dialog" aria-modal="true" aria-label="App details" hidden>
-    <div class="app-sheet-inner">
-      <div class="app-sheet-bar">
-        <button type="button" class="app-back">
-          <span aria-hidden="true">‹</span>
-          <span data-ru="Назад к Apps">Back to Apps</span>
-        </button>
-      </div>
-      <div class="app-sheet-body"></div>
-    </div>
-  </div>
-  <dialog id="viewer" aria-label="Discord Phoenix">
-    <button type="button" class="close" aria-label="Close" data-ru-label="Закрыть" autofocus><span aria-hidden="true"></span></button>
-    <img width="1148" height="717" alt="Discord Phoenix">
-  </dialog>
 </body>
 </html>

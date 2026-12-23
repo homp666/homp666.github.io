@@ -215,6 +215,11 @@ legend { color: inherit; padding: 0 0 8px 3px; font-size: .875rem; font-weight: 
   pointer-events: none;
 }
 .segments:has(label:nth-child(2) :checked) { --position: 100%; }
+.segments:has(label:nth-child(3) :checked) { --position: 200%; }
+.segments:has(label:nth-child(4) :checked) { --position: 300%; }
+@media (max-width: 430px) {
+  .preferences .segments:has(input[name="weather"]) span { font-size: .825rem; }
+}
 .segments.dragging::before { background: color-mix(in srgb, var(--selection) 90%, white); }
 .segments label { position: relative; flex: 1; display: grid; place-items: center; }
 .segments input { position: absolute; inset: 0; margin: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
