@@ -1,6 +1,7 @@
 :root {
   --content: 61rem;
-  --bar-height: 64px;
+  --bar-height: clamp(63px, 4.93vw, 76.5px);
+  --bar-width: min(85vw - 23.8px, clamp(382.5px, 30.6vw, 469.2px));
   --bar-edge: max(22px, env(safe-area-inset-top));
   --before: calc(var(--bar-height) + var(--bar-edge) + clamp(34px, 5vh, 68px));
   --after: max(32px, env(safe-area-inset-bottom));
@@ -25,18 +26,18 @@ nav {
   top: 50%;
   left: 50%;
   translate: -50% -50%;
-  width: 528px;
-  height: 264px;
+  width: calc(var(--bar-width) + 3 * var(--bar-height));
+  height: calc(4 * var(--bar-height));
   display: grid;
   place-items: center;
 }
 .glass-mount {
+  width: var(--bar-width);
+  height: var(--bar-height);
   display: grid;
+  place-items: center;
   pointer-events: auto;
   font: 600 1rem/1.2 var(--text);
-}
-@media (max-width: 350px) {
-  .glass-mount { scale: .92; }
 }
 .plain-tabs {
   display: flex;
@@ -45,7 +46,7 @@ nav {
   box-shadow: 0 2px 12px #0002;
   padding: 4px;
 }
-.plain-tabs button { width: 80px; min-height: 48px; color: var(--ink); font-size: .85rem; }
+.plain-tabs button { width: calc((var(--bar-width) - 8px) / 4); min-height: 48px; color: var(--ink); font-size: .85rem; }
 .plain-tabs [aria-selected="true"] { color: var(--on-accent); background: var(--accent); border-radius: 99px; }
 #home { display: flex; flex-direction: column; }
 #home > :not(.hero) { width: 100%; max-width: var(--content); margin-inline: auto; }
@@ -538,6 +539,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 }
 @media (max-width: 720px) and (orientation:portrait) {
   :root {
+    --bar-height: clamp(53px, 14.875vw, 65px);
     --bar-edge: calc(14px + env(safe-area-inset-bottom));
     --before: max(28px, env(safe-area-inset-top));
     --after: calc(var(--bar-height) + var(--bar-edge) + 30px);
@@ -564,7 +566,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   .release + .release { --gap: 1.25rem; }
 }
 @media (max-height: 540px) and (orientation:landscape) {
-  :root { --bar-edge: 8px; --before: 96px; }
+  :root { --bar-height: 51px; --bar-edge: 8px; --before: 88px; }
   .hero { min-height: 100svh; }
   .identity { padding-block: .3rem; }
   .identity h1 { width: min(36vw, 12rem); }

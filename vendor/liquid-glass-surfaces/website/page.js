@@ -59,6 +59,8 @@ export function pageBackdrop(element) {
         if (!visible(r)) continue
         ctx.save()
         if (node.matches('svg')) {
+          // Keep the oversized wordmark from washing out the tab labels.
+          if (node.matches('.word')) ctx.globalAlpha = 0.22
           const box = node.viewBox.baseVal
           ctx.translate(r.left, r.top)
           ctx.scale(r.width / box.width, r.height / box.height)

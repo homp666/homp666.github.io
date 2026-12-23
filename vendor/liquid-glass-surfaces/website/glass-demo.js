@@ -1,5 +1,5 @@
 import { createLiquidTabs } from '../src/glass/index.js'
-import { pageBackdrop } from './page.js'
+import { pageBackdrop } from './page.js?v=2'
 
 const labels = ['Home', 'Apps', 'Updates', 'GitHub']
 const icons = [
@@ -36,35 +36,47 @@ export function mountDemo(stage, panels, show) {
     show(panels[index])
   }
   let tabs
-  try {
-    tabs = createLiquidTabs({
-      host, labels, drawIcon, backdrop, onSelect: activate,
-      theme: 'auto', accentColor: '#0A84FF'
-    })
-  } catch (error) {
-    console.warn('Liquid Tabs requires WebGL2', error)
-    const list = document.createElement('div')
-    list.className = 'plain-tabs'
-    list.setAttribute('role', 'tablist')
-    function select(index) {
-      Array.from(list.children).forEach((button, i) => button.setAttribute('aria-selected', i === index))
+  let size
+  function mount() {
+    const height = Math.min(host.clientHeight, Math.floor(host.clientWidth / 4.125))
+    const tabWidth = Math.floor((host.clientWidth - height / 8) / labels.length)
+    const key = height + ':' + tabWidth
+    if (!height || size === key) return
+    size = key
+    tabs?.destroy()
+    try {
+      tabs = createLiquidTabs({
+        host, labels, drawIcon, backdrop, onSelect: activate,
+        selected, height, tabWidth, resolution: 1.5, frost: 0.65,
+        theme: document.documentElement.dataset.theme, accentColor: '#0A84FF'
+      })
+    } catch (error) {
+      console.warn('Liquid Tabs requires WebGL2', error)
+      const list = document.createElement('div')
+      list.className = 'plain-tabs'
+      list.setAttribute('role', 'tablist')
+      function select(index) {
+        Array.from(list.children).forEach((button, i) => button.setAttribute('aria-selected', i === index))
+      }
+      labels.forEach((label, index) => {
+        const button = document.createElement('button')
+        button.setAttribute('role', 'tab')
+        button.textContent = label
+        button.onclick = () => { select(index); activate(index) }
+        list.append(button)
+      })
+      host.replaceChildren(list)
+      select(0)
+      tabs = { select, refresh() {}, destroy: () => list.remove() }
     }
-    labels.forEach((label, index) => {
-      const button = document.createElement('button')
-      button.setAttribute('role', 'tab')
-      button.textContent = label
-      button.onclick = () => { select(index); activate(index) }
-      list.append(button)
+    host.querySelectorAll('[role=tab]').forEach((button, i) => {
+      button.id = 'tab-' + panels[i].id
+      button.setAttribute('aria-controls', panels[i].id)
+      panels[i].setAttribute('aria-labelledby', button.id)
     })
-    host.replaceChildren(list)
-    select(0)
-    tabs = { select, refresh() {} }
   }
-  host.querySelectorAll('[role=tab]').forEach((button, i) => {
-    button.id = 'tab-' + panels[i].id
-    button.setAttribute('aria-controls', panels[i].id)
-    panels[i].setAttribute('aria-labelledby', button.id)
-  })
+  mount()
+  new ResizeObserver(mount).observe(host)
   let frame
   function refresh() {
     if (frame) return
@@ -75,7 +87,10 @@ export function mountDemo(stage, panels, show) {
   }
   window.addEventListener('scroll', refresh, { passive: true })
   document.addEventListener('load', refresh, true)
-  document.addEventListener('themechange', refresh)
+  document.addEventListener('themechange', () => {
+    tabs.setTheme?.(document.documentElement.dataset.theme)
+    refresh()
+  })
   document.addEventListener('languagechange', refresh)
   document.documentElement.addEventListener('transitionend', refresh)
   return {
