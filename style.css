@@ -317,7 +317,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   inset: -20%;
 }
 .flow { --art: url("./flowtv-home.png"); }
-.phoenix { --art: url("./vidvsereduni.jpeg"); }
+.hompcord { --art: linear-gradient(115deg, #602035, #2c1c36 50%, #141520); }
 .detail-head::after { background: linear-gradient(90deg, #100f1677, #17171c44 50%, #060609bd), linear-gradient(0deg, #0005, transparent); }
 .detail-head .product-icon { width: clamp(9rem, 10.2vw, 12.125rem); }
 .detail-head h1 { font: 700 clamp(1.85rem, 2vw, 2.125rem)/1.12 var(--display); letter-spacing: -.042em; }
@@ -337,6 +337,10 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 }
 .product-actions .product-get { background: #0670de; }
 .product-actions > *:hover { background: #ffffff47; }
+.hompcord .product-get:hover { background: #005fc5; }
+.hompcord .store-about h3 { margin-top: 1.25rem; font-size: 1.1rem; }
+.hompcord .store-about .hc-notice { color: #bbbcc5; font-size: .875rem; margin-block: 1rem; }
+.hompcord .store-page { padding-bottom: 2rem; }
 .product-actions svg { width: 1rem; height: 1rem; }
 .specs {
   display: flex;
@@ -382,14 +386,14 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
 .store-about h2 { font: 700 1.55rem var(--display); letter-spacing: -.025em; }
 .store-about p { max-width: 70ch; color: #dedee1; margin: .55rem 0; }
 @media (min-width: 1150px) {
-  .phoenix .store-page {
+  .hompcord .store-page {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr);
     align-content: start;
   }
-  .phoenix :is(.detail-head, .specs) { grid-column: 1 / -1; }
-  .phoenix .detail-shot { width: 100%; }
-  .phoenix .store-about { margin: .5rem var(--edge) 0 0; border: none; padding: 0; }
+  .hompcord :is(.detail-head, .specs) { grid-column: 1 / -1; }
+  .hompcord .detail-shot { width: 100%; }
+  .hompcord .store-about { margin: .5rem var(--edge) 0 0; border: none; padding: 0; }
 }
 @media (max-width: 900px) {
   .store { display: block; --edge: max(1.25rem, env(safe-area-inset-left)); }
@@ -402,7 +406,7 @@ body:has(#onboarding[open]) .identity { opacity: 0; }
   .detail-head p { font-size: .92rem; font-weight: 500; }
   .detail-head small { font-size: .8rem; }
   .detail-shot, .flow .detail-shot { width: 94%; }
-  .phoenix .detail-shot { width: 100%; }
+  .hompcord .detail-shot { width: 100%; }
   .specs > div { min-width: 7.5rem; }
   .specs dd { font-size: 1.15rem; }
   .specs svg { width: 1.38rem; height: 1.38rem; }

@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" data-ru="Приложения с открытым кодом для Windows, Android TV и браузера." content="Open-source apps for Windows, Android TV and the web.">
+  <meta name="description" data-ru="Приложения для Windows, Android TV и браузера." content="Apps for Windows, Android TV and the web.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="littlekit">
   <meta property="og:title" content="littlekit">
-  <meta property="og:description" data-ru="Приложения с открытым кодом для Windows, Android TV и браузера." content="Open-source apps for Windows, Android TV and the web.">
+  <meta property="og:description" data-ru="Приложения для Windows, Android TV и браузера." content="Apps for Windows, Android TV and the web.">
   <meta name="author" content="homp666">
   <meta name="application-name" content="littlekit">
   <meta name="theme-color" content="#1b222c">
   <script src="./theme.js?v=31"></script>
   <script defer src="./vendor/millkivey-liquid-glass/liquid-glass.min.js?v=1.4.1"></script>
-  <title data-ru="littlekit — Программы с открытым кодом">littlekit — Open-source software</title>
+  <title data-ru="littlekit — Приложения для Windows и Android TV">littlekit — Apps for Windows and Android TV</title>
   <link rel="icon" href="./mark.svg?v=5" type="image/svg+xml">
   <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
   <link rel="stylesheet" href="./typography.css?v=30">
-  <link rel="stylesheet" href="./style.css?v=86">
+  <link rel="stylesheet" href="./style.css?v=87">
   <script type="module" src="./main.js?v=64"></script>
 </head>
 <body id="top">
@@ -44,7 +44,7 @@
               <path d="M785 18H831V56H864V91H831V151Q831 168 849 168H864V202H833Q785 202 785 155V91H766V56H785Z"/>
             </svg>
           </h1>
-          <p data-ru="Приложения с открытым кодом для Windows, Android TV и браузера.">Open-source apps for Windows, Android TV and the web.</p>
+          <p data-ru="Приложения для Windows, Android TV и браузера.">Apps for Windows, Android TV and the web.</p>
           <div class="hero-actions">
             <button type="button" class="apple-button" aria-controls="apps" data-ru="Приложения">Explore apps</button>
             <button type="button" class="apple-button secondary" aria-controls="updates"><span data-ru="Что нового">What’s new</span></button>
@@ -66,7 +66,7 @@
         <div class="tool-notes">
           <div id="rust-info">
             <div class="rust-tile" data-corner=".235"><img class="rust-logo" src="./rust.jpeg" width="1024" height="1024" alt=""></div>
-            <div><p data-ru="Discord Phoenix написан на Rust. GPUI передаёт отрисовку интерфейса видеокарте.">Discord Phoenix uses Rust and GPUI to draw the desktop interface on your GPU.</p>
+            <div><p data-ru="HompCord написан на Rust. Интерфейс чатов и каналов отрисовывает egui с ускорением на видеокарте.">HompCord uses Rust and egui to draw the desktop interface on your GPU.</p>
             <a class="more" href="https://rust-lang.org/learn/" target="_blank" rel="noopener" data-ru="Изучить Rust ↗">Learn Rust ↗</a></div>
           </div>
           <div id="kotlin-info" hidden>
@@ -103,10 +103,10 @@
               <div class="product-icon" data-corner=".235"><img src="./discord.png" width="1024" height="1024" alt=""></div>
             </div>
             <div class="product-summary">
-              <h3>Discord Phoenix</h3>
+              <h3>HompCord</h3>
               <p data-ru="Общение">Social Networking</p>
             </div>
-            <a class="details" href="./discord-phoenix.html" data-ru="Смотреть" data-ru-label="Открыть Discord Phoenix" aria-label="View Discord Phoenix">View</a>
+            <a class="details" href="./hompcord.html" data-ru="Смотреть" data-ru-label="Открыть HompCord" aria-label="View HompCord">View</a>
           </article>
           <article class="product-card" data-app="flowtv">
             <div class="icon-shadow">
@@ -131,7 +131,13 @@
             <button data-filter="apps" aria-pressed="false" data-ru="Приложения">Apps</button>
             <button data-filter="site" aria-pressed="false" data-ru="Сайт">Website</button>
           </div>
-          <article class="release" id="latest" data-section="site">
+          <article class="release" id="latest" data-section="apps">
+            <div class="release-meta"><span>v0.5.0</span><time datetime="2026-12-24" data-ru="24 декабря 2026">December 24, 2026</time></div>
+            <h3>HompCord</h3>
+            <p data-ru="Вышел установщик для Windows x64. В меню «Пуск» появился HompCord Demo для знакомства с темами и чатами без входа в аккаунт.">The Windows x64 installer adds HompCord Demo to the Start menu. Explore themes and chat without signing in.</p>
+            <a class="more" href="./hompcord.html"><span data-ru="Скачать HompCord">Download HompCord</span> <span aria-hidden="true">›</span></a>
+          </article>
+          <article class="release" data-section="site">
             <div class="release-meta"><span data-ru="Сайт">Website</span><time datetime="2026-12-23" data-ru="23 декабря 2026">December 23, 2026</time></div>
             <h3 data-ru="Midnight и новая навигация">Midnight and responsive navigation</h3>
             <p data-ru="В настройках главной страницы можно выбрать зелёные волны Midnight или синие Dark. Размер панели зависит от ширины экрана.">Choose green waves in Midnight or blue waves in Dark from Home settings. The tab bar adapts to your screen.</p>
@@ -153,9 +159,9 @@
               <span data-ru="Обновление">Update</span>
               <time datetime="2026-12-18" data-ru="18 декабря 2026 г.">December 18, 2026</time>
             </div>
-            <h3 data-ru="Интерфейс Discord Phoenix">Discord Phoenix preview</h3>
+            <h3 data-ru="Интерфейс HompCord">HompCord preview</h3>
             <ul>
-              <li data-ru="На вкладке «Приложения» можно рассмотреть интерфейс Discord Phoenix в полном размере.">Open Apps to see a full-size preview of Discord Phoenix.</li>
+              <li data-ru="На вкладке «Приложения» можно рассмотреть интерфейс HompCord в полном размере.">Open Apps to see a full-size preview of HompCord.</li>
             </ul>
           </article>
           <article class="release" data-section="site">
