@@ -31,7 +31,7 @@ uniform float uPress, uContourOpacity;
 
 uniform vec2  uBarCenter;
 uniform vec2  uBarHalf;
-uniform float uBarScale;
+uniform vec2 uBarScale;
 uniform float uBarLensH, uBarLensA;
 uniform vec4  uBarTint;
 uniform float uBarSat;
@@ -141,21 +141,6 @@ vec4 sampleLabels(vec2 p){
   if (uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1.) return vec4(0.);
   return texture(uLabels, uv);
 }
-vec4 sampleVisibleLabels(vec2 p){
-  vec2 center = uBarCenter + vec2(uShift, 0.);
-  return sampleLabels(center + (p - center) / uBarScale);
-}
-vec4 sampleCapturedLabels(vec2 p){
-  vec2 contentOrigin = uLabelsOrigin + vec2(uShift + uLabelPad, uLabelPad);
-  float localX = p.x - contentOrigin.x;
-  float index = clamp(floor(localX / uTabWidth), 0., uTabCount - 1.);
-  vec2 center = contentOrigin + vec2((index + .5) * uTabWidth, (uLabelsSize.y - 2. * uLabelPad) * .5);
-  vec2 source = center + (p - center) / uCapturedContentScale;
-  vec4 label = sampleLabels(source);
-  // LiquidBottomTab clips its scaled content with Capsule().
-  float clip = coverage(shapeAt(uPillShape, p - center, uPillHalfBase), vec2(1.));
-  return vec4(uCaptureTint.rgb, label.a * uCaptureTint.a * clip);
-}
 vec3 capturedSceneAt(vec2 p){
   vec3 col = sampleEnv(p);
   vec2 bc = uBarCenter + vec2(uShift, 0.);
@@ -172,8 +157,7 @@ vec3 capturedSceneAt(vec2 p){
     bcol = min(bcol + interactiveGlow(p, interactiveCenter, uInnerBarHalf.y * 2.), vec3(1.));
     col = mix(col, bcol, mB);
   }
-  vec4 label = sampleCapturedLabels(p);
-  col = mix(col, label.rgb, label.a);
+
   return min(col + rimLight(bl, uInnerBarHalf, bs.x) * uPress * mB, vec3(1.));
 }
 
@@ -198,9 +182,6 @@ void main(){
     bcol = min(bcol + rimLight(bl, uBarHalf, bs.x), vec3(1.));
     acc = vec4(bcol * mB, mB + barRim);
   }
-  vec4 visibleLabel = sampleVisibleLabels(p);
-  acc.rgb = visibleLabel.rgb * visibleLabel.a + acc.rgb * (1. - visibleLabel.a);
-  acc.a = visibleLabel.a + acc.a * (1. - visibleLabel.a);
   vec2 pc = uPillCenter + vec2(uShift, 0.);
   vec2 q = (p - pc) / uPillScale;
   vec3 ps = shapeAt(uPillShape, q, uPillHalfBase);
@@ -253,6 +234,11 @@ void main(){
     acc.a = mP + acc.a * (1. - mP);
   }
 
+  // Screen-space label texture stays rigid while the glass stretches.
+  vec4 label = sampleLabels(p);
+  label.rgb = mix(label.rgb, uCaptureTint.rgb, mP);
+  acc.rgb = mix(acc.rgb, label.rgb, label.a);
+  acc.a = label.a + acc.a * (1. - label.a);
   outColor = acc;
 }`
 
@@ -263,11 +249,18 @@ const parseRGBA = str => {
 }
 const mix4 = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t), mix(a[3], b[3], t)]
 
+// A resize or palette change remounts the tabs. WebKit counts even
+// explicitly lost contexts until GC, so reuse the canvas for that host.
+const idleCanvases = new WeakMap()
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+
 export function createWebglRenderer(cfg, dom) {
   const { wrap, buttons: labelEls, resolution, drawIcon, accentColor } = dom
   const M = cfg.glass.pill.dropShadow.blur * 4
 
-  const canvas = document.createElement('canvas')
+  const host = wrap.parentElement
+  const canvas = idleCanvases.get(host) || document.createElement('canvas')
+  idleCanvases.delete(host)
   canvas.setAttribute('aria-hidden', 'true')
   wrap.prepend(canvas)
   for (const el of labelEls) el.style.color = 'transparent'
@@ -437,6 +430,8 @@ export function createWebglRenderer(cfg, dom) {
 
   function setBackdrop(backdrop) { env = backdrop }
 
+  const crop = document.createElement('canvas')
+  const blur = document.createElement('canvas')
   function uploadEnv() {
     if (!env || !geom) return
     const rect = env.element.getBoundingClientRect()
@@ -447,30 +442,31 @@ export function createWebglRenderer(cfg, dom) {
     const sourceH = src.videoHeight || src.naturalHeight || src.height
     const rx = sourceW / rect.width, ry = sourceH / rect.height
     const view = canvas.getBoundingClientRect()
-    const crop = document.createElement('canvas')
-    crop.width = canvas.width; crop.height = canvas.height
+    if (crop.width !== canvas.width || crop.height !== canvas.height) { crop.width = canvas.width; crop.height = canvas.height }
     const ctx = crop.getContext('2d')
     ctx.drawImage(src, (view.left - rect.left) * rx, (view.top - rect.top) * ry,
       view.width * rx, view.height * ry, 0, 0, crop.width, crop.height)
     bindTex('env', crop)
-    // Sample the actual refracted backdrop under the bar, excluding its shadow margin.
-    probeCtx.clearRect(0, 0, 32, 4)
-    probeCtx.drawImage(crop, M * resX, M * resY, geom.barW * resX, geom.barH * resY, 0, 0, 32, 4)
-    const pixels = probeCtx.getImageData(0, 0, 32, 4).data
-    let luminance = 0
-    for (let i = 0; i < pixels.length; i += 4) {
-      for (let c = 0; c < 3; c++) {
-        const value = pixels[i + c] / 255
-        const linear = value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4
-        luminance += linear * [.2126, .7152, .0722][c]
+    if (dom.autoTheme) {
+      // Sample the actual refracted backdrop under the bar, excluding its shadow margin.
+      probeCtx.clearRect(0, 0, 32, 4)
+      probeCtx.drawImage(crop, M * resX, M * resY, geom.barW * resX, geom.barH * resY, 0, 0, 32, 4)
+      const pixels = probeCtx.getImageData(0, 0, 32, 4).data
+      let luminance = 0
+      for (let i = 0; i < pixels.length; i += 4) {
+        for (let c = 0; c < 3; c++) {
+          const value = pixels[i + c] / 255
+          const linear = value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4
+          luminance += linear * [.2126, .7152, .0722][c]
+        }
       }
+      luminance /= 32 * 4
+      // WCAG contrast crossover; Apple's exact switching threshold is not public.
+      dom.onBackdropTheme?.((luminance + .05) / .05 >= 1.05 / (luminance + .05) ? 'light' : 'dark')
     }
-    luminance /= 32 * 4
-    // WCAG contrast crossover; Apple's exact switching threshold is not public.
-    dom.onBackdropTheme?.((luminance + .05) / .05 >= 1.05 / (luminance + .05) ? 'light' : 'dark')
-    const blur = document.createElement('canvas')
-    blur.width = crop.width; blur.height = crop.height
+    if (blur.width !== crop.width || blur.height !== crop.height) { blur.width = crop.width; blur.height = crop.height }
     const bctx = blur.getContext('2d')
+    bctx.clearRect(0, 0, blur.width, blur.height)
     bctx.filter = `blur(${cfg.glass.bar.blur * res}px)`
     bctx.drawImage(crop, 0, 0)
     bindTex('envBlur', blur)
@@ -495,6 +491,9 @@ export function createWebglRenderer(cfg, dom) {
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.font = font
+    const longest = Math.max(...labelEls.map(el => ctx.measureText(el.textContent).width))
+    const available = cfg.geometry.tabWidth - 6
+    if (longest > available) ctx.font = font.replace(fontSize, parseFloat(fontSize) * available / longest + 'px')
     ctx.fillStyle = ctx.strokeStyle = cssRgba(mix4(labelLight, labelDark, t))
     const centerY = labelsPad + g.pillH / 2
     const { iconSize, iconGap } = cfg.label
@@ -528,7 +527,7 @@ export function createWebglRenderer(cfg, dom) {
       frameKey = ''
     }
     const key = [
-      s.xCenter.toFixed(2), s.sx.toFixed(4), s.sy.toFixed(4), s.press.toFixed(3),
+      s.vertical, s.xCenter.toFixed(2), s.sx.toFixed(4), s.sy.toFixed(4), s.press.toFixed(3),
       s.interactive.toFixed(3), s.themeMix.toFixed(3), s.barShift.toFixed(2),
     ].join('|')
     if (key === frameKey) return
@@ -568,7 +567,11 @@ export function createWebglRenderer(cfg, dom) {
 
     gl.uniform2f(uni('uBarCenter'), M + g.barW / 2, M + g.barH / 2)
     gl.uniform2f(uni('uBarHalf'), g.barW / 2, g.barH / 2)
-    gl.uniform1f(uni('uBarScale'), 1 + (cfg.motion.barPressGrow / g.barW) * press)
+    // Derive a bounded deformation from the native springs and preserve area.
+    const reduced = reduceMotion.matches
+    const strain = reduced ? 1 : 1 + Math.max(-.035, Math.min(.045, .022 * press + .22 * (s.sx - s.sy) + .07 * (s.sx - 1)))
+    const stretch = s.vertical ? 1 / strain : strain
+    gl.uniform2f(uni('uBarScale'), stretch, 1 / stretch)
     gl.uniform1f(uni('uBarLensH'), Math.min(B.refractionHeight, g.barH / 2 - 1))
     gl.uniform1f(uni('uBarLensA'), B.refractionAmount)
     const barTint = mix4(C.barTintL, C.barTintD, t)
@@ -580,7 +583,8 @@ export function createWebglRenderer(cfg, dom) {
 
     gl.uniform2f(uni('uPillCenter'), M + g.pad + s.xCenter, M + g.pad + g.pillH / 2)
     gl.uniform2f(uni('uPillHalfBase'), g.pillW / 2, g.pillH / 2)
-    gl.uniform2f(uni('uPillScale'), s.sx, s.sy)
+    const lift = !reduced && !drawIcon ? 1 + press * .18 : 1
+    gl.uniform2f(uni('uPillScale'), lift * stretch, lift / stretch)
     gl.uniform1f(uni('uPillLensH'), P.refractionHeight * press)
     gl.uniform1f(uni('uPillLensA'), P.refractionAmount * press)
     gl.uniform1f(uni('uChroma'), P.chromatic)
@@ -618,7 +622,11 @@ export function createWebglRenderer(cfg, dom) {
       for (const texture of Object.values(texs)) gl.deleteTexture(texture)
       gl.deleteBuffer(quad)
       gl.deleteProgram(prog)
-      gl.getExtension('WEBGL_lose_context')?.loseContext()
+      gl.useProgram(null)
+      if (!gl.isContextLost()) {
+        canvas.width = canvas.height = 1
+        idleCanvases.set(host, canvas)
+      }
       canvas.remove()
     },
   }

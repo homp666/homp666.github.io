@@ -1,24 +1,24 @@
 <!doctype html>
-<html lang="en" data-theme="midnight">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" data-ru="Приложения для Windows, Android TV и браузера." content="Apps for Windows, Android TV and the web.">
+  <meta name="description" data-ru="Приложения для Windows и Android TV." content="Apps for Windows and Android TV.">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="littlekit">
-  <meta property="og:title" content="littlekit">
-  <meta property="og:description" data-ru="Приложения для Windows, Android TV и браузера." content="Apps for Windows, Android TV and the web.">
+  <meta property="og:site_name" content="hompkit">
+  <meta property="og:title" content="hompkit">
+  <meta property="og:description" data-ru="Приложения для Windows и Android TV." content="Apps for Windows and Android TV.">
   <meta name="author" content="homp666">
-  <meta name="application-name" content="littlekit">
-  <meta name="theme-color" content="#1b222c">
-  <script src="./theme.js?v=31"></script>
-  <script defer src="./vendor/millkivey-liquid-glass/liquid-glass.min.js?v=1.4.1"></script>
-  <title data-ru="littlekit — Приложения для Windows и Android TV">littlekit — Apps for Windows and Android TV</title>
-  <link rel="icon" href="./mark.svg?v=5" type="image/svg+xml">
+  <meta name="application-name" content="hompkit">
+  <meta name="theme-color" content="#151d29">
+  <script src="./theme.js?v=101"></script>
+  <title data-ru="hompkit — Приложения для Windows и Android TV">hompkit — Apps for Windows and Android TV</title>
+  <link rel="icon" href="./mark.svg?v=101" type="image/svg+xml">
   <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
-  <link rel="stylesheet" href="./typography.css?v=30">
-  <link rel="stylesheet" href="./style.css?v=87">
-  <script type="module" src="./main.js?v=64"></script>
+  <link rel="stylesheet" href="./typography.css?v=101">
+  <link rel="stylesheet" href="./style.css?v=101">
+  <link rel="stylesheet" href="./fold.css?v=101">
+  <script type="module" src="./main.js?v=101"></script>
 </head>
 <body id="top">
   <nav aria-label="Main" data-ru-label="Навигация">
@@ -31,20 +31,8 @@
     <div id="home" role="tabpanel" aria-label="Home" data-ru-label="Главная">
       <div class="hero">
         <header class="identity">
-          <h1 aria-label="littlekit">
-            <svg class="word" viewBox="0 0 864 206" aria-hidden="true">
-              <path d="M0 4H46V149Q46 161 50 166V202H42Q0 202 0 160Z"/>
-              <path d="M62 56H108V202H62ZM61 24a24 24 0 1 0 48 0 24 24 0 1 0-48 0Z"/>
-              <path d="M137 18H183V56H216V91H183V151Q183 168 201 168H216V202H185Q137 202 137 155V91H118V56H137Z"/>
-              <path d="M242 18H288V56H321V91H288V151Q288 168 306 168H321V202H290Q242 202 242 155V91H223V56H242Z"/>
-              <path d="M334 4H380V149Q380 161 384 166V202H376Q334 202 334 160Z"/>
-              <path fill-rule="evenodd" d="M542 140H438C440 161 451 172 469 172Q489 172 496 158H540C533 188 506 206 468 206C420 206 392 176 392 129C392 83 422 52 468 52C516 52 542 84 542 131ZM438 113H497C495 95 485 85 468 85C452 85 441 95 438 113Z"/>
-              <path d="M554 4H600V115L648 56H702L646 119L704 202H649L615 151L600 168V202H554Z"/>
-              <path d="M710 56H756V202H710ZM709 24a24 24 0 1 0 48 0 24 24 0 1 0-48 0Z"/>
-              <path d="M785 18H831V56H864V91H831V151Q831 168 849 168H864V202H833Q785 202 785 155V91H766V56H785Z"/>
-            </svg>
-          </h1>
-          <p data-ru="Приложения для Windows, Android TV и браузера.">Apps for Windows, Android TV and the web.</p>
+          <h1>hompkit</h1>
+          <p data-ru="Приложения для Windows и Android TV.">Apps for Windows and Android TV.</p>
           <div class="hero-actions">
             <button type="button" class="apple-button" aria-controls="apps" data-ru="Приложения">Explore apps</button>
             <button type="button" class="apple-button secondary" aria-controls="updates"><span data-ru="Что нового">What’s new</span></button>
@@ -54,35 +42,8 @@
         <img class="wallpaper" alt="" fetchpriority="high">
       </div>
 
-      <section class="workbench" aria-labelledby="tools-title">
-        <div>
-          <h2 id="tools-title" data-ru="Как это работает">Under the hood</h2>
-          <div class="tool-picker" role="group" aria-labelledby="tools-title">
-            <button type="button" aria-pressed="true" aria-controls="rust-info">Rust</button>
-            <button type="button" aria-pressed="false" aria-controls="kotlin-info">Kotlin</button>
-            <button type="button" aria-pressed="false" aria-controls="web-info">WebGL</button>
-          </div>
-        </div>
-        <div class="tool-notes">
-          <div id="rust-info">
-            <div class="rust-tile" data-corner=".235"><img class="rust-logo" src="./rust.jpeg" width="1024" height="1024" alt=""></div>
-            <div><p data-ru="HompCord написан на Rust. Интерфейс чатов и каналов отрисовывает egui с ускорением на видеокарте.">HompCord uses Rust and egui to draw the desktop interface on your GPU.</p>
-            <a class="more" href="https://rust-lang.org/learn/" target="_blank" rel="noopener" data-ru="Изучить Rust ↗">Learn Rust ↗</a></div>
-          </div>
-          <div id="kotlin-info" hidden>
-            <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kt" x2="1" y2="1"><stop stop-color="#ff8433"/><stop offset=".5" stop-color="#ed477a"/><stop offset="1" stop-color="#875bff"/></linearGradient></defs><path fill="url(#kt)" d="M4 4h56L32 32l28 28H4Z"/></svg>
-            <div><p data-ru="В Flow TV Launcher код на Kotlin управляет воспроизведением каналов через Android Media3.">Flow TV Launcher uses Kotlin to control live channel playback through Android Media3.</p>
-            <a class="more" href="https://developer.android.com/media/media3" target="_blank" rel="noopener" data-ru="Документация Media3 ↗">Explore Media3 ↗</a></div>
-          </div>
-          <div id="web-info" hidden>
-            <svg viewBox="0 0 64 64" aria-hidden="true" fill="none"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="32" cy="32" rx="30" ry="13"/><ellipse cx="32" cy="32" rx="30" ry="13" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="30" ry="13" transform="rotate(-60 32 32)"/></g></svg>
-            <div><p data-ru="Перетащите вкладку. Шейдер WebGL 2 преломляет фон страницы под пальцем.">Drag the selected tab. A WebGL 2 shader bends the page behind the glass as you move.</p>
-            <a class="more" href="https://github.com/CNDY1390/liquid-glass-surfaces" target="_blank" rel="noopener" data-ru="Код CNDY ↗">View CNDY source ↗</a></div>
-          </div>
-        </div>
-      </section>
       <footer class="credits">
-        <small class="byline">© 2026 littlekit</small>
+        <small class="byline">© 2026 homp666</small>
         <div class="footer-links">
           <a href="./privacy.html" target="_blank" rel="noopener noreferrer" data-ru="Конфиденциальность">Privacy Policy</a>
           <a href="./donate.html" target="_blank" rel="noopener noreferrer" data-ru="Поддержать">Donate</a>
@@ -104,7 +65,7 @@
             </div>
             <div class="product-summary">
               <h3>HompCord</h3>
-              <p data-ru="Общение">Social Networking</p>
+              <p data-ru="Общение · Windows">Social · Windows</p>
             </div>
             <a class="details" href="./hompcord.html" data-ru="Смотреть" data-ru-label="Открыть HompCord" aria-label="View HompCord">View</a>
           </article>
@@ -114,7 +75,7 @@
             </div>
             <div class="product-summary">
               <h3>Flow TV Launcher</h3>
-              <p data-ru="Развлечения">Entertainment</p>
+              <p data-ru="Развлечения · Android TV">Entertainment · Android TV</p>
             </div>
             <a class="details" href="./flow-tv-launcher.html" data-ru="Смотреть" data-ru-label="Открыть Flow TV Launcher" aria-label="View Flow TV Launcher">View</a>
           </article>
@@ -126,16 +87,19 @@
       <div class="updates-layout">
         <div class="changelog">
           <h2 data-ru="Что нового">What’s new</h2>
+          <div class="filter-track">
           <div class="filters" role="group" aria-label="Filter updates" data-ru-label="Фильтр новостей">
             <button data-filter="all" aria-pressed="true" data-ru="Все">All</button>
             <button data-filter="apps" aria-pressed="false" data-ru="Приложения">Apps</button>
             <button data-filter="site" aria-pressed="false" data-ru="Сайт">Website</button>
           </div>
+          <div class="filter-lens"></div>
+          </div>
           <article class="release" id="latest" data-section="apps">
-            <div class="release-meta"><span>v0.6.0</span><time datetime="2026-12-24" data-ru="24 декабря 2026">December 24, 2026</time></div>
+            <div class="release-meta"><span>v0.7.0</span><time datetime="2026-12-26" data-ru="26 декабря 2026">December 26, 2026</time></div>
             <h3>HompCord</h3>
-            <p data-ru="Закрепите любимые плагины звёздочкой и найдите их в отдельном списке. Новый демочат Homp House можно открыть сразу после установки.">Star your favourite plugins and filter the list to see just your picks. Open the new Homp House demo chat straight from the installer.</p>
-            <a class="more" href="./hompcord.html"><span data-ru="Скачать HompCord">Download HompCord</span> <span aria-hidden="true">›</span></a>
+            <p data-ru="Опубликован исходный код версии 0.7.0 с редактором тем и блокировкой через Windows Hello.">Source for 0.7.0 is available with Theme Studio and Windows Hello app locking.</p>
+            <a class="more" href="./hompcord.html"><span data-ru="О HompCord">View HompCord</span> <span aria-hidden="true">›</span></a>
           </article>
           <article class="release" data-section="site">
             <div class="release-meta"><span data-ru="Сайт">Website</span><time datetime="2026-12-23" data-ru="23 декабря 2026">December 23, 2026</time></div>
@@ -149,10 +113,10 @@
             </div>
             <h3>Flow TV Launcher</h3>
             <ul>
-              <li data-ru="Открытый лаунчер в стиле Liquid Glass для Android TV 9+ (APK) уже доступен во вкладке Apps.">Open-source Liquid Glass launcher for Android TV 9+ (APK) is now live in the Apps tab.</li>
+              <li data-ru="Открытый лаунчер в стиле Liquid Glass для Android TV 9+ (APK) уже доступен в разделе «Приложения».">Open-source Liquid Glass launcher for Android TV 9+ (APK) is now live in the Apps tab.</li>
               <li data-ru="48 живых каналов Google Flow TV по HTTPS, датчики Home Assistant, Smart Pulse и поддержка TizenTube Cobalt.">48 live Google Flow TV channels over HTTPS, Home Assistant climate, Smart Pulse, and TizenTube Cobalt support.</li>
             </ul>
-            <button type="button" class="more" aria-controls="apps"><span data-ru="Открыть Apps">Open Apps</span> <span aria-hidden="true">›</span></button>
+            <button type="button" class="more" aria-controls="apps"><span data-ru="Открыть приложения">Open Apps</span> <span aria-hidden="true">›</span></button>
           </article>
           <article class="release" data-section="apps">
             <div class="release-meta">
@@ -169,7 +133,7 @@
               <span data-ru="Сайт">Website</span>
               <time datetime="2026-12-16" data-ru="16 декабря 2026 г.">December 16, 2026</time>
             </div>
-            <h3 data-ru="Новое имя littlekit">Introducing littlekit</h3>
+            <h3 data-ru="Новое имя hompkit">Introducing hompkit</h3>
             <ul>
               <li data-ru="У проекта новое название, логотип и значок сайта.">The project has a new name, wordmark and favicon.</li>
             </ul>
@@ -203,11 +167,11 @@
       <div class="profile">
         <div class="profile-info">
           <h2>@homp666</h2>
-          <p data-ru="Я создаю приложения и веб-инструменты с открытым кодом. Здесь можно изучить код littlekit и предложить изменения.">I build open-source apps and web tools. Browse the code behind littlekit or suggest a change.</p>
+          <p data-ru="Я разрабатываю HompCord для Windows и веду каталог приложений hompkit.">I build HompCord for Windows and maintain the hompkit app catalog.</p>
           <div class="profile-links">
             <a class="apple-button" href="https://github.com/homp666" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 15 15" aria-hidden="true"><path d="M7.49933 0.25C3.49635 0.25 0.25 3.49593 0.25 7.50024C0.25 10.703 2.32715 13.4206 5.2081 14.3797C5.57084 14.446 5.70302 14.2222 5.70302 14.0299C5.70302 13.8576 5.69679 13.4019 5.69323 12.797C3.67661 13.235 3.25112 11.825 3.25112 11.825C2.92132 10.9874 2.44599 10.7644 2.44599 10.7644C1.78773 10.3149 2.49584 10.3238 2.49584 10.3238C3.22353 10.375 3.60629 11.0711 3.60629 11.0711C4.25298 12.1788 5.30335 11.8588 5.71638 11.6732C5.78225 11.205 5.96962 10.8854 6.17658 10.7043C4.56675 10.5209 2.87415 9.89918 2.87415 7.12104C2.87415 6.32925 3.15677 5.68257 3.62053 5.17563C3.54576 4.99226 3.29697 4.25521 3.69174 3.25691C3.69174 3.25691 4.30015 3.06196 5.68522 3.99973C6.26337 3.83906 6.8838 3.75895 7.50022 3.75583C8.1162 3.75895 8.73619 3.83906 9.31523 3.99973C10.6994 3.06196 11.3069 3.25691 11.3069 3.25691C11.7026 4.25521 11.4538 4.99226 11.3795 5.17563C11.8441 5.68257 12.1245 6.32925 12.1245 7.12104C12.1245 9.9063 10.4292 10.5192 8.81452 10.6985C9.07444 10.9224 9.30633 11.3648 9.30633 12.0413C9.30633 13.0102 9.29742 13.7922 9.29742 14.0299C9.29742 14.2239 9.42828 14.4496 9.79591 14.3788C12.6746 13.4179 14.75 10.7025 14.75 7.50024C14.75 3.49593 11.5036 0.25 7.49933 0.25Z"/></svg>
-              <span data-ru="Профиль">GitHub profile</span>
+              <span data-ru="Профиль">Profile</span>
             </a>
             <a class="more" href="./donate.html" target="_blank" rel="noopener noreferrer">
             <span data-ru="Поддержать">Donate</span><span aria-hidden="true">↗</span>
@@ -216,16 +180,6 @@
         </div>
         <img class="avatar" src="./avatar.jpeg" width="300" height="300" alt="" loading="lazy" decoding="async">
       </div>
-      <section class="repo" aria-labelledby="repo-title">
-        <h3 id="repo-title"><a href="https://github.com/homp666/homp666.github.io" target="_blank" rel="noopener">homp666.github.io ↗</a></h3>
-        <div class="repo-links">
-          <a href="https://github.com/homp666/homp666.github.io/commits/main/" target="_blank" rel="noopener" data-ru="История изменений ↗">Commit history ↗</a>
-          <a href="https://github.com/homp666/homp666.github.io/issues" target="_blank" rel="noopener" data-ru="Обсуждение ошибок ↗">Issues ↗</a>
-        </div>
-        <div class="clone"><code>git clone https://github.com/<wbr>homp666/<wbr>homp666.github.io.git</code>
-          <button type="button" data-ru="Копировать">Copy command</button></div>
-        <span role="status"></span>
-      </section>
     </section>
   </main>
 </body>

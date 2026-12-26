@@ -1,0 +1,61 @@
+/* Use reported display segments only when the browser exposes a hinge. */
+@media (horizontal-viewport-segments: 2) {
+  :root {
+    --pane: env(viewport-segment-width 0 0);
+    --right-start: env(viewport-segment-left 1 0);
+    --base-width: min(27rem, var(--pane) - 2rem);
+    --gutter: min(4vw, 2rem);
+  }
+  nav, .preferences, #viewer { right: calc(100vw - var(--pane)); }
+  nav { width: var(--pane); }
+  .preferences, #viewer { max-width: calc(var(--pane) - 1.5rem); }
+  #viewer:not(.zoom) img { width: 100%; }
+  #viewer .close { right: calc(100vw - var(--pane) + 1rem); }
+  .hero { grid-template-columns: minmax(0,1fr); justify-items: start; }
+  .hero .identity { width: calc(var(--pane) - 2 * var(--gutter)); }
+  .identity h1 { font-size: min(7rem,8vw); }
+  .identity p { font-size: 1.15rem; }
+  #home > .credits, .updates-layout, main.privacy, main.donate { width: calc(var(--pane) - 2 * var(--gutter)); margin-inline: 0 auto; }
+  #home > .credits { margin-inline: 0 auto; }
+  .credits { display: flex; flex-wrap: wrap; justify-content: center; }
+  #updates { justify-items: start; }
+  body:has(main.privacy), body:has(main.donate) { padding-inline: var(--gutter); }
+  main.privacy, main.donate { justify-self: start; }
+  .store-page .detail-head { display: flex; flex-wrap: wrap; }
+  .detail-head > div:last-child { display: block; }
+  .store .store-page {
+    display: grid;
+    width: calc(100% - 2 * var(--gutter));
+    grid-template-columns: calc(var(--pane) - 2 * var(--gutter)) minmax(0,1fr);
+    column-gap: calc(var(--right-start) - var(--pane) + 2 * var(--gutter));
+    align-content: start;
+  }
+  .store .store-page > * { grid-column: 1; min-width: 0; }
+  .store .store-page .store-about { grid-area: 1 / 2 / 6; border: 0; margin: 0; padding: 0; }
+  .store .detail-head .product-icon { width: 6rem; }
+  .store .detail-head { gap: 1rem; }
+  .store .product-actions { display: flex; }
+  .store-preview .detail-shot { width: 100%; }
+  .release:not([hidden]) { display: block; }
+  .release .release-meta { flex-flow: row wrap; gap: 1rem; }
+  .apps-store, .profile { width: 100%; max-width: none; }
+  .apps-list, .profile {
+    display: grid;
+    grid-template-columns: calc(var(--pane) - 2 * var(--gutter)) minmax(0,1fr);
+    column-gap: calc(var(--right-start) - var(--pane) + 2 * var(--gutter));
+  }
+  .profile .profile-info { min-width: 0; grid-area: 1 / 1; }
+  .profile .avatar { grid-area: 1 / 2; justify-self: center; }
+  .apps-list .product-card { grid-template-columns: 3.5rem 1fr; gap: .75rem; }
+  .apps-list .details { grid-column: 2; justify-self: start; }
+}
+@media (vertical-viewport-segments: 2) {
+  :root { --upper: env(viewport-segment-height 0 0); --lower: env(viewport-segment-top 0 1); }
+  body { max-height: var(--upper); overflow-y: auto; }
+  main { max-height: var(--upper); overflow-y: auto; }
+  main > [role="tabpanel"], #home .hero { min-height: var(--upper); padding-bottom: 1.5rem; }
+  nav { top: calc(var(--lower) + 1rem); bottom: auto; }
+  .preferences, #viewer { bottom: calc(100dvh - var(--upper)); max-height: calc(var(--upper) - 1rem); }
+  #preferences form { max-height: inherit; }
+  .store-page { padding-bottom: 1.5rem; }
+}

@@ -8,7 +8,7 @@ document.addEventListener('languagechange', () => {
 
 for (const row of document.querySelectorAll('.wallets li')) {
   const code = row.querySelector('code');
-  const address = code.textContent;
+  const address = code.textContent.trim();
   const copy = row.querySelector('button');
   const coin = row.querySelector('h2').firstChild.textContent.trim();
   let copied = false;
@@ -18,9 +18,8 @@ for (const row of document.querySelectorAll('.wallets li')) {
   }
   label();
   document.addEventListener('languagechange', label);
-  if (!navigator.clipboard?.writeText) continue;
 
-  code.textContent = address.slice(0, 6) + '…' + address.slice(-6);
+
   code.title = address;
   copy.hidden = false;
   let reset;
@@ -38,7 +37,8 @@ for (const row of document.querySelectorAll('.wallets li')) {
       }, 2000);
     } catch {
       code.textContent = address;
-      copy.hidden = true;
+      copied = false;
+      label();
       status = () => translate('Copy unavailable. Select the full address to copy it manually.', 'Не удалось скопировать адрес. Выделите его и скопируйте вручную.');
       statusMessage.textContent = status();
       const range = document.createRange();

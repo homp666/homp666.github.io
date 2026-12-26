@@ -2,12 +2,11 @@
 export function pageBackdrop(element) {
   const canvas = element.querySelector('.glass-backdrop')
   const ctx = canvas.getContext('2d', { alpha: false })
-  const range = document.createRange()
   return { element, render(width, height) {
     if (canvas.width !== width) canvas.width = width
     if (canvas.height !== height) canvas.height = height
     const view = element.getBoundingClientRect()
-    const panel = document.querySelector('main > [role=tabpanel]:not([hidden])')
+    const panel = document.querySelector('main > [role=tabpanel]:not([hidden])') || document.querySelector('main')
     const base = getComputedStyle(document.documentElement).backgroundColor
     ctx.setTransform(width / view.width, 0, 0, height / view.height, 0, 0)
     ctx.translate(-view.left, -view.top)
@@ -29,7 +28,7 @@ export function pageBackdrop(element) {
       ctx.drawImage(img, r.left + (r.width - w) / 2, r.top + (r.height - h) / 2, w, h)
       ctx.restore()
       if (img.matches('.wallpaper')) {
-        const fade = ctx.createLinearGradient(0, r.top + r.height * .72, 0, r.bottom)
+        const fade = ctx.createLinearGradient(0, r.top + r.height * .51, 0, r.bottom)
         fade.addColorStop(0, 'transparent')
         fade.addColorStop(1, base)
         ctx.fillStyle = fade
@@ -38,42 +37,13 @@ export function pageBackdrop(element) {
     }
     const art = panel.querySelector('.wallpaper')
     if (art) paintImage(art)
-    const walker = document.createTreeWalker(panel, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT)
-    while (walker.nextNode()) {
-      const node = walker.currentNode
-      if (node.nodeType === Node.TEXT_NODE) {
-        if (!node.data.trim() || !visible(node.parentElement.getBoundingClientRect())) continue
-        const style = getComputedStyle(node.parentElement)
-        ctx.font = style.font
-        ctx.textBaseline = 'middle'
-        ctx.fillStyle = style.color
-        for (const word of node.data.matchAll(/\S+/g)) {
-          range.setStart(node, word.index)
-          range.setEnd(node, word.index + word[0].length)
-          const r = range.getBoundingClientRect()
-          if (visible(r)) ctx.fillText(word[0], r.left, r.top + r.height / 2, r.width)
-        }
-      } else if (node.matches('img:not(.wallpaper)')) paintImage(node)
-      else if (node.matches('.apple-button,svg')) {
-        const r = node.getBoundingClientRect()
-        if (!visible(r)) continue
-        ctx.save()
-        if (node.matches('svg')) {
-          // Keep the oversized wordmark from washing out the tab labels.
-          if (node.matches('.word')) ctx.globalAlpha = 0.22
-          const box = node.viewBox.baseVal
-          ctx.translate(r.left, r.top)
-          ctx.scale(r.width / box.width, r.height / box.height)
-          ctx.fillStyle = getComputedStyle(node).color
-          for (const path of node.querySelectorAll('path')) ctx.fill(new Path2D(path.getAttribute('d')))
-        } else {
-          ctx.fillStyle = getComputedStyle(node).backgroundColor
-          ctx.beginPath()
-          ctx.roundRect(r.left, r.top, r.width, r.height, r.height / 2)
-          ctx.fill()
-        }
-        ctx.restore()
-      }
+    // Blend only large surfaces through the lens. Drawing every word with DOM
+    // ranges made scroll expensive and doubled the visible labels in WebKit.
+    if (!art) {
+      ctx.save()
+      ctx.globalAlpha = .23
+      for (const image of panel.querySelectorAll('img')) paintImage(image)
+      ctx.restore()
     }
     return canvas
   } }

@@ -1,48 +1,50 @@
 <!doctype html>
-<html lang="en" data-theme="midnight">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="homp666">
-  <meta name="application-name" content="littlekit">
-  <meta name="theme-color" content="#1b222c">
-  <script src="./theme.js?v=31"></script>
-  <script defer src="./vendor/millkivey-liquid-glass/liquid-glass.min.js?v=1.4.1"></script>
-  <meta name="description" data-ru="Поддержите littlekit — открытый проект homp666." content="Support littlekit, an open-source project by homp666.">
-  <title data-ru="Поддержать проект — littlekit">Donate — littlekit</title>
-  <link rel="icon" href="./mark.svg?v=5" type="image/svg+xml">
-  <link rel="stylesheet" href="./typography.css?v=30">
-  <link rel="stylesheet" href="./pages.css?v=18">
-  <script src="./donate.js?v=4" defer></script>
+  <meta name="application-name" content="hompkit">
+  <meta name="theme-color" content="#151d29">
+  <script src="./theme.js?v=101"></script>
+  <meta name="description" data-ru="Поддержите hompkit — открытый проект homp666." content="Support hompkit, an open-source project by homp666.">
+  <title data-ru="Поддержать проект — hompkit">Donate — hompkit</title>
+  <link rel="icon" href="./mark.svg?v=101" type="image/svg+xml">
+  <link rel="stylesheet" href="./typography.css?v=101">
+  <link rel="stylesheet" href="./pages.css?v=101">
+  <link rel="stylesheet" href="./fold.css?v=101">
+  <script src="./donate.js?v=101" defer></script>
 </head>
 <body>
   <main class="donate">
     <header>
-      <h1 data-ru="Поддержать littlekit">Support littlekit</h1>
-      <p data-ru="Спасибо за поддержку littlekit. Выберите сеть и скопируйте соответствующий адрес.">Thank you for supporting my work on littlekit. Choose a network and copy the matching address.</p>
+      <h1 data-ru="Поддержать hompkit">Support hompkit</h1>
+      <p data-ru="Выберите сеть. Отсканируйте QR-код или скопируйте адрес.">Choose a network. Scan the QR code or copy the address.</p>
     </header>
     <ul class="wallets">
       <li>
+        <img src="./qr-bsc.png" alt="QR · BSC · BEP20" width="144" height="144">
         <div class="wallet">
-          <h2>TON / Gram <span>(TON)</span></h2>
-          <code>UQDW322pB9K9aAs8AAh_0YhWNKC8QmkFr7emM2a6qMRwdj2p</code>
-          <p class="warning" id="ton-warning" data-ru="Адрес недействителен. Не отправляйте TON.">Invalid address. Do not send TON.</p>
+          <h2>BNB <span>BSC · BEP20</span></h2>
+          <code>0x31B1C156e000625603Aab5AdF662bE34546E176E</code>
+          <button type="button" data-ru-label="Скопировать адрес BNB" aria-label="Copy BNB address" hidden>Copy</button>
         </div>
-        <button type="button" data-ru-label="Скопировать адрес TON" aria-label="Copy TON address" aria-describedby="ton-warning" hidden>Copy</button>
       </li>
       <li>
+        <img src="./qr-tron.png" alt="QR · TRON · TRC20" width="144" height="144">
         <div class="wallet">
-          <h2>Tether USDT <span>(TRC20)</span></h2>
+          <h2>Tether USDT <span>TRON · TRC20</span></h2>
           <code>TLFg7jHxtHmQmo9xgZsgcsiAzVozZiC27b</code>
+          <button type="button" data-ru-label="Скопировать адрес Tether USDT" aria-label="Copy Tether USDT address" hidden>Copy</button>
         </div>
-        <button type="button" data-ru-label="Скопировать адрес Tether USDT" aria-label="Copy Tether USDT address" hidden>Copy</button>
       </li>
       <li>
+        <img src="./qr-ton.png" alt="QR · TON" width="144" height="144">
         <div class="wallet">
-          <h2>Bitcoin <span>(BTC)</span></h2>
-          <code>bc1q4z7t8d0s06r3g97mzq8rn2tk3ygp25s5sfv3kz</code>
+          <h2>Gram <span>TON</span></h2>
+          <code>UQDW322pB9K9aAs8AAh_OYhWNKC8QmkFr7emm2a6qMRwdj2p</code>
+          <button type="button" data-ru-label="Скопировать адрес Gram" aria-label="Copy Gram address" hidden>Copy</button>
         </div>
-        <button type="button" data-ru-label="Скопировать адрес Bitcoin" aria-label="Copy Bitcoin address" hidden>Copy</button>
       </li>
     </ul>
     <p class="status" role="status"></p>

@@ -1,5 +1,6 @@
+import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=101'
 import './corners.js'
-import './winter.js?v=2'
+import './winter.js?v=101'
 
 const viewer = document.getElementById('viewer')
 const full = viewer.querySelector('img')
@@ -46,17 +47,7 @@ if (arrows) {
   new ResizeObserver(update).observe(rail)
 }
 
-const search = document.querySelector('.store-search input')
-const results = [...document.querySelectorAll('.store-results a')]
-search.placeholder = document.documentElement.lang === 'ru' ? 'Поиск' : 'Search'
-search.oninput = () => {
-  const term = search.value.trim().toLowerCase()
-  for (const app of results) app.hidden = !app.textContent.toLowerCase().includes(term)
-  document.querySelector('.store-results p').hidden = results.some(app => !app.hidden)
-}
-search.onkeydown = event => {
-  if (event.key === 'Enter') results.find(app => !app.hidden)?.click()
-}
+mountDemo(document.querySelector('.glass-stage'), [])
 
 const share = document.querySelector('.share')
 const label = share.querySelector('span')

@@ -1,11 +1,12 @@
-import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=4'
+import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=101'
 import './corners.js'
-import './winter.js?v=2'
+import './winter.js?v=101'
 
 
 const panels = [...document.querySelectorAll('main > [role="tabpanel"]')]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-let current = panels.find(panel => !panel.hidden)
+let current = panels.find(panel => '#' + panel.id === location.hash) || panels[0]
+panels.forEach(panel => { panel.hidden = panel !== current })
 let entrance
 const positions = new WeakMap()
 
@@ -44,42 +45,51 @@ function followLink() {
 window.addEventListener('hashchange', followLink)
 followLink()
 
-function choose(group, action) {
-  const buttons = document.querySelectorAll(group + ' button')
-  for (const button of buttons) button.addEventListener('click', () => {
-    for (const item of buttons) item.setAttribute('aria-pressed', String(item === button))
-    action(button)
-    nav.refresh()
-  })
-}
-choose('.filters', button => {
-  const filter = button.dataset.filter
-  for (const release of document.querySelectorAll('.release')) {
-    release.hidden = filter !== 'all' && release.dataset.section !== filter
-  }
-})
-choose('.tool-picker', button => {
-  for (const note of document.querySelectorAll('.tool-notes > div')) {
-    note.hidden = note.id !== button.getAttribute('aria-controls')
-  }
-})
 
-const command = document.querySelector('.clone code')
-const status = document.querySelector('.repo [role=status]')
-let feedbackTimer
-document.querySelector('.clone button').onclick = async () => {
-  const ru = document.documentElement.lang === 'ru'
-  try {
-    await navigator.clipboard.writeText(command.textContent)
-    status.textContent = ru ? 'Скопировано' : 'Command copied'
-  } catch {
-    const range = document.createRange()
-    range.selectNodeContents(command)
-    const selection = window.getSelection()
-    selection.removeAllRanges()
-    selection.addRange(range)
-    status.textContent = ru ? 'Скопируйте выделенную команду' : 'Copy the selected command'
-  }
-  clearTimeout(feedbackTimer)
-  feedbackTimer = setTimeout(() => { status.textContent = '' }, 3000)
+import { createLiquidTabs } from './vendor/liquid-glass-surfaces/src/glass/index.js?v=2'
+const filters = document.querySelector('.filters')
+const buttons = [...filters.children]
+const lens = document.querySelector('.filter-lens')
+let filterTabs, filterSize, activeFilter = 0
+function filterBy(index) {
+  activeFilter = index
+  buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)))
+  const filter = buttons[index].dataset.filter
+  document.querySelectorAll('.release').forEach(row => {
+    row.hidden = filter !== 'all' && row.dataset.section !== filter
+  })
+  nav.refresh()
 }
+buttons.forEach((button, i) => button.onclick = () => filterBy(i))
+const background = document.createElement('canvas')
+function mountFilter() {
+  const width = filters.clientWidth
+  const key = [width, document.documentElement.lang, document.documentElement.dataset.theme, reduced.matches].join()
+  if (key === filterSize) return
+  filterSize = key
+  filterTabs?.destroy()
+  filterTabs = null
+  filters.classList.remove('enhanced')
+  if (!width || reduced.matches) return
+  const height = filters.clientHeight
+  try {
+    filterTabs = createLiquidTabs({
+      host: lens, selected: activeFilter, theme: 'dark', label: filters.ariaLabel || filters.getAttribute('aria-label'),
+      labels: buttons.map(b => b.textContent), height, tabWidth: (width - height / 8) / buttons.length,
+      frost: .65, resolution: Math.min(1.5, 2 / devicePixelRatio), accentColor: '#ffffff',
+      backdrop: {element: lens, render(w,h) {
+        background.width = w
+        background.height = h
+        const ctx = background.getContext('2d')
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface')
+        ctx.fillRect(0,0,w,h)
+        return background
+      }},
+      onSelect: filterBy
+    })
+    filters.classList.add('enhanced')
+  } catch { /* The native buttons are the fallback. */ }
+}
+new ResizeObserver(() => requestAnimationFrame(mountFilter)).observe(filters)
+for (const type of ['languagechange','themechange']) document.addEventListener(type, mountFilter)
+reduced.addEventListener('change', mountFilter)

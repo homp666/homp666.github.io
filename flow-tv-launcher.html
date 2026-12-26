@@ -1,46 +1,35 @@
 <!doctype html>
-<html lang="en" data-theme="midnight">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1b222c">
+  <meta name="theme-color" content="#151d29">
   <meta name="description" content="Ad-free Apple TV-style launcher for Android TV. Live Flow TV channels, Home Assistant climate, and TizenTube Cobalt support.">
-  <title>Flow TV Launcher — littlekit</title>
-  <link rel="icon" href="./mark.svg?v=5" type="image/svg+xml">
-  <script src="./theme.js?v=31"></script>
-  <link rel="stylesheet" href="./typography.css?v=30">
-  <link rel="stylesheet" href="./style.css?v=87">
-  <script type="module" src="./product.js?v=2"></script>
+  <title>Flow TV Launcher — hompkit</title>
+  <link rel="icon" href="./mark.svg?v=101" type="image/svg+xml">
+  <script src="./theme.js?v=101"></script>
+  <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
+  <link rel="stylesheet" href="./typography.css?v=101">
+  <link rel="stylesheet" href="./style.css?v=101">
+  <link rel="stylesheet" href="./fold.css?v=101">
+  <script type="module" src="./product.js?v=101"></script>
 </head>
 <body class="store flow">
-  <aside class="store-sidebar">
-    <a class="store-brand" href="./"><img src="./mark.svg?v=5" alt="" width="26" height="26">littlekit</a>
-    <label class="store-search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0zm-2 6 6 6"/></svg><input type="search" placeholder="Search" aria-label="Search apps" data-ru-label="Поиск приложений"></label>
-    <div class="store-links">
-      <a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 2l9 8v11h-6v-7H9v7H3z"/></svg><span data-ru="Главная">Home</span></a>
-      <a href="./#apps" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span data-ru="Приложения">Apps</span></a>
-      <a href="./#updates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 11 12 18 14 11 16 9 23 7 16 1 14 7 12zM18 1l1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></svg><span data-ru="Обновления">Updates</span></a>
-      <a href="./#github"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>GitHub</a>
+  <nav aria-label="Main" data-ru-label="Навигация">
+    <div class="glass-stage">
+      <canvas class="glass-backdrop" hidden aria-hidden="true"></canvas>
+      <div class="glass-mount"></div>
     </div>
-    <h2 data-ru="Приложения">Apps</h2>
-    <div class="store-results">
-      <a href="./hompcord.html"><img src="./discord.png" width="24" height="24" alt="">HompCord</a>
-      <a href="./flow-tv-launcher.html" aria-current="page"><img src="./flow444.jpeg" width="24" height="24" alt="">Flow TV Launcher</a>
-      <p hidden role="status" data-ru="Ничего не найдено">No results</p>
-    </div>
-  </aside>
+  </nav>
   <main class="store-page">
-    <div class="store-top">
-      <a class="more" href="./#apps"><span aria-hidden="true">‹</span> <span data-ru="Приложения">Apps</span></a>
-      <a class="store-home" href="./">littlekit</a>
-    </div>
+    <a class="back-apps more" href="./#apps"><span aria-hidden="true">‹</span><span data-ru="Приложения">Apps</span></a>
     <div class="detail-head">
       <div class="icon-shadow">
         <div class="product-icon" data-corner=".235"><img class="flow-icon" src="./flow444.jpeg" width="1024" height="1024" alt=""></div>
       </div>
       <div>
         <h1>Flow TV Launcher</h1>
-        <p data-ru="Лаунчер в стиле Liquid Glass для Android TV 9+">Liquid Glass launcher for Android TV 9+</p>
+        <p data-ru="Главный экран для Android TV 9+">Home screen for Android TV 9+</p>
         <small data-ru="Бесплатно · Без рекламы">Free · No ads</small>
         <div class="product-actions">
           <a class="product-get" href="https://github.com/LipNip/flow-tv-launcher/releases/download/v1.0.0/FlowTvLauncher-v1.0.0.apk" target="_blank" rel="noopener noreferrer" data-ru="Скачать APK">Download APK</a>
@@ -54,32 +43,32 @@
       <div><dt data-ru="Размер">Size</dt><dd>13.8 MB<small>APK</small></dd></div>
       <div><dt data-ru="Категория">Category</dt><dd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v14H2zM8 21h8"/></svg><small data-ru="Развлечения">Entertainment</small></dd></div>
       <div><dt data-ru="Разработчик">Developer</dt><dd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0zM4 21a8 7 0 0 1 16 0"/></svg><small>LipNip</small></dd></div>
-      <div><dt data-ru="Язык">Language</dt><dd>Kotlin<small>Media3</small></dd></div>
+      <div><dt data-ru="Язык кода">Built with</dt><dd>Kotlin<small>Media3</small></dd></div>
     </dl>
     <section class="store-preview" aria-label="Screenshots" data-ru-label="Снимки экрана">
       <button type="button" class="detail-shot" aria-haspopup="dialog" aria-label="Enlarge screenshot" data-ru-label="Увеличить снимок">
         <img src="./flowtv-home.png" width="1920" height="1080" fetchpriority="high" alt="Flow TV Launcher" decoding="async">
       </button>
       <button type="button" class="detail-shot" aria-haspopup="dialog" aria-label="Apps" data-ru-label="Приложения">
-        <img src="./vendor/flow-tv/apps.png" loading="lazy" alt="Apps" decoding="async">
+        <img src="./vendor/flow-tv/apps.png" width="1920" height="1080" loading="lazy" alt="Apps" decoding="async">
       </button>
       <button type="button" class="detail-shot" aria-haspopup="dialog" aria-label="Channels" data-ru-label="Каналы">
-        <img src="./vendor/flow-tv/channels.png" loading="lazy" alt="Channels" decoding="async">
+        <img src="./vendor/flow-tv/channels.png" width="1920" height="1080" loading="lazy" alt="Channels" decoding="async">
       </button>
       <button type="button" class="detail-shot" aria-haspopup="dialog" aria-label="Control Center" data-ru-label="Пункт управления">
-        <img src="./vendor/flow-tv/control-center.png" loading="lazy" alt="Control Center" decoding="async">
+        <img src="./vendor/flow-tv/control-center.png" width="1920" height="1080" loading="lazy" alt="Control Center" decoding="async">
       </button>
       <button type="button" class="detail-shot" aria-haspopup="dialog" aria-label="Climate" data-ru-label="Климат">
-        <img src="./vendor/flow-tv/climate.png" loading="lazy" alt="Climate" decoding="async">
+        <img src="./vendor/flow-tv/climate.png" width="1920" height="1080" loading="lazy" alt="Climate" decoding="async">
       </button>
       <button type="button" class="detail-shot" aria-haspopup="dialog" aria-label="Ambient" data-ru-label="Заставка">
-        <img src="./vendor/flow-tv/ambient.png" loading="lazy" alt="Ambient" decoding="async">
+        <img src="./vendor/flow-tv/ambient.png" width="1920" height="1080" loading="lazy" alt="Ambient" decoding="async">
       </button>
     </section>
     <div class="gallery-controls"><button type="button" aria-label="Previous" data-ru-label="Назад">‹</button><button type="button" aria-label="Next" data-ru-label="Далее">›</button></div>
     <section class="store-about">
       <h2 data-ru="О приложении">About</h2>
-      <p class="description" data-ru="Лёгкий лаунчер без рекламы в стиле Apple TV. Живые каналы Flow TV, датчики Home Assistant и поддержка TizenTube Cobalt.">Ad-free Apple TV-style launcher for Android TV. Live Flow TV channels, Home Assistant climate, and TizenTube Cobalt support.</p>
+      <p class="description" data-ru="Запускайте приложения, переключайте телеканалы и следите за климатом дома на одном экране. Без рекламы.">Open apps, switch live channels and check your home climate from one ad-free screen.</p>
       <a href="./#updates" class="more"><span data-ru="Обновления проекта">Project updates</span> <span aria-hidden="true">›</span></a>
     </section>
   </main>

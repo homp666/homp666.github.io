@@ -1,93 +1,81 @@
-// Apply the saved snowfall and language before the first paint on every page.
+// Apply the saved theme, snowfall and language before the first paint on every page.
 (() => {
   const root = document.documentElement;
-  const key = 'littlekit-preferences';
-  const defaults = { language: 'en', weather: 'snow2' };
+  const key = 'hompkit-preferences';
+  const defaults = { language: 'en', theme: 'dark', holiday: 'on' };
   function read() {
     try {
-      const value = JSON.parse(localStorage.getItem(key));
+      const value = JSON.parse(localStorage.getItem(key) ?? localStorage.getItem('littlekit-preferences'));
       if (!['en','ru'].includes(value?.language)) return;
-      const weather = value.atmosphereVersion === 3 && value.weather === 'snow1' ? 'snow1' : defaults.weather;
-      return { language: value.language, weather };
+      const holiday = value.holiday === 'off' ? 'off' : 'on';
+      const theme = value.theme === 'midnight' ? 'midnight' : 'dark';
+      return { language: value.language, theme, holiday };
     } catch { /* Storage may be disabled. */ }
   }
-  function paint({language, weather}) {
+  function paint({language, theme, holiday}) {
     root.lang = language;
-    root.dataset.weather = weather;
+    root.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151d29' : '#102023';
+    root.dataset.holiday = holiday;
   }
   let saved = read();
   const initial = saved || defaults;
   paint(initial);
 
-  // Shared by all three pages, including the buttons created in the dialogs below.
-  import('./vendor/apple-buttons/apple-buttons.js?v=1').then(() => {
-    Object.assign(window.AppleButtons, { grow: 3, lean: 1.5 });
-    // Native link dragging cancels pointer events before the button can follow the hand.
-    document.addEventListener('dragstart', event => {
-      if (event.target.closest('a.apple-button')) event.preventDefault();
-    });
-  }).catch(() => { /* The native buttons remain usable without the enhancement. */ });
-
   function init() {
     const hasSettings = Boolean(document.querySelector('.settings'));
-    const wallpaper = document.querySelector('.hero .wallpaper') || (hasSettings && !saved && new Image());
-    if (wallpaper && !wallpaper.isConnected) {
-      wallpaper.className = 'wallpaper';
-      wallpaper.alt = '';
-      document.body.append(wallpaper);
-    }
+    const wallpaper = document.querySelector('.hero .wallpaper');
     function syncWallpaper() {
-      if (!wallpaper?.isConnected) return;
-      wallpaper.hidden = false;
-      const path = './waves-midnight.jpeg';
+      if (!wallpaper) return;
+      const path = './hompkit-' + root.dataset.theme + '.jpeg';
       if (wallpaper.getAttribute('src') !== path) wallpaper.src = path;
     }
 
-    const forms = [];
-    let syncSegments = [];
-    const mark = '<img class="app-mark" src="./mark.svg?v=5" width="60" height="60" alt="">';
-    function createWindow(firstRun) {
-      const dialog = document.createElement('dialog');
+    const settings = hasSettings ? document.createElement('dialog') : null;
+    let form;
+    if (settings) {
+      const dialog = settings;
       dialog.className = 'preferences';
-      dialog.id = firstRun ? 'onboarding' : 'preferences';
-      dialog.setAttribute('data-glass', 'panel');
-      dialog.setAttribute('aria-labelledby', dialog.id + '-title');
-      const title = firstRun
-        ? '<h2 tabindex="-1" autofocus data-ru="Добро пожаловать в littlekit">Welcome to littlekit</h2>'
-        : '<h2 tabindex="-1" autofocus data-ru="Настройки">Settings</h2>';
-      const close = '<button type="button" class="close" aria-label="Cancel" data-ru-label="Отменить"><span aria-hidden="true"></span></button>';
+      dialog.id = 'preferences';
+      dialog.setAttribute('aria-labelledby', 'preferences-title');
       dialog.innerHTML = `
       <form>
-        <header>${firstRun ? mark : close}${title}
-          ${firstRun ? '' : '<button type="submit" data-ru="Готово">Done</button>'}
+        <header>
+          <button type="button" class="close" aria-label="Cancel" data-ru-label="Отменить"><span aria-hidden="true"></span></button>
+          <h2 id="preferences-title" tabindex="-1" autofocus data-ru="Настройки">Settings</h2>
+          <button type="submit" data-ru="Готово">Done</button>
         </header>
-        <fieldset>
-          <legend data-ru="Язык">Language</legend>
+        <div class="preference-row" role="group" aria-labelledby="option-1">
+          <div class="option-name" id="option-1" data-ru="Язык">Language</div>
           <div class="segments">
             <label><input type="radio" name="language" value="en"><span lang="en">English</span></label>
             <label><input type="radio" name="language" value="ru"><span lang="ru">Русский</span></label>
           </div>
-        </fieldset>
-        <fieldset>
-          <legend data-ru="Снег">Snow</legend>
+        </div>
+        <div class="preference-row" role="group" aria-labelledby="option-2">
+          <div class="option-name" id="option-2" data-ru="Тема">Theme</div>
           <div class="segments">
-            <label><input type="radio" name="weather" value="snow1"><span>Snow V1</span></label>
-            <label><input type="radio" name="weather" value="snow2"><span>Snow V2</span></label>
+            <label><input type="radio" name="theme" value="midnight"><span>Midnight</span></label>
+            <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
           </div>
-        </fieldset>
-        ${firstRun ? '<button type="submit" class="apple-button" data-ru="Продолжить">Continue</button>' : ''}
+        </div>
+        <div class="preference-row" role="group" aria-labelledby="option-3">
+          <div class="option-name" id="option-3" data-ru="Новогодняя тема">New Year Theme</div>
+          <div class="segments">
+            <label><input type="radio" name="holiday" value="on"><span data-ru="Вкл">On</span></label>
+            <label><input type="radio" name="holiday" value="off"><span data-ru="Выкл">Off</span></label>
+          </div>
+        </div>
       </form>`;
-      const form = dialog.querySelector('form');
-      form.querySelector('h2').id = dialog.id + '-title';
+      form = dialog.querySelector('form');
       const selection = () => Object.fromEntries(new FormData(form));
       form.addEventListener('change', () => apply(selection()));
       function finish() {
         saved = selection();
-        try { localStorage.setItem(key, JSON.stringify({ ...saved, atmosphereVersion: 3 })); } catch { /* Session only. */ }
+        try { localStorage.setItem(key, JSON.stringify(saved)); } catch { /* Session only. */ }
         dialog.close();
       }
       function cancel() {
-        if (firstRun) return finish();
         apply(saved || initial);
         dialog.close();
       }
@@ -100,32 +88,23 @@
         cancel();
       });
       form.querySelector('.close')?.addEventListener('click', cancel);
-      forms.push(form);
       document.body.append(dialog);
-      return dialog;
-    }
-    const settings = hasSettings ? createWindow(false) : null;
-    const welcome = hasSettings && !saved && !['#apps', '#updates', '#github'].includes(location.hash) ? createWindow(true) : null;
-    if (wallpaper && wallpaper.parentElement === document.body) {
-      welcome.addEventListener('close', () => {
-        wallpaper.remove();
-      }, { once: true });
-    }
-
-    if (hasSettings) {
-      import('./segments.js?v=4').then(({ attachSegment }) => {
-        syncSegments = forms.flatMap(form => [...form.querySelectorAll('.segments')].map(attachSegment));
-      }).catch(() => { /* Radio buttons still work without drag. */ });
     }
 
     // English lives in the HTML. Only translate leaves, preserving links, icons and focus.
-    const strings = [...document.querySelectorAll('[data-ru], [data-ru-label]')].map(el => {
-      const attr = el.hasAttribute('data-ru-label') ? 'aria-label' : el.matches('meta') ? 'content' : null;
-      return { el, attr, en: attr ? el.getAttribute(attr) : el.textContent, ru: el.dataset.ruLabel ?? el.dataset.ru };
-    });
+    const strings = [];
+    for (const el of document.querySelectorAll('[data-ru], [data-ru-label]')) {
+      if (el.hasAttribute('data-ru')) {
+        const attr = el.matches('meta') ? 'content' : null;
+        strings.push({ el, attr, en: attr ? el.getAttribute(attr) : el.textContent, ru: el.dataset.ru });
+      }
+      if (el.hasAttribute('data-ru-label')) {
+        strings.push({ el, attr: 'aria-label', en: el.getAttribute('aria-label'), ru: el.dataset.ruLabel });
+      }
+    }
     let language;
     function apply(choice) {
-      const changed = language !== choice.language;
+      const changed = root.dataset.theme !== choice.theme;
       paint(choice);
       syncWallpaper();
       if (language !== choice.language) {
@@ -136,12 +115,11 @@
         }
         document.dispatchEvent(new Event('languagechange'));
       }
-      for (const form of forms) {
+      if (form) {
         for (const name of Object.keys(defaults)) form.elements[name].value = choice[name];
       }
-      for (const sync of syncSegments) sync();
       document.querySelectorAll('.current').forEach(el => {
-        el.textContent = choice.weather === 'snow1' ? 'Snow V1' : 'Snow V2';
+        el.textContent = choice.theme === 'dark' ? 'Dark' : 'Midnight';
       });
       if (changed) document.dispatchEvent(new Event('themechange'));
     }
@@ -155,17 +133,17 @@
       if (event.key !== key) return;
       const next = read();
       if (!next) return;
-      welcome?.close();
+      settings?.close();
       saved = next;
       apply(saved);
     });
     apply(initial);
-    welcome?.showModal();
+
     root.classList.add('ready');
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) { saved = read(); apply(saved || defaults); }
+    });
   }
-  document.addEventListener('DOMContentLoaded', () => {
-    if (window.LiquidGlass) LiquidGlass.config.sound = 0;
-  }, { once: true });
   document.addEventListener('readystatechange', () => {
     if (document.readyState === 'interactive') init();
   });
