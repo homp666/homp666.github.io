@@ -1,4 +1,4 @@
-import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=103'
+import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=104'
 import './corners.js'
 import './winter.js?v=102'
 
@@ -85,16 +85,19 @@ buttons.forEach((el, i) => {
   el.style.setProperty('--symbol', 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")')
 })
 const background = document.createElement('canvas')
+background.width = 0
 function mountFilter() {
   const width = filters.clientWidth
-  const key = [width, document.documentElement.lang, document.documentElement.dataset.theme, reduced.matches].join()
+  // Reuse the filter context across tab switches. Hidden panels report zero width.
+  if (!width) return
+  const key = [width, document.documentElement.lang, reduced.matches].join()
   if (key === filterSize) return
   filterSize = key
   filterTabs?.destroy()
   filterTabs = null
   filters.inert = false
   buttons.forEach(el => { el.title = el.textContent })
-  if (!width || reduced.matches) return
+  if (reduced.matches) return
   const height = filters.clientHeight
   try {
     filterTabs = createLiquidTabs({
@@ -110,6 +113,7 @@ function mountFilter() {
         else ctx.stroke(glyphs[i])
       },
       backdrop: {element: lens, render(w,h) {
+        if (background.width === w && background.height === h) return background
         background.width = w
         background.height = h
         const ctx = background.getContext('2d')
@@ -127,5 +131,5 @@ function mountFilter() {
   } catch { /* The native buttons are the fallback. */ }
 }
 new ResizeObserver(() => requestAnimationFrame(mountFilter)).observe(filters)
-for (const type of ['languagechange','themechange']) document.addEventListener(type, mountFilter)
+document.addEventListener('languagechange', mountFilter)
 reduced.addEventListener('change', mountFilter)

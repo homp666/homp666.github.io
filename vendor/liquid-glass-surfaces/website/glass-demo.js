@@ -11,6 +11,7 @@ const captions = {
 export function mountDemo(stage, panels, show) {
   const host = stage.querySelector('.glass-mount')
   const backdrop = scene(stage)
+  const calm = matchMedia('(prefers-reduced-motion: reduce)')
   const detail = panels.length === 0
   let selected = detail ? 1 : panels.findIndex(p => !p.hidden)
   let tabs, layout, pending
@@ -23,15 +24,23 @@ export function mountDemo(stage, panels, show) {
   function init() {
     const lang = document.documentElement.lang
     const labels = captions[lang] || captions.en
-    const height = Math.min(parseFloat(getComputedStyle(host).height), host.getBoundingClientRect().width / 4.125)
-    const slot = (host.getBoundingClientRect().width - height / 8) / labels.length
-    if (layout === lang + slot || slot < 44) return
-    layout = lang + slot
+    const box = host.getBoundingClientRect()
+    const height = Math.min(box.height, box.width / 4.125)
+    const slot = (box.width - height / 8) / labels.length
+    const key = [lang, slot, height, calm.matches].join()
+    if (layout === key || slot < 44) return
+    layout = key
     tabs?.destroy()
-    host.style.setProperty('--caption', Math.min(height * 12 / 64, (slot - 5) / (lang === 'ru' ? 6.85 : 5)) + 'px')
-    try {
+    const measure = document.createElement('canvas').getContext('2d')
+    measure.font = '600 14px ' + getComputedStyle(host).fontFamily
+    const widest = Math.max(...labels.map(label => measure.measureText(label).width))
+    const size = Math.min(height * 12 / 64, 14 * (slot - Math.min(10, slot * .1)) / widest)
+    host.style.setProperty('--caption', size + 'px')
+    host.style.setProperty('--caption-offset', (height * 30 / 128) + 'px')
+    // Keep the accessible caption outside the refracted texture, even mid-drag.
+    if (!calm.matches) try {
       tabs = createLiquidTabs({
-        host, labels, selected, backdrop, tabWidth: slot, height,
+        host, labels: labels.map(() => ''), selected, backdrop, tabWidth: slot, height,
         label: host.closest('nav').getAttribute('aria-label'),
         theme: 'auto', accentColor: '#0A84FF',
         onSelect: activate,
@@ -43,9 +52,12 @@ export function mountDemo(stage, panels, show) {
       })
     } catch (error) {
       console.warn('Using accessible navigation without WebGL2', error)
+    }
+    if (calm.matches || !host.querySelector('.liquid-tabs')) {
       const bar = document.createElement('div')
       bar.className = 'basic-nav'
       bar.setAttribute('role','tablist')
+      bar.setAttribute('aria-label', host.closest('nav').getAttribute('aria-label'))
       for (const [i, name] of labels.entries()) {
         const item = document.createElement('button')
         item.setAttribute('role','tab')
@@ -61,6 +73,7 @@ export function mountDemo(stage, panels, show) {
     }
     host.querySelectorAll('[role=tab]').forEach((el,i) => {
       el.id = 'tab-' + routes[i]
+      el.setAttribute('aria-label', labels[i])
       if (!detail) {
         el.setAttribute('aria-controls', panels[i].id)
         panels[i].setAttribute('aria-labelledby', el.id)
@@ -84,12 +97,15 @@ export function mountDemo(stage, panels, show) {
   new ResizeObserver(() => requestAnimationFrame(init)).observe(host)
   let timer, last = 0
   window.addEventListener('scroll', () => {
+    // Updates has no images and its flat background stays identical during scrolling.
+    if (!detail && selected === 2) return
     const now = performance.now()
     if (now - last > 64) { last = now; refresh() }
     clearTimeout(timer)
     timer = setTimeout(refresh, 90)
   }, {passive:true})
   document.addEventListener('load', e => { if (e.target instanceof HTMLImageElement) refresh() }, true)
+  calm.addEventListener('change', init)
   document.addEventListener('languagechange', init)
   document.addEventListener('themechange', refresh)
   document.documentElement.addEventListener('transitionend', e => {
