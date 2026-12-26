@@ -208,16 +208,20 @@ nav {
   font-size: .855rem;
   white-space: nowrap;
 }
-/* The React button already supplies the rim. Leave only a neutral frost here. */
+/* The library's two masked strokes overlap on a long, shallow capsule.
+   Keep its refractive layer and light the curved ends independently. */
+.credits > .live-glass > span { display: none; }
 .credits > .live-glass {
-  box-shadow: 0 3px 12px #0307191a;
+  box-shadow: 0 3px 10px #0307191a;
 }
 .credits > .live-glass::after {
-  background: linear-gradient(165deg, #ffffff14, #ffffff07);
   box-shadow: none;
-}
-.credits > .live-glass > span {
-  padding: 1px !important;
+  background:
+    radial-gradient(ellipse 22% 6px at 17% 0%, #ffffff36, transparent),
+    radial-gradient(ellipse 18% 5px at 85% 100%, #d7edff25, transparent),
+    radial-gradient(ellipse 7px 75% at 0% 45%, #ffffff24, transparent),
+    radial-gradient(ellipse 8px 75% at 100% 58%, #e0f6ff26, transparent),
+    linear-gradient(170deg, #ffffff1c, #ffffff0a 55%, #bfdcff17);
 }
 .credits small { font-size: inherit; }
 .credits :is(button,a) {
