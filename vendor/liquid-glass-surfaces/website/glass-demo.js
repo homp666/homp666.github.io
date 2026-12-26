@@ -1,6 +1,6 @@
 import { createLiquidTabs } from '../src/glass/index.js?v=113'
 import { iconPaths as paths } from './icons.js?v=112'
-import { attachGlass, renderTabs, glyph } from './page.js?v=114'
+import { renderTabs, glyph } from './page.js?v=114'
 
 const iconPaths = paths.map(path => new Path2D(path))
 
@@ -41,8 +41,6 @@ const captions = {
 
 export function mountDemo(stage, panels, show) {
   const host = stage.querySelector('.glass-mount')
-  const footer = document.querySelector('.credits')
-  if (footer) attachGlass(footer, 'footer')
   const backdrop = scene(stage)
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
   const detail = panels.length === 0

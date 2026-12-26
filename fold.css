@@ -15,9 +15,8 @@
   .hero .identity { width: calc(var(--pane) - 2 * var(--gutter)); }
   .identity h1 { font-size: min(7rem,8vw); }
   .identity p { font-size: 1.15rem; }
-  #home > .credits, .updates-layout, main.privacy, main.donate { width: calc(var(--pane) - 2 * var(--gutter)); margin-inline: 0 auto; }
-  #home > .credits { left: calc(var(--pane) / 2); width: max-content; max-width: calc(var(--pane) - 1rem); }
-  .credits { justify-content: center; }
+  .updates-layout, main.privacy, main.donate { width: calc(var(--pane) - 2 * var(--gutter)); margin-inline: 0 auto; }
+  #home > .credits { right: calc(100vw - var(--pane) + 1rem); }
   #updates { justify-items: start; }
   body:has(main.privacy), body:has(main.donate) { padding-inline: var(--gutter); }
   main.privacy, main.donate { justify-self: start; }

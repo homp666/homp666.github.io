@@ -1,4 +1,4 @@
-import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=116'
+import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=124'
 import { renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=114'
 import './corners.js?v=116'
 import './winter.js?v=110'
@@ -60,7 +60,7 @@ function go(panel, restoring = false) {
 // Keep one tab bar and one WebGL context while visiting product documents.
 // Only the main content and image viewer are imported from our static pages.
 async function loadProduct(path) {
-  const [response, module] = await Promise.all([fetch(path), import('./product.js?v=116')])
+  const [response, module] = await Promise.all([fetch(path), import('./product.js?v=124')])
   if (!response.ok) throw new Error(response.status)
   const doc = new DOMParser().parseFromString(await response.text(), 'text/html')
   const container = document.createElement('div')
@@ -178,7 +178,7 @@ function mountFilter() {
     filterTabs = createLiquidTabs({
       host: lens, selected: activeFilter, theme: 'dark', label: filters.ariaLabel || filters.getAttribute('aria-label'),
       labels: buttons.map(() => ''), height, tabWidth: (width - height / 8) / buttons.length,
-      frost: .65, resolution: Math.min(1.5, 2 / devicePixelRatio), accentColor: '#0AC4F4',
+      frost: .65, resolution: Math.min(1.5, 2 / devicePixelRatio), accentColor: getComputedStyle(filters).getPropertyValue('--accent').trim(),
       createRenderer: renderTabs, drawIcon: i => glyph(symbols[i]),
       onSelect: filterBy
     })
@@ -192,3 +192,27 @@ function mountFilter() {
 new ResizeObserver(() => requestAnimationFrame(mountFilter)).observe(filters)
 document.addEventListener('languagechange', mountFilter)
 reduced.addEventListener('change', mountFilter)
+
+// Desktop links double as a disclosure on small screens.
+const tools = document.querySelector('.tools-toggle')
+const links = document.getElementById('home-tools')
+function setTools(open) {
+  if (tools.getAttribute('aria-expanded') !== String(open)) tools.setAttribute('aria-expanded', String(open))
+}
+tools.onclick = () => setTools(tools.getAttribute('aria-expanded') !== 'true')
+document.addEventListener('pointerdown', e => {
+  if (!tools.contains(e.target) && !links.contains(e.target)) setTools(false)
+})
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && tools.getAttribute('aria-expanded') === 'true') {
+    setTools(false)
+    tools.focus()
+  }
+})
+links.addEventListener('click', e => {
+  if (e.target.closest('button,a')) setTools(false)
+})
+document.addEventListener('focusin', e => {
+  if (!links.contains(e.target) && e.target !== tools) setTools(false)
+})
+document.addEventListener('screenchange', () => setTools(false))
