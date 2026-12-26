@@ -36,16 +36,17 @@ export function mountDemo(stage, panels, show) {
     const widest = Math.max(...labels.map(label => measure.measureText(label).width))
     const size = Math.min(height * 12 / 64, 14 * (slot - Math.min(10, slot * .1)) / widest)
     host.style.setProperty('--caption', size + 'px')
-    host.style.setProperty('--caption-offset', (height * 30 / 128) + 'px')
-    // Keep the accessible caption outside the refracted texture, even mid-drag.
     if (!calm.matches) try {
       tabs = createLiquidTabs({
         host, labels: labels.map(() => ''), selected, backdrop, tabWidth: slot, height,
         label: host.closest('nav').getAttribute('aria-label'),
         theme: 'auto', accentColor: '#0A84FF',
         onSelect: activate,
-        drawIcon(ctx, index, size) {
-          const unit = size / (index === 3 ? 15 : 24)
+        drawIcon(ctx, index, iconSize) {
+          // Draw captions inside the refracted texture with room for the lens magnification.
+          ctx.fillText(labels[index], iconSize / 2, iconSize + size / 2 - 2, slot * .76)
+          ctx.translate(0, -1)
+          const unit = iconSize / (index === 3 ? 15 : 24)
           ctx.scale(unit, unit)
           ctx.fill(iconPaths[index], 'evenodd')
         }

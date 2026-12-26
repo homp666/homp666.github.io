@@ -45,23 +45,6 @@ nav {
   font: 600 1rem/1.2 var(--text);
 }
 .glass-mount [role=tab] { font-size: var(--caption); white-space: nowrap; }
-.glass-mount .liquid-tabs button { position: relative; }
-.glass-mount .liquid-tabs button::after {
-  content: attr(aria-label);
-  position: absolute;
-  top: calc(50% + var(--caption-offset));
-  left: 50%;
-  transform: translate(-50%, -50%);
-  line-height: 1;
-  color: white;
-  text-shadow: 0 1px 3px #0007;
-  pointer-events: none;
-}
-.glass-mount .liquid-tabs [aria-selected=true]::after { color: #79bdff; }
-@media (prefers-contrast: more) {
-  .glass-mount .liquid-tabs button::after { text-shadow: 0 1px 3px black, 0 0 4px black; }
-  .glass-mount .liquid-tabs [aria-selected=true]::after { color: white; text-decoration: underline; }
-}
 .basic-nav {
   display: grid;
   grid-template-columns: repeat(4,1fr);
