@@ -201,8 +201,11 @@ const compactTools = matchMedia('(max-width: 760px), (pointer: coarse) and (max-
 let removeGlass
 function syncTools() {
   setTools(false)
-  if (compactTools.matches) removeGlass = attachGlass(tools, 'footer')
-  else {
+  if (compactTools.matches) {
+    const buttonGlass = attachGlass(tools, 'footer')
+    const menuGlass = attachGlass(links, 'search')
+    removeGlass = () => { buttonGlass(); menuGlass() }
+  } else {
     removeGlass?.()
     removeGlass = null
   }
