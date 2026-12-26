@@ -44,9 +44,13 @@ function move(a, b) {
 function pointer(e) {
   if (!e.isPrimary || document.querySelector('dialog[open]')) return
   if (e.pointerType === 'touch') {
-    clearTimeout(returnTimer)
-    if (finger !== e.pointerId) touchedAt = performance.now()
-    finger = e.pointerId
+    // Only follow gestures that started on the artwork, even with pointer capture.
+    if (e.type === 'pointerdown') {
+      if (e.target.closest('button, a, input, .apple-button, .liquid-tabs, .segments, [role="menuitem"]')) return
+      clearTimeout(returnTimer)
+      touchedAt = performance.now()
+      finger = e.pointerId
+    } else if (finger !== e.pointerId) return
   }
   move(2 * e.clientX / innerWidth - 1, 2 * e.clientY / innerHeight - 1)
 }

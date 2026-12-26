@@ -2,7 +2,7 @@ import { mountDemo, glassOptions } from './vendor/liquid-glass-surfaces/website/
 import { renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=128'
 import './corners.js?v=116'
 import './winter.js?v=137'
-import './depth.js?v=114'
+import './depth.js?v=138'
 
 
 const panels = [...document.querySelectorAll('main > [role="tabpanel"]')]
