@@ -8,7 +8,7 @@ export function attachGlass(parent, kind) {
   parent.prepend(layer)
   let unmount
   if (!matchMedia('(forced-colors: active), (prefers-contrast: more)').matches) {
-    module ??= import('../../spotlight/glass.js?v=114')
+    module ??= import('../../spotlight/glass.js?v=128')
     module.then(({mount}) => {
       if (layer.isConnected) unmount = mount(layer, kind)
     }).catch(() => {}) // Native backdrop blur remains available without React.

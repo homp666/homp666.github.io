@@ -749,7 +749,7 @@ body:has(#home:not([hidden])) .winter-sky {
     right: 0;
     top: calc(100% + 4px);
     min-width: 13rem;
-    border-radius: 26px;
+    border-radius: 32px;
     color: white;
     text-shadow: 0 1px 4px #050513b3;
   }
@@ -759,7 +759,7 @@ body:has(#home:not([hidden])) .winter-sky {
   }
   #home-tools .live-glass > span { width: 100% !important; height: 100% !important; opacity: .3; padding: 1px !important; }
   #home-tools { overflow: hidden; box-shadow: 0 12px 32px #03041438, 0 0 0 1px #ffffff35; }
-  #home-tools .live-glass { z-index: 1; opacity: .28; }
+  #home-tools .live-glass { z-index: 1; opacity: .78; }
   #home-tools .tool-items { z-index: 2; }
   .menu-frost {
     display: block;
@@ -777,7 +777,7 @@ body:has(#home:not([hidden])) .winter-sky {
     background-position: inherit;
     background-origin: content-box;
     padding: 48px;
-    filter: blur(17px) saturate(165%) brightness(1.2);
+    filter: blur(20px) saturate(140%);
   }
   .tool-items {
     display: grid;
@@ -795,7 +795,7 @@ body:has(#home:not([hidden])) .winter-sky {
   }
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
     #home-tools { background: var(--surface); }
-    .menu-frost { display: none; }
+    #home-tools .live-glass, .menu-frost { display: none; }
   }
   .tools-toggle[aria-expanded=true] + #home-tools {
     visibility: visible;

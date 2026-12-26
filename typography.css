@@ -135,15 +135,13 @@ dialog:not([open]), dialog:not([open])::backdrop { pointer-events: none; }
   max-width: none;
   border-radius: 32px;
   border: 1px solid #ffffff14;
-  background: color-mix(in srgb, var(--surface) 55%, #131416e8);
-  -webkit-backdrop-filter: blur(25px) saturate(135%);
-  backdrop-filter: blur(25px) saturate(135%);
+  background: transparent;
   color: var(--ink);
   box-shadow: 0 24px 72px #0005;
   overscroll-behavior: contain;
 }
-.preferences::backdrop { background: #02050a80; }
-.preferences form { padding: 14px clamp(16px, 5vw, 24px) 18px; }
+.preferences::backdrop { background: #02050a38; }
+.preferences form { position: relative; padding: 14px clamp(16px, 5vw, 24px) 18px; }
 .preferences header { display: flex; align-items: center; justify-content: space-between; text-align: left; }
 .preferences .close {
   order: 1;

@@ -1,5 +1,5 @@
-import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=124'
-import { attachGlass, renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=114'
+import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=128'
+import { attachGlass, renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=128'
 import './corners.js?v=116'
 import './winter.js?v=110'
 import './depth.js?v=114'
@@ -60,7 +60,7 @@ function go(panel, restoring = false) {
 // Keep one tab bar and one WebGL context while visiting product documents.
 // Only the main content and image viewer are imported from our static pages.
 async function loadProduct(path) {
-  const [response, module] = await Promise.all([fetch(path), import('./product.js?v=124')])
+  const [response, module] = await Promise.all([fetch(path), import('./product.js?v=128')])
   if (!response.ok) throw new Error(response.status)
   const doc = new DOMParser().parseFromString(await response.text(), 'text/html')
   const container = document.createElement('div')
@@ -203,7 +203,7 @@ function syncTools() {
   setTools(false)
   if (compactTools.matches) {
     const buttonGlass = attachGlass(tools, 'footer')
-    const menuGlass = attachGlass(links, 'search')
+    const menuGlass = attachGlass(links, 'menu')
     removeGlass = () => { buttonGlass(); menuGlass() }
   } else {
     removeGlass?.()

@@ -35,7 +35,7 @@ const commands = [
   ['Privacy Policy','Конфиденциальность','privacy.html','page','данные'],
   ['Open GitHub','Открыть GitHub','https://github.com/homp666','web','homp666']
 ]
-let options, active, cleanup
+let options, active
 function select(index) {
   if (!options.length) return
   list.children[active]?.setAttribute('aria-selected','false')
@@ -98,10 +98,7 @@ function open() {
   panel.showModal()
   render()
   input.focus({preventScroll:true})
-  if (!matchMedia('(prefers-contrast: more), (forced-colors: active)').matches)
-    import('./vendor/spotlight/glass.js?v=114').then(({mount}) => {
-      if (panel.open && !cleanup) cleanup = mount(panel.querySelector('.optics'))
-    }).catch(() => {}) // CSS glass remains available offline.
+
 }
 function fitKeyboard() {
   const viewport = window.visualViewport
@@ -112,8 +109,6 @@ function fitKeyboard() {
 panel.addEventListener('close', () => {
   window.visualViewport?.removeEventListener('resize',fitKeyboard)
   window.visualViewport?.removeEventListener('scroll',fitKeyboard)
-  cleanup?.()
-  cleanup = null
 })
 panel.addEventListener('click',e => {
   if (e.target === panel || e.target.closest('.query button')) panel.close()
@@ -226,3 +221,50 @@ function play(mode) {
   start()
   game.showModal()
 }
+
+// Keep the glass behind the content, independent of the dialog animation.
+function prepareSurface(dialog, kind) {
+  const layer = dialog.querySelector('.optics') || document.createElement('div')
+  layer.className = 'optics'
+  layer.setAttribute('aria-hidden','true')
+  if (!layer.parentNode) dialog.prepend(layer)
+  const art = document.querySelector('.hero .wallpaper')
+  let cleanup
+  function align() {
+    if (!dialog.open || !art?.naturalWidth || !art.offsetWidth) {
+      layer.style.removeProperty('--wall')
+      return
+    }
+    const image = art.getBoundingClientRect()
+    const rect = layer.getBoundingClientRect()
+    const zoom = Math.max(image.width / art.naturalWidth, image.height / art.naturalHeight)
+    const w = art.naturalWidth * zoom
+    const h = art.naturalHeight * zoom
+    const x = image.x + (image.width - w) / 2 - rect.x - (rect.width - layer.offsetWidth) / 2
+    const y = image.y + (image.height - h) / 2 - rect.y - (rect.height - layer.offsetHeight) / 2
+    layer.style.setProperty('--wall','url("' + art.currentSrc + '")')
+    layer.style.setProperty('--wall-size',w+'px '+h+'px')
+    layer.style.setProperty('--wall-pos',x+'px '+y+'px')
+  }
+  function sync() {
+    if (!dialog.open || dialog.classList.contains('welcome')) return
+    align()
+    if (!cleanup && !matchMedia('(prefers-contrast: more), (forced-colors: active)').matches)
+      import('./vendor/spotlight/glass.js?v=128').then(({mount}) => {
+        if (dialog.open && !cleanup) cleanup = mount(layer,kind)
+      }).catch(() => {}) // Native blur still works if the bundle is unavailable.
+  }
+  new MutationObserver(sync).observe(dialog,{attributes:true,attributeFilter:['open','class']})
+  new ResizeObserver(align).observe(layer)
+  art?.addEventListener('load',align)
+  window.visualViewport?.addEventListener('resize',align)
+  dialog.addEventListener('close', () => {
+    cleanup?.()
+    cleanup = null
+    if (dialog.open) sync()
+  })
+  sync()
+}
+prepareSurface(panel,'search')
+const preferences = document.querySelector('#preferences')
+if (preferences) prepareSurface(preferences,'settings')
