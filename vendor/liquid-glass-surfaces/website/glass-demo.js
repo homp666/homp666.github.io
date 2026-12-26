@@ -23,14 +23,15 @@ export function mountDemo(stage, panels, show) {
   function init() {
     const lang = document.documentElement.lang
     const labels = captions[lang] || captions.en
-    const slot = Math.floor((host.clientWidth - 8) / labels.length)
+    const height = Math.min(parseFloat(getComputedStyle(host).height), host.getBoundingClientRect().width / 4.125)
+    const slot = (host.getBoundingClientRect().width - height / 8) / labels.length
     if (layout === lang + slot || slot < 44) return
     layout = lang + slot
     tabs?.destroy()
-    host.style.setProperty('--caption', Math.min(12, (slot - 5) / (lang === 'ru' ? 6.85 : 5)) + 'px')
+    host.style.setProperty('--caption', Math.min(height * 12 / 64, (slot - 5) / (lang === 'ru' ? 6.85 : 5)) + 'px')
     try {
       tabs = createLiquidTabs({
-        host, labels, selected, backdrop, tabWidth: slot, height: Math.min(64, slot),
+        host, labels, selected, backdrop, tabWidth: slot, height,
         label: host.closest('nav').getAttribute('aria-label'),
         theme: 'auto', accentColor: '#0A84FF',
         onSelect: activate,
@@ -80,7 +81,7 @@ export function mountDemo(stage, panels, show) {
     if (!pending) pending = requestAnimationFrame(() => { pending = 0; tabs?.refresh() })
   }
   init()
-  new ResizeObserver(init).observe(host)
+  new ResizeObserver(() => requestAnimationFrame(init)).observe(host)
   let timer, last = 0
   window.addEventListener('scroll', () => {
     const now = performance.now()

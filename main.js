@@ -1,4 +1,4 @@
-import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=102'
+import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=103'
 import './corners.js'
 import './winter.js?v=102'
 
@@ -50,6 +50,18 @@ import { createLiquidTabs } from './vendor/liquid-glass-surfaces/src/glass/index
 const filters = document.querySelector('.filters')
 const buttons = [...filters.children]
 const lens = document.querySelector('.filter-lens')
+// Keep the lens visible while the WebGL capsule settles after a drag.
+let releaseTimer
+lens.addEventListener('pointerdown', () => {
+  clearTimeout(releaseTimer)
+  lens.classList.add('holding')
+})
+function releaseLens() {
+  clearTimeout(releaseTimer)
+  releaseTimer = setTimeout(() => lens.classList.remove('holding'), 210)
+}
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) lens.addEventListener(type, releaseLens)
+window.addEventListener('blur', releaseLens)
 let filterTabs, filterSize, activeFilter = 0
 function filterBy(index) {
   activeFilter = index
@@ -61,11 +73,17 @@ function filterBy(index) {
   nav.refresh()
 }
 buttons.forEach((button, i) => button.onclick = () => filterBy(i))
-const glyphs = [
-  new Path2D('M4 5h16M4 12h16M4 19h16'),
-  new Path2D('M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h6v6h-6z'),
-  new Path2D('M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M2 12h20M12 2C6 7 6 17 12 22C18 17 18 7 12 2')
+const symbols = [
+  'M4 5h16M4 12h16M4 19h16',
+  'M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h6v6h-6z',
+  'M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M2 12h20M12 2C6 7 6 17 12 22C18 17 18 7 12 2'
 ]
+const glyphs = symbols.map(path => new Path2D(path))
+buttons.forEach((el, i) => {
+  const paint = i === 1 ? 'fill="white"' : 'fill="none" stroke="white" stroke-width="2.25" stroke-linecap="round"'
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path ' + paint + ' d="' + symbols[i] + '"/></svg>'
+  el.style.setProperty('--symbol', 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")')
+})
 const background = document.createElement('canvas')
 function mountFilter() {
   const width = filters.clientWidth
@@ -74,14 +92,15 @@ function mountFilter() {
   filterSize = key
   filterTabs?.destroy()
   filterTabs = null
-  filters.classList.remove('enhanced')
+  filters.inert = false
+  buttons.forEach(el => { el.title = el.textContent })
   if (!width || reduced.matches) return
   const height = filters.clientHeight
   try {
     filterTabs = createLiquidTabs({
       host: lens, selected: activeFilter, theme: 'dark', label: filters.ariaLabel || filters.getAttribute('aria-label'),
       labels: buttons.map(() => ''), height, tabWidth: (width - height / 8) / buttons.length,
-      frost: .65, resolution: Math.min(1.5, 2 / devicePixelRatio), accentColor: '#38C8FF',
+      frost: .65, resolution: Math.min(1.5, 2 / devicePixelRatio), accentColor: '#0AC4F4',
       drawIcon(ctx, i, size) {
         ctx.translate(0, 1)
         ctx.scale(size / 24, size / 24)
@@ -104,7 +123,7 @@ function mountFilter() {
       el.title = buttons[i].textContent
       el.setAttribute('aria-label', el.title)
     })
-    filters.classList.add('enhanced')
+    filters.inert = true
   } catch { /* The native buttons are the fallback. */ }
 }
 new ResizeObserver(() => requestAnimationFrame(mountFilter)).observe(filters)
