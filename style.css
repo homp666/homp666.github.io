@@ -255,17 +255,15 @@ html:has(#home:not([hidden])), body:has(#home:not([hidden])) {
 .credits :is(button,a):hover { color: white; }
 @media (min-width: 761px) and (pointer: fine) and (not (horizontal-viewport-segments: 2)), (min-width: 1101px) and (not (horizontal-viewport-segments: 2)) {
   .credits {
-    inset: auto 0 0;
-    translate: none;
-    width: 100%;
+    bottom: 0;
     padding: .75rem clamp(1rem, 1.6vw, 2rem) max(.75rem, env(safe-area-inset-bottom));
     --link-gap: clamp(1.5rem, 3.5vw, 2.75rem);
     gap: clamp(1rem, 2.2vw, 2rem);
     font-size: clamp(.875rem, 1.25vw, 1rem);
     color: #ffffffc9;
   }
-  #home-tools { flex: 1; gap: var(--link-gap); }
-  .credits small { display: flex; flex-direction: row-reverse; gap: .3em; margin-right: auto; }
+  #home-tools { gap: var(--link-gap); }
+  .credits small { display: flex; flex-direction: row-reverse; gap: .3em; }
   .credits strong { font-weight: inherit; }
   .credits .tool-items > a { position: relative; }
   .credits .tool-items > a::after {
