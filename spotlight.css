@@ -50,7 +50,7 @@ body:has(.spotlight[open],.preferences[open]) .identity { opacity: .12; }
 .query svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .query input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; outline: none; color: white; font: 500 clamp(1rem, 3.7vw, 1.27rem)/1.2 var(--text); }
 .query input::placeholder { color: #f4f4ffdc; }
-.query button { color: white; font: 500 .82rem var(--text); padding: .45rem; border-radius: .55rem; background: #ffffff16; }
+.query button { color: white; font: 500 .82rem var(--text); padding: .45rem; border-radius: var(--pill); background: #ffffff16; }
 #results { list-style: none; margin: 0; padding: .5rem; max-height: min(21rem, 50dvh); overflow: auto; overscroll-behavior: contain; }
 #results:empty { display: none; }
 #results li { display: flex; align-items: center; justify-content: space-between; gap: .65rem; min-height: 46px; padding: .45rem .85rem; border-radius: 14px; font-size: .97rem; font-weight: 550; cursor: pointer; }
@@ -89,7 +89,7 @@ body:has(.spotlight[open],.preferences[open]) .identity { opacity: .12; }
 .mini-game p { font: 400 .93rem/1.45 var(--text); margin: .5rem 0 1rem; color: var(--secondary); }
 .mini-game output { font-size: .9rem; }
 .board { display: grid; grid-template-columns: repeat(var(--columns),1fr); gap: .5rem; margin-bottom: .5rem; }
-.board button { aspect-ratio: 1; background: #ffffff0e; color: var(--muted); border-radius: 16px; font-size: 1.5rem; }
+.board button { aspect-ratio: 1; background: #ffffff0e; color: var(--muted); border-radius: var(--pill); font-size: 1.5rem; }
 .board button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
 @media (pointer: coarse) {
   .query button { min-height: 44px; min-width: 44px; }

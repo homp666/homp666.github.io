@@ -1,7 +1,7 @@
-import { mountDemo, glassOptions } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=131'
+import { mountDemo, glassOptions } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=137'
 import { renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=128'
 import './corners.js?v=116'
-import './winter.js?v=110'
+import './winter.js?v=137'
 import './depth.js?v=114'
 
 
@@ -85,7 +85,7 @@ function go(panel, restoring = false) {
 // Keep one tab bar and one WebGL context while visiting product documents.
 // Only the main content and image viewer are imported from our static pages.
 async function loadProduct(path) {
-  const [response, module] = await Promise.all([fetch(path), import('./product.js?v=128')])
+  const [response, module] = await Promise.all([fetch(path), import('./product.js?v=137')])
   if (!response.ok) throw new Error(response.status)
   const doc = new DOMParser().parseFromString(await response.text(), 'text/html')
   const container = document.createElement('div')

@@ -1,4 +1,5 @@
 :root {
+  --pill: 9999px;
   --text: "SF Pro Text", "SF Pro", "Helvetica Neue", Helvetica, "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
   --display: "SF Pro Display", "Segoe UI Variable Display", var(--text);
   --surface: #151d29;
@@ -48,6 +49,7 @@
 * { box-sizing: border-box; }
 body, h1, h2, h3, p, figure, ul, dl, dd { margin: 0; }
 [hidden] { display: none !important; }
+button { border-radius: var(--pill); }
 button, a {
   padding: 0;
   border: 0;
@@ -71,7 +73,7 @@ button, a {
   gap: .52em;
   min-height: 46px;
   padding-inline: 1.35em;
-  border-radius: 99px;
+  border-radius: var(--pill);
   font-weight: 600;
   line-height: 1.2;
   background: var(--tint);
@@ -185,7 +187,7 @@ dialog:not([open]), dialog:not([open])::backdrop { pointer-events: none; }
   position: relative;
   display: flex;
   padding: 3px;
-  border-radius: 99px;
+  border-radius: var(--pill);
   background: #0004;
   user-select: none;
   -webkit-user-select: none;
@@ -221,7 +223,7 @@ dialog:not([open]), dialog:not([open])::backdrop { pointer-events: none; }
   width: 100%;
   min-height: 32px;
   font: 500 .8125rem/1.2 var(--text);
-  border-radius: 99px;
+  border-radius: var(--pill);
   color: #a8a8b2;
   pointer-events: none;
 }
@@ -235,7 +237,7 @@ dialog:not([open]), dialog:not([open])::backdrop { pointer-events: none; }
   cursor: pointer;
   width: 51px;
   height: 31px;
-  border-radius: 99px;
+  border-radius: var(--pill);
   background: #ffffff30;
   box-shadow: inset 0 1px 2px #0003, inset 0 0 0 1px #ffffff12;
 }

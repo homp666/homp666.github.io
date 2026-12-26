@@ -378,17 +378,20 @@ html:has(#home:not([hidden])), body:has(#home:not([hidden])) {
 .details { text-decoration: none !important; }
 .details .apple-button {
   z-index: 1;
-  min-height: 2rem;
-  min-width: clamp(4.5rem, 7vw, 6rem);
-  border-radius: 2rem;
-  background: var(--selection);
-  color: var(--accent);
+  min-height: 2.25rem;
+  min-width: clamp(5rem, 7vw, 6rem);
+  --tint: #06c;
+  border-radius: var(--pill);
+  background: var(--tint);
+  color: #fff;
+  box-shadow: none;
   padding: 0 1.1rem;
   font: 500 .875rem/2rem var(--text);
   text-align: center;
 }
+/* The whole rectangular card remains a touch target around the pill. */
 .details::after { content: ""; position: absolute; inset: -6px 0; border-radius: 1rem; }
-.details:hover .apple-button { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+@media (hover: hover) { .details:hover .apple-button { background: #0071e3; } }
 .product-card .details:active { transform: none; }
 @media (max-width: 850px) {
   .apps-list { grid-template-columns: 1fr; gap: 2rem; }
@@ -466,7 +469,7 @@ html:has(#home:not([hidden])), body:has(#home:not([hidden])) {
   font: 600 .875rem/1.2 var(--text);
   padding: .45rem .95rem;
   min-height: 44px;
-  border-radius: 2rem;
+  border-radius: var(--pill);
 }
 .product-actions .product-get { background: var(--accent); color: var(--on-accent); }
 .product-actions > *:hover { background: #ffffff47; }
@@ -894,7 +897,7 @@ body:has(#home:not([hidden])) .winter-sky {
   }
   #home-tools strong { font: inherit; }
   #home-tools small { order: 2; color: #ffffffdb; font-size: .8rem; padding: .5rem .75rem; }
-  #home-tools :is(button,a) { padding-inline: .75rem; border-radius: 14px; }
+  #home-tools :is(button,a) { padding-inline: .75rem; border-radius: var(--pill); }
   #home-tools :is(button,a):active { background: var(--selection); }
 }
 @media (max-width: 520px), (horizontal-viewport-segments: 2) {
@@ -954,7 +957,7 @@ body:has(#home:not([hidden])) .winter-sky {
 
 .details { -webkit-user-drag: none; }
 @media (pointer: coarse) {
-  .details .apple-button { min-height: 44px; padding-inline: .875rem; }
+  .details .apple-button { padding-inline: .875rem; }
   .release .more { display: inline-flex; align-items: center; min-height: 44px; }
   .store-preview { scroll-snap-type: x proximity; }
   .store-preview img { scroll-snap-align: center; }

@@ -7,9 +7,16 @@ holder.setAttribute('aria-hidden', 'true')
 document.body.append(holder)
 let loading, small
 function sync() {
-  holder.hidden = root.dataset.holiday !== 'on' || reduced.matches || document.hidden || !document.querySelector('#home:not([hidden])')
-  if (holder.hidden) {
-    if (window.Snow?.running) window.Snow.destroy()
+  const disabled = root.dataset.holiday !== 'on' || reduced.matches
+  const inactive = disabled || document.hidden || document.getElementById('home').hidden
+  // Avoid resizing the canvas to zero and back on each tab switch.
+  holder.style.visibility = inactive ? 'hidden' : 'visible'
+  if (inactive) {
+    // Keep the particle atlas between tabs. Release it when snow is disabled.
+    if (window.Snow?.running) {
+      if (disabled) window.Snow.destroy()
+      else window.Snow.pause()
+    }
     return
   }
   if (!window.Snow) {
@@ -20,8 +27,8 @@ function sync() {
   if (!window.Snow.running || small !== mobile) {
     small = mobile
     window.Snow.start({
-      bounds: holder, behindContent: false, zIndex: 0, maxDpr: mobile ? 1 : 1.5, targetFps: mobile ? 24 : 40,
-      maxFlakes: mobile ? 46 : 195, intensity: .86,
+      bounds: holder, behindContent: false, zIndex: 0, maxDpr: mobile ? 1 : 1.25, targetFps: mobile ? 24 : 30,
+      maxFlakes: mobile ? 38 : 120, intensity: .86,
       speed: [26, 94], wind: -9, sway: {amount: [6, 26], speed: [.3, 1.1]},
       gusts: {strength: 32, interval: [5, 14]}, mouseWind: {enabled: false},
       opacity: [.45, .94], colour: '#f4faff',
@@ -31,6 +38,7 @@ function sync() {
       ]
     })
   }
+  window.Snow.resume()
 }
 new MutationObserver(sync).observe(root, {attributes:true, attributeFilter:['data-holiday']})
 reduced.addEventListener('change', sync)

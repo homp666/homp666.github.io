@@ -125,7 +125,14 @@ export function mountDemo(stage, panels, show) {
   }
   init()
   new ResizeObserver(() => requestAnimationFrame(init)).observe(host)
-  document.addEventListener('screenchange', refresh)
+  // Only Home has a wallpaper texture. Other screens share the same surface.
+  const home = document.getElementById('home')
+  let onHome = home && !home.hidden
+  document.addEventListener('screenchange', () => {
+    if (!home || onHome === !home.hidden) return
+    onHome = !home.hidden
+    refresh()
+  })
   document.querySelector('.hero .wallpaper')?.addEventListener('load', refresh)
   calm.addEventListener('change', init)
   document.addEventListener('languagechange', init)
