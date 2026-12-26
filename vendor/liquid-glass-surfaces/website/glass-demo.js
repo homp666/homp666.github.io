@@ -33,6 +33,15 @@ function scene(element) {
   }}
 }
 
+export function glassOptions(stage) {
+  const mobile = matchMedia('(pointer: coarse)').matches || innerWidth <= 760
+  return {
+    backdrop: scene(stage), theme: 'auto', barOpacity: .58,
+    accentColor: document.documentElement.dataset.theme === 'sapphire' ? '#C4B5FD' : '#5DB0FF',
+    resolution: Math.min(2, (mobile ? 1.5 : 2) / devicePixelRatio)
+  }
+}
+
 const routes = ['home', 'apps', 'updates', 'github']
 const captions = {
   en: ['Home', 'Apps', 'Updates', 'GitHub'],
@@ -41,7 +50,6 @@ const captions = {
 
 export function mountDemo(stage, panels, show) {
   const host = stage.querySelector('.glass-mount')
-  const backdrop = scene(stage)
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
   const detail = panels.length === 0
   let selected = detail ? 1 : panels.findIndex(p => !p.hidden)
@@ -70,10 +78,8 @@ export function mountDemo(stage, panels, show) {
     host.style.setProperty('--caption', size + 'px')
     if (!calm.matches) try {
       tabs = createLiquidTabs({
-        host, labels: labels.map(() => ''), selected, backdrop, tabWidth: slot, height,
+        host, labels: labels.map(() => ''), selected, ...glassOptions(stage), tabWidth: slot, height,
         label: host.closest('nav').getAttribute('aria-label'),
-        theme: 'auto', barOpacity: .58, accentColor: sapphire ? '#C4B5FD' : '#5DB0FF',
-        resolution: Math.min(2, (matchMedia('(pointer: coarse)').matches || innerWidth <= 760 ? 1.5 : 2) / devicePixelRatio),
         onSelect: activate,
         drawIcon(ctx, index, iconSize) {
           // Draw captions inside the refracted texture with room for the lens magnification.

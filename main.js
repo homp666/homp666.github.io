@@ -1,4 +1,4 @@
-import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=128'
+import { mountDemo, glassOptions } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=130'
 import { attachGlass, renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=128'
 import './corners.js?v=116'
 import './winter.js?v=110'
@@ -125,22 +125,11 @@ document.addEventListener('navigate', event => {
   else go(panels.find(p => p.id === event.detail) || panels[0])
 })
 
-import { createLiquidTabs } from './vendor/liquid-glass-surfaces/src/glass/index.js?v=113'
+import { createLiquidTabs } from './vendor/liquid-glass-surfaces/src/glass/create.js?v=130'
+import { createWebglRenderer } from './vendor/liquid-glass-surfaces/src/glass/renderer.js?v=113'
 const filters = document.querySelector('.filters')
 const buttons = [...filters.children]
 const lens = document.querySelector('.filter-lens')
-// Keep the lens visible while the glass capsule settles after a drag.
-let releaseTimer
-lens.addEventListener('pointerdown', () => {
-  clearTimeout(releaseTimer)
-  lens.classList.add('holding')
-})
-function releaseLens() {
-  clearTimeout(releaseTimer)
-  releaseTimer = setTimeout(() => lens.classList.remove('holding'), 210)
-}
-for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) lens.addEventListener(type, releaseLens)
-window.addEventListener('blur', releaseLens)
 let filterTabs, filterSize, activeFilter = 0
 function filterBy(index) {
   activeFilter = index
@@ -165,7 +154,7 @@ function mountFilter() {
   const width = filters.clientWidth
   // Reuse the filter context across tab switches. Hidden panels report zero width.
   if (!width) return
-  const key = [width, document.documentElement.lang, reduced.matches].join()
+  const key = [width, document.documentElement.lang, document.documentElement.dataset.theme, reduced.matches].join()
   if (key === filterSize) return
   filterSize = key
   filterTabs?.destroy()
@@ -175,13 +164,29 @@ function mountFilter() {
   if (reduced.matches) return
   const height = filters.clientHeight
   try {
-    filterTabs = createLiquidTabs({
-      host: lens, selected: activeFilter, theme: 'dark', label: filters.ariaLabel || filters.getAttribute('aria-label'),
+    const options = {
+      host: lens, selected: activeFilter, label: filters.getAttribute('aria-label'),
       labels: buttons.map(() => ''), height, tabWidth: (width - height / 8) / buttons.length,
-      frost: .65, resolution: Math.min(1.5, 2 / devicePixelRatio), accentColor: getComputedStyle(filters).getPropertyValue('--accent').trim(),
-      createRenderer: renderTabs, drawIcon: i => glyph(symbols[i]),
       onSelect: filterBy
-    })
+    }
+    try {
+      filterTabs = createLiquidTabs({
+        ...options, ...glassOptions(lens),
+        drawIcon(ctx, i, size) {
+          ctx.translate(0, height / 64)
+          ctx.scale(size / 24, size / 24)
+          ctx.lineWidth = 2.25
+          ctx.lineCap = 'round'
+          const path = new Path2D(symbols[i])
+          if (i === 1) ctx.fill(path)
+          else ctx.stroke(path)
+        }
+      })
+    } catch {
+      filterTabs = createLiquidTabs({
+        ...options, theme: 'dark', createRenderer: renderTabs, drawIcon: i => glyph(symbols[i])
+      })
+    }
     lens.querySelectorAll('button').forEach((el,i) => {
       el.title = buttons[i].textContent
       el.setAttribute('aria-label', el.title)
@@ -192,6 +197,96 @@ function mountFilter() {
 new ResizeObserver(() => requestAnimationFrame(mountFilter)).observe(filters)
 document.addEventListener('languagechange', mountFilter)
 reduced.addEventListener('change', mountFilter)
+document.addEventListener('themechange', mountFilter)
+
+// Keep the native radios as form values and as the reduced-motion/WebGL fallback.
+for (const track of document.querySelectorAll('.preferences .segments')) {
+  const inputs = [...track.querySelectorAll('input')]
+  const host = document.createElement('div')
+  host.className = 'segment-glass'
+  track.after(host)
+  const dialog = track.closest('dialog')
+  let tabs, layout
+  function sync() {
+    const width = track.clientWidth, height = track.clientHeight
+    if (!width) return
+    const selected = inputs.findIndex(input => input.checked)
+    const key = [width, height, reduced.matches, document.documentElement.dataset.theme].join()
+    if (layout === key) {
+      tabs?.select(selected)
+      tabs?.refresh()
+      return
+    }
+    layout = key
+    tabs?.destroy()
+    tabs = null
+    if (reduced.matches) return
+    try {
+      tabs = createLiquidTabs({
+        ...glassOptions(dialog), host, height, selected, theme: 'dark',
+        tabWidth: (width - height / 8) / inputs.length,
+        labels: inputs.map(input => input.nextElementSibling.textContent),
+        label: track.previousElementSibling.textContent,
+        onSelect(index) {
+          inputs[index].checked = true
+          inputs[index].dispatchEvent(new Event('change', { bubbles: true }))
+        }
+      })
+      host.firstElementChild.setAttribute('aria-labelledby', track.previousElementSibling.id)
+    } catch { /* Native radios remain available. */ }
+  }
+  new ResizeObserver(sync).observe(track)
+  reduced.addEventListener('change', sync)
+  // Avoid replacing a control while it owns a pointer or keyboard focus.
+  document.querySelector('.hero .wallpaper').addEventListener('load', () => {
+    if (host.matches(':active, :focus-within')) tabs?.refresh()
+    else sync()
+  })
+  dialog.addEventListener('animationend', sync)
+}
+
+const snow = document.querySelector('.snow-toggle input')
+const switchHost = document.createElement('div')
+switchHost.className = 'snow-glass'
+switchHost.inert = true
+snow.after(switchHost)
+let snowGlass
+function syncSnow() {
+  if (reduced.matches) {
+    snowGlass?.destroy()
+    snowGlass = null
+    return
+  }
+  if (!snow.clientWidth) return
+  if (snowGlass) {
+    snowGlass.select(Number(snow.checked))
+    snowGlass.refresh()
+    return
+  }
+  try {
+    snowGlass = createLiquidTabs({
+      ...glassOptions(snow.closest('dialog')), host: switchHost, nativeSwitch: snow,
+      labels: ['', ''], selected: Number(snow.checked), height: 31, tabWidth: 31,
+      barOpacity: .12, theme: 'dark',
+      createRenderer(cfg, dom) {
+        cfg.glass.pill.restTint.dark = 'rgba(255,255,255,1)'
+        const renderer = createWebglRenderer(cfg, dom)
+        // Fit a circular thumb and the native 20px travel into the scaled track.
+        const ratio = snow.clientWidth / (2 * cfg.geometry.tabWidth + 2 * cfg.geometry.barPadding)
+        const travel = (snow.clientWidth - snow.clientHeight) / ratio
+        return { ...renderer, frame(state) {
+          renderer.frame({
+            ...state, sx: state.sx * cfg.geometry.innerBarHeight / (31 * ratio),
+            xCenter: 31 + (state.xCenter / 31 - 1) * travel
+          })
+        } }
+      }
+    })
+  } catch { /* Native checkbox remains visible. */ }
+}
+new ResizeObserver(syncSnow).observe(snow)
+reduced.addEventListener('change', syncSnow)
+document.querySelector('.hero .wallpaper').addEventListener('load', syncSnow)
 
 // Desktop links double as a disclosure on small screens.
 const tools = document.querySelector('.tools-toggle')

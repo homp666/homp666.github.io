@@ -13,6 +13,7 @@
 main { overflow: clip; }
 main > [role="tabpanel"] {
   min-height: 100dvh;
+  min-height: 100lvh;
   padding: var(--before) var(--gutter) var(--after);
 }
 svg { display: block; width: 100%; fill: currentColor; }
@@ -113,19 +114,27 @@ nav {
   .liquid-tabs button[aria-selected=true] { outline: 2px solid currentColor; }
 }
 :root:not(.ready) main:has(> [role="tabpanel"]:target:not(#home)) > #home { display: none; }
-#home { position: relative; padding: 0; }
+html:has(#home:not([hidden])), body:has(#home:not([hidden])) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+#home { position: fixed; inset: 0; padding: 0; min-height: 0; }
+#home .hero { touch-action: pinch-zoom; }
+#home .wallpaper {
+  top: calc(50% - 50lvh - env(safe-area-inset-top));
+  height: calc(100lvh + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+}
 .hero {
   position: relative;
   isolation: isolate;
-  overflow: clip;
   margin: 0;
   padding: calc(var(--bar-height) + var(--bar-edge) + 1rem) var(--gutter);
   display: grid;
   place-items: center;
   text-align: center;
   color: var(--ink);
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
 }
 .hero .wallpaper {
   position: absolute;
@@ -195,6 +204,7 @@ nav {
   font-weight: 500;
   text-shadow: 0 1px 5px #0006;
 }
+.updates-link:hover { text-decoration: none; }
 .updates-link:hover span:first-child { text-decoration: underline; text-underline-offset: .2em; }
 .credits {
   position: absolute;
@@ -447,7 +457,15 @@ nav {
 .detail-shot img { display: block; width: 100%; height: auto; object-fit: contain; }
 .flow .detail-shot img { height: 100%; }
 .gallery-controls { display: flex; justify-content: flex-end; margin: .65rem var(--edge) 0; gap: .5rem; }
-.gallery-controls button { width: 44px; height: 44px; border-radius: 50%; background: #ffffff12; color: white; font: 400 1.8rem/1 var(--text); }
+.gallery-controls button { width: 44px; height: 44px; border-radius: 50%; background: #ffffff12; color: white; display: grid; place-items: center; font-size: 0; }
+.gallery-controls button::before {
+  content: "";
+  width: 8px;
+  height: 14px;
+  background: currentColor;
+  clip-path: polygon(0 12%, 20% 0, 100% 50%, 20% 100%, 0 88%, 60% 50%);
+}
+.gallery-controls button:first-child::before { transform: rotate(180deg); }
 .gallery-controls button:disabled { opacity: .32; cursor: default; }
 .store-about { margin: 1.6rem var(--edge) 3rem; padding-top: .5rem; }
 .store-about h2 { font: 700 1.55rem var(--display); letter-spacing: -.025em; }
@@ -532,13 +550,32 @@ nav {
   display: grid;
   place-items: center;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 130ms ease;
 }
 .filter-lens .liquid-tabs { pointer-events: auto; }
 .filter-lens .liquid-tabs button { font-size: 0; }
-.filter-lens:is(.holding, :active, :focus-within) { opacity: 1; transition-duration: 60ms; }
-.filter-track:has(.filter-lens:is(.holding, :active, :focus-within)) .filters { opacity: 0; }
+.filters[inert] { visibility: hidden; }
+.preferences form { overflow: clip; }
+.preference-row .segments, .segment-glass { grid-area: 1 / 2; }
+.segment-glass {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-width: 0;
+  pointer-events: none;
+}
+.segment-glass .liquid-tabs { pointer-events: auto; }
+.segment-glass .liquid-tabs button { font: 500 .8125rem/1.2 var(--text); text-shadow: none; }
+.segments:has(+ .segment-glass canvas) { visibility: hidden; }
+.snow-glass {
+  grid-area: 1 / 2;
+  width: 51px;
+  display: grid;
+  justify-content: center;
+  pointer-events: none;
+  transform: scaleX(calc(51 / 65.875));
+}
+.snow-toggle input { grid-area: 1 / 2; }
+.snow-toggle:has(.snow-glass canvas) input::before { visibility: hidden; }
 
 .release p { color: var(--secondary); }
 #latest .release-meta span:first-child { color: var(--link); }

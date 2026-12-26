@@ -9,7 +9,7 @@ import { clamp } from './springs.js'
  */
 export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme = 'light',
   height = 64, tabWidth = 80, resolution = 2, frost = 1, label = 'Tabs', autoSelectSpeed = 1, contourOpacity = 0,
-  accentColor, drawIcon, onSelect, barOpacity = 1, createRenderer = createWebglRenderer } = {}) {
+  accentColor, drawIcon, onSelect, nativeSwitch, barOpacity = 1, createRenderer = createWebglRenderer } = {}) {
   if (!host || !labels?.length || (createRenderer === createWebglRenderer && (!backdrop?.element || typeof backdrop.render !== 'function')))
     throw new TypeError('host, labels and a backdrop renderer are required')
   if (![height, tabWidth, resolution].every(n => Number.isFinite(n) && n > 0) || tabWidth < height)
@@ -97,8 +97,30 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
     if (event.cancelable) event.preventDefault()
   }, { passive: false, signal: events.signal })
   const localX = e => {
-    const r = wrap.getBoundingClientRect()
+    const r = (nativeSwitch || wrap).getBoundingClientRect()
     return (e.clientX - r.left) * barW / r.width - pad - engine.frameState().barShift
+  }
+  // The checkbox owns clicks, focus, drag thresholds and the committed value.
+  // Mirror its gesture into the same spring engine without intercepting input.
+  if (nativeSwitch) {
+    const sync = () => engine.goTo(Number(nativeSwitch.checked))
+    let active
+    listen(nativeSwitch, 'pointerdown', e => {
+      if (e.button !== 0 || !e.isPrimary) return
+      active = e.pointerId
+      engine.dragStart(localX(e))
+    })
+    listen(nativeSwitch, 'pointermove', e => {
+      if (e.pointerId === active) engine.dragMove(localX(e))
+    })
+    const finish = e => {
+      if (active !== e.pointerId) return
+      active = null
+      engine.cancelDrag()
+      sync()
+    }
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) listen(nativeSwitch, event, finish)
+    listen(nativeSwitch, 'change', sync)
   }
   let pointer = null
   listen(wrap, 'pointerdown', e => {
