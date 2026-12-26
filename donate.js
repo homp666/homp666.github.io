@@ -14,14 +14,8 @@ for (const row of document.querySelectorAll('.wallets li')) {
   let copied = false;
   function label() {
     copy.toggleAttribute('data-copied', copied);
-    copy.textContent = copied ? translate('Copied', 'Скопировано') : translate('Copy', 'Копировать');
   }
-  label();
-  document.addEventListener('languagechange', label);
 
-
-  code.title = address;
-  copy.hidden = false;
   let reset;
   copy.addEventListener('click', async () => {
     clearTimeout(reset);
@@ -29,14 +23,18 @@ for (const row of document.querySelectorAll('.wallets li')) {
       await navigator.clipboard.writeText(address);
       copied = true;
       label();
-      status = () => translate(coin + ' address copied.', 'Адрес ' + coin + ' скопирован.');
+      const success = () => translate(coin + ' address copied.', 'Адрес ' + coin + ' скопирован.');
+      status = success;
       statusMessage.textContent = status();
       reset = setTimeout(() => {
+        if (status === success) {
+          status = null;
+          statusMessage.textContent = '';
+        }
         copied = false;
         label();
       }, 2000);
     } catch {
-      code.textContent = address;
       copied = false;
       label();
       status = () => translate('Copy unavailable. Select the full address to copy it manually.', 'Не удалось скопировать адрес. Выделите его и скопируйте вручную.');
