@@ -330,3 +330,19 @@ dialog:not([open]), dialog:not([open])::backdrop { pointer-events: none; }
 html { overflow-y: auto; }
 * { scrollbar-width: none; }
 ::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* Give Safari a transparent sampling area above the fixed navigation.
+   The strips do not change page height or intercept gestures. */
+@supports (-webkit-touch-callout: none) {
+  html::after, body::after {
+    content: "";
+    position: fixed;
+    inset-inline: 0;
+    height: 6px;
+    background: transparent;
+    z-index: 12;
+    pointer-events: none;
+  }
+  html::after { top: -2px; }
+  body::after { bottom: -2px; }
+}
