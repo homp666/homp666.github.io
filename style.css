@@ -129,7 +129,7 @@ nav {
 .hero .wallpaper {
   position: absolute;
   z-index: -2;
-  transform: translate3d(var(--dx,0px), var(--dy,0px), 0) scale(1.026);
+  transform: translateZ(0) scale(1.026);
 }
 .hero::after {
   content: "";
@@ -207,6 +207,17 @@ nav {
   text-shadow: 0 1px 4px #03061fa6;
   font-size: .855rem;
   white-space: nowrap;
+}
+/* The React button already supplies the rim. Leave only a neutral frost here. */
+.credits > .live-glass {
+  box-shadow: 0 3px 12px #0307191a;
+}
+.credits > .live-glass::after {
+  background: linear-gradient(165deg, #ffffff14, #ffffff07);
+  box-shadow: none;
+}
+.credits > .live-glass > span {
+  padding: 1px !important;
 }
 .credits small { font-size: inherit; }
 .credits :is(button,a) {

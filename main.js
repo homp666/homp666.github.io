@@ -1,8 +1,8 @@
-import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=113'
-import { renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=112'
+import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=114'
+import { renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=114'
 import './corners.js'
 import './winter.js?v=110'
-import './depth.js?v=110'
+import './depth.js?v=114'
 
 
 const panels = [...document.querySelectorAll('main > [role="tabpanel"]')]
