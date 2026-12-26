@@ -1,4 +1,4 @@
-import { createLiquidTabs } from '../src/glass/index.js?v=113'
+import { createLiquidTabs } from '../src/glass/create.js?v=130'
 import { iconPaths as paths } from './icons.js?v=112'
 import { renderTabs, glyph } from './page.js?v=128'
 

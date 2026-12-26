@@ -79,8 +79,7 @@ function execute(i) {
   if (kind === 'game') return play(action)
   if (kind === 'theme' || kind === 'language') {
     document.dispatchEvent(new CustomEvent('preference', {detail:{[kind]: action}}))
-  } else if (action === 'donate.html') window.open(action,'_blank','noopener,noreferrer')
-  else if (kind === 'web' || action === 'privacy.html') location.assign(action)
+  } else if (kind === 'web' || action === 'privacy.html' || action === 'donate.html') location.assign(action)
   else if (document.getElementById('home')) document.dispatchEvent(new CustomEvent('navigate',{detail:action}))
   else if (action.endsWith('.html')) location.assign(action)
   else location.assign('./#' + action)

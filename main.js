@@ -1,4 +1,4 @@
-import { mountDemo, glassOptions } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=130'
+import { mountDemo, glassOptions } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=131'
 import { attachGlass, renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=128'
 import './corners.js?v=116'
 import './winter.js?v=110'
@@ -296,7 +296,8 @@ const compactTools = matchMedia('(max-width: 760px), (pointer: coarse) and (max-
 let removeGlass
 function syncTools() {
   setTools(false)
-  if (compactTools.matches) {
+  if (compactTools.matches && !panels[0].hidden) {
+    if (removeGlass) return
     const buttonGlass = attachGlass(tools, 'footer')
     const menuGlass = attachGlass(links, 'menu')
     removeGlass = () => { buttonGlass(); menuGlass() }
@@ -306,6 +307,7 @@ function syncTools() {
   }
 }
 compactTools.addEventListener('change', syncTools)
+document.addEventListener('screenchange', syncTools)
 syncTools()
 // Blur only the patch of the wallpaper beneath the menu. The browser's
 // backdrop filter alone can miss the transformed wallpaper on mobile.
@@ -349,4 +351,3 @@ links.addEventListener('click', e => {
 document.addEventListener('focusin', e => {
   if (!links.contains(e.target) && e.target !== tools) setTools(false)
 })
-document.addEventListener('screenchange', () => setTools(false))
