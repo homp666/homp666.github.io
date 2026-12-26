@@ -1,10 +1,26 @@
+var __defProp = Object.defineProperty;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 const SQRT_2 = 1.4142135623730951;
 const FRAC_PI_4 = 0.7853981633974483;
 const FRAC_1_SQRT_2 = 0.7071067811865476;
-class ContinuousCurvatureRoundedRectangleCornerBuilder {
+const _ContinuousCurvatureRoundedRectangleCornerBuilder = class _ContinuousCurvatureRoundedRectangleCornerBuilder {
   constructor(extendedFraction = 2 / 3, arcFraction = 0.5) {
     this.extendedFraction = extendedFraction;
     this.arcFraction = arcFraction;
+    __publicField(this, "theta");
+    __publicField(this, "cos");
+    __publicField(this, "sin");
+    __publicField(this, "cot");
+    __publicField(this, "cos2");
+    __publicField(this, "sin2");
+    __publicField(this, "cos3");
+    __publicField(this, "sin3");
+    __publicField(this, "k0");
+    __publicField(this, "k1");
+    __publicField(this, "k2");
+    __publicField(this, "k3");
+    __publicField(this, "cache");
     this.theta = (1 - arcFraction) * FRAC_PI_4;
     this.cos = Math.cos(this.theta);
     this.sin = Math.sin(this.theta);
@@ -23,19 +39,6 @@ class ContinuousCurvatureRoundedRectangleCornerBuilder {
       [this.buildUnevenCornerBezierPoints(1, 0), this.buildEvenCornerBezierPoints(1)]
     ];
   }
-  theta;
-  cos;
-  sin;
-  cot;
-  cos2;
-  sin2;
-  cos3;
-  sin3;
-  k0;
-  k1;
-  k2;
-  k3;
-  cache;
   getCornerBezierPoints(tH = 1, tV = 1) {
     if (tH !== 0 && tH !== 1) return this.buildCornerBezierPoints(tH, tV);
     if (tV !== 0 && tV !== 1) return this.buildCornerBezierPoints(tH, tV);
@@ -109,8 +112,9 @@ class ContinuousCurvatureRoundedRectangleCornerBuilder {
     const y5 = y6 - lambda6 * cos;
     return [x0, 0, x1, 0, x2, 0, x3, y3, x4, y4, x5, y5, x6, y6, 1, y7, 1, y8, 1, y9];
   }
-  static Default = new ContinuousCurvatureRoundedRectangleCornerBuilder();
-}
+};
+__publicField(_ContinuousCurvatureRoundedRectangleCornerBuilder, "Default", new _ContinuousCurvatureRoundedRectangleCornerBuilder());
+let ContinuousCurvatureRoundedRectangleCornerBuilder = _ContinuousCurvatureRoundedRectangleCornerBuilder;
 function clamp01(value) {
   return Math.min(1, Math.max(0, value));
 }

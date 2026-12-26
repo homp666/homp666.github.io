@@ -1,6 +1,6 @@
-import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=101'
+import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=102'
 import './corners.js'
-import './winter.js?v=101'
+import './winter.js?v=102'
 
 const viewer = document.getElementById('viewer')
 const full = viewer.querySelector('img')

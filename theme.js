@@ -77,6 +77,7 @@
       }
       function cancel() {
         apply(saved || initial);
+        if (!saved) { try { localStorage.setItem(key, JSON.stringify(initial)); } catch {} }
         dialog.close();
       }
       form.addEventListener('submit', event => {
@@ -89,6 +90,29 @@
       });
       form.querySelector('.close')?.addEventListener('click', cancel);
       document.body.append(dialog);
+      if (!saved) {
+        const welcome = document.createElement('div');
+        welcome.className = 'greeting';
+        welcome.textContent = 'Hello';
+        dialog.prepend(welcome);
+        dialog.classList.add('welcome');
+        const reveal = () => {
+          dialog.classList.remove('welcome');
+          welcome.remove();
+          form.inert = false;
+          if (dialog.open) form.querySelector('h2').focus({preventScroll:true});
+        };
+        dialog.addEventListener('close', reveal, {once:true});
+        window.addEventListener('load', () => requestAnimationFrame(() => {
+          if (dialog.open || saved) return;
+          dialog.showModal();
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return reveal();
+          form.inert = true;
+          welcome.addEventListener('animationend', reveal, {once:true});
+          welcome.onclick = reveal;
+          setTimeout(() => { if (welcome.isConnected) reveal(); }, 3400);
+        }), {once:true});
+      }
     }
 
     // English lives in the HTML. Only translate leaves, preserving links, icons and focus.

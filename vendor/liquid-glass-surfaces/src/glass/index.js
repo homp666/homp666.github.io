@@ -1,4 +1,4 @@
-import { createLiquidTabs as mount } from "./create.js?v=2";
+import { createLiquidTabs as mount } from "./create.js";
 const createLiquidTabs = mount;
 export {
   createLiquidTabs

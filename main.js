@@ -1,6 +1,6 @@
-import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=101'
+import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=102'
 import './corners.js'
-import './winter.js?v=101'
+import './winter.js?v=102'
 
 
 const panels = [...document.querySelectorAll('main > [role="tabpanel"]')]
@@ -46,7 +46,7 @@ window.addEventListener('hashchange', followLink)
 followLink()
 
 
-import { createLiquidTabs } from './vendor/liquid-glass-surfaces/src/glass/index.js?v=2'
+import { createLiquidTabs } from './vendor/liquid-glass-surfaces/src/glass/index.js'
 const filters = document.querySelector('.filters')
 const buttons = [...filters.children]
 const lens = document.querySelector('.filter-lens')
@@ -61,6 +61,11 @@ function filterBy(index) {
   nav.refresh()
 }
 buttons.forEach((button, i) => button.onclick = () => filterBy(i))
+const glyphs = [
+  new Path2D('M4 5h16M4 12h16M4 19h16'),
+  new Path2D('M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h6v6h-6z'),
+  new Path2D('M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M2 12h20M12 2C6 7 6 17 12 22C18 17 18 7 12 2')
+]
 const background = document.createElement('canvas')
 function mountFilter() {
   const width = filters.clientWidth
@@ -75,17 +80,29 @@ function mountFilter() {
   try {
     filterTabs = createLiquidTabs({
       host: lens, selected: activeFilter, theme: 'dark', label: filters.ariaLabel || filters.getAttribute('aria-label'),
-      labels: buttons.map(b => b.textContent), height, tabWidth: (width - height / 8) / buttons.length,
-      frost: .65, resolution: Math.min(1.5, 2 / devicePixelRatio), accentColor: '#ffffff',
+      labels: buttons.map(() => ''), height, tabWidth: (width - height / 8) / buttons.length,
+      frost: .65, resolution: Math.min(1.5, 2 / devicePixelRatio), accentColor: '#38C8FF',
+      drawIcon(ctx, i, size) {
+        ctx.translate(0, 1)
+        ctx.scale(size / 24, size / 24)
+        ctx.lineWidth = 2.25
+        ctx.lineCap = ctx.lineJoin = 'round'
+        if (i === 1) ctx.fill(glyphs[i])
+        else ctx.stroke(glyphs[i])
+      },
       backdrop: {element: lens, render(w,h) {
         background.width = w
         background.height = h
         const ctx = background.getContext('2d')
-        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface')
+        ctx.fillStyle = getComputedStyle(filters).backgroundColor
         ctx.fillRect(0,0,w,h)
         return background
       }},
       onSelect: filterBy
+    })
+    lens.querySelectorAll('button').forEach((el,i) => {
+      el.title = buttons[i].textContent
+      el.setAttribute('aria-label', el.title)
     })
     filters.classList.add('enhanced')
   } catch { /* The native buttons are the fallback. */ }

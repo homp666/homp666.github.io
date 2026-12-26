@@ -1,6 +1,6 @@
 import { defaults } from './defaults.js'
 import { GlassEngine } from './motion.js'
-import { createWebglRenderer } from './renderer.js?v=2'
+import { createWebglRenderer } from './renderer.js'
 import { clamp } from './springs.js'
 
 /**
@@ -43,14 +43,10 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
   })
   host.append(wrap)
   let renderer, themeReady = theme !== 'auto'
-  let originX, originY, vertical = false, lastIndex
   const engine = new GlassEngine(cfg, {
     tabCount: labels.length, barW, onSelect, autoSelectSpeed,
     onFrame(s) {
-      s.vertical = vertical
       renderer.frame(s)
-      if (lastIndex === s.index) return
-      lastIndex = s.index
       buttons.forEach((b, i) => {
         b.setAttribute('aria-selected', String(i === s.index))
         b.tabIndex = i === s.index ? 0 : -1
@@ -58,7 +54,7 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
     },
   })
   try {
-    renderer = createWebglRenderer(cfg, { wrap, buttons, resolution, contourOpacity, accentColor, drawIcon, autoTheme: theme === 'auto', onBackdropTheme(value) {
+    renderer = createWebglRenderer(cfg, { wrap, buttons, resolution, contourOpacity, accentColor, drawIcon, onBackdropTheme(value) {
       if (theme !== 'auto') return
       engine.setTheme(value)
       if (!themeReady) engine.themeMix.snap(value === 'dark' ? 1 : 0)
@@ -104,9 +100,6 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
   listen(wrap, 'pointerdown', e => {
     if (e.button !== 0 || pointer !== null) return
     e.preventDefault()
-    originX = e.clientX
-    originY = e.clientY
-    vertical = false
     const x = localX(e)
     const index = clamp(Math.floor(x / tabWidth), 0, labels.length - 1)
     pointer = e.pointerId
@@ -115,10 +108,7 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
     else engine.dragStart(x)
   })
   listen(wrap, 'pointermove', e => {
-    if (e.pointerId !== pointer) return
-    const dx = Math.abs(e.clientX - originX), dy = Math.abs(e.clientY - originY)
-    if (Math.abs(dx - dy) > 5) vertical = dy > dx
-    engine.dragMove(localX(e))
+    if (e.pointerId === pointer) engine.dragMove(localX(e))
   })
   listen(wrap, 'pointerup', e => {
     if (e.pointerId !== pointer) return

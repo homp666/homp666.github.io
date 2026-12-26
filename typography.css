@@ -237,3 +237,37 @@ dialog:not([open]), dialog:not([open])::backdrop { pointer-events: none; }
   dialog, button:active, a:active { transform: none !important; }
   dialog, dialog::backdrop { transition: opacity 120ms linear; }
 }
+
+.preferences.welcome {
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.preferences.welcome::backdrop { animation: dusk 1.55s ease both; }
+.preferences.welcome form { visibility: hidden; }
+.greeting {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 650 clamp(4rem, 11vw, 6rem)/1 var(--display);
+  letter-spacing: -.055em;
+  animation: hello 1.55s ease both;
+}
+@keyframes dusk {
+  0% { background: transparent; }
+  50%, 80% { background: #02050ae0; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  100% { background: #02050a80; }
+}
+@keyframes hello {
+  0%, 10% { opacity: 0; transform: translateY(10px); }
+  35%, 72% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-9px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .preferences[open]:not(.welcome) form { animation: reveal-form .24s var(--spring); }
+  @keyframes reveal-form { from { opacity: 0; transform: translateY(6px); } }
+}

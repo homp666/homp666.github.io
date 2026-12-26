@@ -1,50 +1,44 @@
-// Paint the portion of the active screen behind the demo stage in viewport coordinates.
-export function pageBackdrop(element) {
-  const canvas = element.querySelector('.glass-backdrop')
-  const ctx = canvas.getContext('2d', { alpha: false })
+// Adapt the demo's cover crop to the visible page and its responsive wallpaper.
+export function scene(element) {
+  const image = element.querySelector('.glass-backdrop')
+  const context = image.getContext('2d', { alpha: false })
   return { element, render(width, height) {
-    if (canvas.width !== width) canvas.width = width
-    if (canvas.height !== height) canvas.height = height
-    const view = element.getBoundingClientRect()
-    const panel = document.querySelector('main > [role=tabpanel]:not([hidden])') || document.querySelector('main')
+    const rect = element.getBoundingClientRect()
+    const ratio = Math.min(2, width / rect.width, height / rect.height)
+    const w = Math.ceil(rect.width * ratio), h = Math.ceil(rect.height * ratio)
+    if (image.width !== w || image.height !== h) {
+      image.width = w
+      image.height = h
+    }
     const base = getComputedStyle(document.documentElement).backgroundColor
-    ctx.setTransform(width / view.width, 0, 0, height / view.height, 0, 0)
-    ctx.translate(-view.left, -view.top)
-    ctx.fillStyle = base
-    ctx.fillRect(view.left, view.top, view.width, view.height)
-    const visible = r => r.height && r.bottom > view.top && r.top < view.bottom &&
-      r.right > view.left && r.left < view.right
-    function paintImage(img) {
-      const r = img.getBoundingClientRect()
-      if (!img.naturalWidth || !visible(r)) return
-      const k = Math.max(r.width / img.naturalWidth, r.height / img.naturalHeight)
-      const w = k * img.naturalWidth, h = k * img.naturalHeight
-      ctx.save()
-      ctx.beginPath()
-      const box = img.closest('[data-corner]')?.getBoundingClientRect() || r
-      ctx.roundRect(box.left, box.top, box.width, box.height, parseFloat(getComputedStyle(img).borderRadius) || 0)
-      ctx.clip()
-      ctx.filter = getComputedStyle(img).filter
-      ctx.drawImage(img, r.left + (r.width - w) / 2, r.top + (r.height - h) / 2, w, h)
-      ctx.restore()
-      if (img.matches('.wallpaper')) {
-        const fade = ctx.createLinearGradient(0, r.top + r.height * .51, 0, r.bottom)
-        fade.addColorStop(0, 'transparent')
-        fade.addColorStop(1, base)
-        ctx.fillStyle = fade
-        ctx.fillRect(r.left, r.top, r.width, r.height)
+    context.setTransform(ratio,0,0,ratio,0,0)
+    context.fillStyle = base
+    context.fillRect(0,0,rect.width,rect.height)
+    const panel = document.querySelector('main > [role=tabpanel]:not([hidden])') || document.querySelector('main')
+    for (const art of panel.querySelectorAll('img')) {
+      if (!art.naturalWidth) continue
+      const box = art.getBoundingClientRect()
+      if (!box.width || box.bottom <= rect.top || box.top >= rect.bottom ||
+          box.left >= rect.right || box.right <= rect.left) continue
+      const scale = Math.max(box.width / art.naturalWidth, box.height / art.naturalHeight)
+      const dw = art.naturalWidth * scale, dh = art.naturalHeight * scale
+      const x = box.left - rect.left, y = box.top - rect.top
+      context.save()
+      context.beginPath()
+      context.roundRect(x,y,box.width,box.height,parseFloat(getComputedStyle(art).borderRadius) || 0)
+      context.clip()
+      context.drawImage(art,x+(box.width-dw)/2,y+(box.height-dh)/2,dw,dh)
+      if (art.classList.contains('wallpaper')) {
+        const mask = context.createLinearGradient(0,y,0,y+box.height)
+        const rgb = document.documentElement.dataset.theme === 'midnight' ? '16,32,35' : '21,29,41'
+        for (const [position,alpha] of [[.45,0],[.6,.067],[.78,.467],[.93,.867],[1,1]]) {
+          mask.addColorStop(position, 'rgba(' + rgb + ',' + alpha + ')')
+        }
+        context.fillStyle = mask
+        context.fillRect(x,y,box.width,box.height)
       }
+      context.restore()
     }
-    const art = panel.querySelector('.wallpaper')
-    if (art) paintImage(art)
-    // Blend only large surfaces through the lens. Drawing every word with DOM
-    // ranges made scroll expensive and doubled the visible labels in WebKit.
-    if (!art) {
-      ctx.save()
-      ctx.globalAlpha = .23
-      for (const image of panel.querySelectorAll('img')) paintImage(image)
-      ctx.restore()
-    }
-    return canvas
+    return image
   } }
 }
