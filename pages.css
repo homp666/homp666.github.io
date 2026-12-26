@@ -50,7 +50,7 @@ body:has(.donate) {
 .donate { width: 100%; }
 .donate h1 { font-size: clamp(1.6875rem, 4vw, 2.25rem); }
 .donate header p {
-  max-width: 410px;
+  max-width: 16rem;
   margin-top: 18px;
   margin-inline: auto;
   line-height: 1.5;
@@ -71,6 +71,7 @@ body:has(.donate) {
   gap: clamp(1rem, 3vw, 1.75rem);
   padding: clamp(.875rem, 1.4vw, 1.25rem);
   background: rgb(255 255 255 / 4%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%);
   border-radius: 16px;
 }
 .wallets li > img {
@@ -83,22 +84,41 @@ body:has(.donate) {
   min-width: 0;
   width: 100%;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
   gap: clamp(1rem, 1.75vw, 1.625rem);
 }
-.wallet h2 { font-size: 1.05rem; font-weight: 650; }
-.wallet h2 span { display: block; margin-top: .25rem; color: var(--muted); font-size: .82rem; font-weight: 500; }
+.wallet h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem .7rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.wallet .coin { order: -1; width: 36px; height: 36px; }
+.wallet h2 span {
+  padding: .25rem .5rem;
+  border: 1px solid rgb(255 255 255 / 9%);
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 500;
+  letter-spacing: .015em;
+}
 .wallet button {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: .75rem;
   width: 100%;
-  min-height: 46px;
+  min-height: 48px;
   padding: .75rem .875rem;
   border-radius: var(--inner-radius);
-  background: rgb(0 0 0 / 20%);
-  color: var(--accent);
+  background: rgb(0 0 0 / 26%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+  color: var(--muted);
 }
 .wallet code {
   grid-area: 1 / 1;
@@ -138,7 +158,7 @@ main { padding-block: clamp(26px, 5svh, 54px); }
 .donate { max-width: 78rem; display: grid; grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); gap: 0 clamp(2rem,5vw,5rem); align-items: center; }
 .donate header { grid-area: 2 / 1; align-self: start; text-align: center; }
 .donate header p { margin-inline: auto; }
-.cat { grid-area: 1 / 1; place-self: end center; width: 88%; max-width: 21rem; color: var(--ink); margin-bottom: 1rem; }
+.cat { grid-area: 1 / 1; place-self: end center; width: 88%; max-width: 21rem; color: var(--ink); margin-bottom: 2rem; }
 .cat svg { display: block; width: 100%; }
 .cat .smile, .cat.happy .eyes { display: none; }
 .cat.happy .smile { display: block; }
@@ -154,10 +174,5 @@ main { padding-block: clamp(26px, 5svh, 54px); }
 @media (max-width: 480px), (horizontal-viewport-segments: 2) {
   .wallets li { grid-template-columns: minmax(0,1fr); justify-items: center; text-align: center; }
   .wallets li > img { width: 152px; }
-}
-
-.wallet h2 { position: relative; padding-left: 2.9rem; line-height: 1.22; }
-.wallet h2 .coin { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; }
-@media (max-width: 480px), (horizontal-viewport-segments: 2) {
-  .wallet h2 { width: fit-content; margin-inline: auto; text-align: left; }
+  .wallet h2 { justify-content: center; font-size: 1.05rem; }
 }
