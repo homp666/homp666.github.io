@@ -1,5 +1,5 @@
 import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=124'
-import { renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=114'
+import { attachGlass, renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=114'
 import './corners.js?v=116'
 import './winter.js?v=110'
 import './depth.js?v=114'
@@ -196,6 +196,19 @@ reduced.addEventListener('change', mountFilter)
 // Desktop links double as a disclosure on small screens.
 const tools = document.querySelector('.tools-toggle')
 const links = document.getElementById('home-tools')
+// Mount the refractive surface only while the mobile button is in use.
+const compactTools = matchMedia('(max-width: 760px), (pointer: coarse) and (max-width: 1100px), (horizontal-viewport-segments: 2)')
+let removeGlass
+function syncTools() {
+  setTools(false)
+  if (compactTools.matches) removeGlass = attachGlass(tools, 'footer')
+  else {
+    removeGlass?.()
+    removeGlass = null
+  }
+}
+compactTools.addEventListener('change', syncTools)
+syncTools()
 function setTools(open) {
   if (tools.getAttribute('aria-expanded') !== String(open)) tools.setAttribute('aria-expanded', String(open))
 }

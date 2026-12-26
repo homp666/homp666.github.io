@@ -226,7 +226,7 @@ nav {
 .credits :is(button,a):hover { color: white; }
 #apps, #updates, #github { display: grid; grid-template-columns: minmax(0,1fr); justify-items: center; }
 #github {
-  --profile-width: min(100%, 48rem);
+  --profile-width: min(100%, 59rem);
   padding-block: max(var(--before), var(--after));
   align-content: center;
 }
@@ -595,7 +595,7 @@ nav {
 }
 .avatar {
   display: block;
-  width: clamp(180px, 17vw, 224px);
+  width: clamp(198px, 19vw, 286px);
   box-shadow: 0 0 0 1px var(--divider), 0 16px 48px #0003;
   height: auto;
   aspect-ratio: 1;
@@ -724,9 +724,25 @@ body:has(#home:not([hidden])) .winter-sky {
     height: 44px;
     color: white;
   }
-  .credits .tools-toggle svg, .credits .search-open svg { width: 22px; }
+  .credits .tools-toggle {
+    position: relative;
+    border-radius: 50%;
+    background: #ffffff0c;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tools-toggle > .live-glass::after {
+    background: linear-gradient(150deg, #ffffff20, #ffffff04 56%, #ffffff0d);
+    box-shadow: inset 0 1px 1px #ffffff35, inset 0 -1px 1px #ffffff14;
+  }
+  .tools-toggle .live-glass > span { opacity: .35; padding: 1px !important; }
+  .credits .tools-toggle > svg, .credits .search-open svg { position: relative; width: 22px; }
+  .tools-toggle[aria-expanded=true] { background: #ffffff1c; }
   #home-tools {
-    display: none;
+    display: grid;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: calc(100% - 22px) top;
     position: absolute;
     right: 0;
     top: calc(100% + 4px);
@@ -740,7 +756,23 @@ body:has(#home:not([hidden])) .winter-sky {
     max-height: calc(100dvh - 10rem);
     overflow: auto;
   }
-  .tools-toggle[aria-expanded=true] + #home-tools { display: grid; }
+  .tools-toggle[aria-expanded=true] + #home-tools {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .credits .tools-toggle { transition: scale 220ms var(--spring), background-color 160ms; }
+    .credits .tools-toggle:active { scale: .93; }
+    #home-tools {
+      transform: translateY(-12px) scale(.78);
+      transition: transform 165ms ease-in, opacity 125ms ease, visibility 0s 165ms;
+    }
+    .tools-toggle[aria-expanded=true] + #home-tools {
+      transform: translateY(0) scale(1);
+      transition: transform 310ms cubic-bezier(.2,1.24,.38,1), opacity 125ms ease, visibility 0s;
+    }
+  }
   #home-tools small { order: 2; color: var(--muted); font-size: .8rem; padding: .5rem .75rem; }
   #home-tools :is(button,a) { padding-inline: .75rem; border-radius: 14px; }
   #home-tools :is(button,a):active { background: var(--selection); }
