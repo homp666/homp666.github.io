@@ -12,7 +12,6 @@ h1 {
   letter-spacing: -.035em;
 }
 header p { margin-top: 12px; color: var(--muted); text-wrap: balance; }
-.symbol { display: block; margin-inline: auto; fill: var(--link); }
 a { overflow-wrap: anywhere; }
 
 .privacy { max-width: 40rem; }
@@ -20,9 +19,9 @@ a { overflow-wrap: anywhere; }
 @media (max-width: 390px) {
   .privacy h1:lang(ru) { font-size: clamp(1.45rem, 7.6vw, 1.8125rem); }
 }
-.privacy header { margin-bottom: 28px; }
+.privacy header { text-align: left; margin-bottom: 28px; }
 .privacy header p { font-size: .88em; font-variant-numeric: tabular-nums; }
-.privacy .symbol { width: 44px; margin-top: 20px; }
+.privacy h1, .privacy h2 { color: white; }
 .privacy h2 {
   scroll-margin-top: 1.5rem;
   font-size: clamp(1.1875rem, 1.65vw, 1.375rem);
@@ -32,7 +31,9 @@ a { overflow-wrap: anywhere; }
   margin: 32px 0 9px;
   text-wrap: balance;
 }
-.privacy > p, .privacy section p { color: var(--secondary); text-wrap: pretty; }
+.privacy p { overflow-wrap: anywhere; }
+.privacy > p, .privacy section p { color: #d1d5db; line-height: 1.65; text-wrap: pretty; }
+.privacy p + p { margin-top: .875rem; }
 
 body:has(.donate) {
   display: grid;

@@ -761,3 +761,14 @@ body:has(#home:not([hidden])) .winter-sky {
 @media (prefers-reduced-motion: reduce) {
   .hero .wallpaper { transform: none; }
 }
+
+.details { -webkit-user-drag: none; }
+@media (pointer: coarse) {
+  .details .apple-button { min-height: 44px; padding-inline: .875rem; }
+  .credits :is(.settings,.search-open) { min-width: 44px; justify-content: center; }
+  .credits :is(.settings,.search-open)::before { display: none; }
+  .credits :is(.settings,.search-open) svg { width: 19px; height: 19px; }
+  .release .more { display: inline-flex; align-items: center; min-height: 44px; }
+  .store-preview { scroll-snap-type: x proximity; }
+  .store-preview img { scroll-snap-align: center; }
+}

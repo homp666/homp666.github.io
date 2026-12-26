@@ -26,6 +26,8 @@ const commands = [
   ['Home','Главная','home','page','hompkit'],
   ['GitHub profile','Профиль GitHub','github','page','homp666'],
   ['Donate','Поддержать','donate.html','page','support донат'],
+  ['Find pairs','Найди пары','pairs','game','games игры ігри memory память миниигры'],
+  ['Lights out','Погаси свет','lights','game','games игры ігри puzzle головоломка миниигры'],
   ['Midnight','Midnight','midnight','theme','dark синий'],
   ['Sapphire','Sapphire','sapphire','theme','purple фиолетовый'],
   ['English','English','en','language','английский'],
@@ -44,7 +46,7 @@ function select(index) {
   item.scrollIntoView({block:'nearest'})
 }
 function render() {
-  const category = {app:text('Apps','Приложения'),page:text('Page','Раздел'),web:'github.com',theme:text('Theme','Тема'),language:text('Language','Язык')}
+  const category = {game:text('Mini game','Мини-игра'),app:text('Apps','Приложения'),page:text('Page','Раздел'),web:'github.com',theme:text('Theme','Тема'),language:text('Language','Язык')}
   const words = input.value.trim().toLowerCase().split(/\s+/)
   options = commands.filter(row => words.every(term => (row.join(' ')+' '+category[row[3]]).toLowerCase().includes(term)))
   list.replaceChildren()
@@ -74,6 +76,7 @@ function execute(i) {
   if (!options[i]) return
   const [,,action,kind] = options[i]
   panel.close()
+  if (kind === 'game') return play(action)
   if (kind === 'theme' || kind === 'language') {
     document.dispatchEvent(new CustomEvent('preference', {detail:{[kind]: action}}))
   } else if (action === 'donate.html') window.open(action,'_blank','noopener,noreferrer')
@@ -84,11 +87,14 @@ function execute(i) {
 }
 function open() {
   if (document.querySelector('dialog[open]')) return
-  const label = text('Search apps and commands','Поиск приложений и команд')
+  const label = text('Apps, games, commands','Программы, игры, команды')
   panel.setAttribute('aria-label', label)
   input.placeholder = label
   input.setAttribute('aria-label',label)
   input.value = ''
+  fitKeyboard()
+  window.visualViewport?.addEventListener('resize',fitKeyboard)
+  window.visualViewport?.addEventListener('scroll',fitKeyboard)
   panel.showModal()
   render()
   input.focus({preventScroll:true})
@@ -97,7 +103,18 @@ function open() {
       if (panel.open && !cleanup) cleanup = mount(panel.querySelector('.optics'))
     }).catch(() => {}) // CSS glass remains available offline.
 }
-panel.addEventListener('close', () => { cleanup?.(); cleanup = null })
+function fitKeyboard() {
+  const viewport = window.visualViewport
+  if (!viewport || viewport.scale !== 1) return
+  panel.style.setProperty('--visible-height',viewport.height + 'px')
+  panel.style.setProperty('--visible-top',viewport.offsetTop + 'px')
+}
+panel.addEventListener('close', () => {
+  window.visualViewport?.removeEventListener('resize',fitKeyboard)
+  window.visualViewport?.removeEventListener('scroll',fitKeyboard)
+  cleanup?.()
+  cleanup = null
+})
 panel.addEventListener('click',e => {
   if (e.target === panel || e.target.closest('.query button')) panel.close()
 })
@@ -120,3 +137,92 @@ document.addEventListener('keydown',e => {
     if (!e.repeat) panel.open ? panel.close() : open()
   }
 })
+
+function play(mode) {
+  const pairs = mode === 'pairs'
+  const game = document.createElement('dialog')
+  game.className = 'mini-game'
+  game.setAttribute('aria-labelledby','game-title')
+  game.innerHTML = '<header><button class="return"></button><button class="close"><span></span></button></header>' +
+    '<h2 id="game-title"></h2><p></p><div class="board"></div><footer><output></output><button class="restart"></button></footer>'
+  const board = game.querySelector('.board')
+  const score = game.querySelector('output')
+  const restart = game.querySelector('.restart')
+  const back = game.querySelector('.return')
+  const close = game.querySelector('.close')
+  close.setAttribute('aria-label',text('Close','Закрыть'))
+  close.onclick = () => game.close()
+  back.textContent = '‹ Spotlight'
+  back.onclick = () => { game.close(); open() }
+  game.querySelector('h2').textContent = pairs ? text('Find pairs','Найди пары') : text('Lights out','Погаси свет')
+  game.querySelector('p').textContent = pairs
+    ? text('Flip two tiles at a time. Match all six pairs.','Открывайте по две плитки. Найдите все шесть пар.')
+    : text('Tap a tile to switch it and its neighbours. Turn off all the lights.','Нажатие переключает плитку и соседей по вертикали и горизонтали. Погасите весь свет.')
+  restart.textContent = text('Restart','Заново')
+  const cells = Array.from({length:pairs ? 12 : 9}, (_,i) => {
+    const cell = document.createElement('button')
+    cell.onclick = () => turn(i)
+    board.append(cell)
+    return cell
+  })
+  board.style.setProperty('--columns',pairs ? 4 : 3)
+  let deck, shown, first, moves, timer, won
+  function toggle(i) {
+    for (let j=0; j<9; j++) {
+      if (Math.abs(i%3-j%3) + Math.abs(Math.floor(i/3)-Math.floor(j/3)) <= 1) shown[j] = !shown[j]
+    }
+  }
+  function draw() {
+    cells.forEach((cell,i) => {
+      cell.setAttribute('aria-pressed',String(shown[i]))
+      cell.textContent = pairs ? (shown[i] ? deck[i] : '?') : (shown[i] ? '●' : '○')
+      cell.setAttribute('aria-label',(i+1) + ' ' + (pairs ? cell.textContent : text('Light','Свет')))
+    })
+    score.textContent = (won ? text('Solved! ','Готово! ') : '') + text('Moves: ','Ходов: ') + moves
+  }
+  function turn(i) {
+    if (won || timer) return
+    if (pairs) {
+      if (shown[i]) return
+      shown[i] = true
+      if (first === null) { first = i; draw(); return }
+      const previous = first
+      first = null
+      if (deck[previous] !== deck[i]) {
+        timer = setTimeout(() => {
+          shown[previous] = shown[i] = false
+          timer = null
+          draw()
+        }, 700)
+      } else won = shown.every(Boolean)
+    } else {
+      toggle(i)
+      won = !shown.some(Boolean)
+    }
+    moves++
+    draw()
+  }
+  function start() {
+    clearTimeout(timer)
+    timer = first = null
+    moves = 0
+    won = false
+    shown = cells.map(() => false)
+    if (pairs) {
+      deck = Array.from('★◆▲●♥☀'.repeat(2))
+      for (let i=deck.length-1; i>0; i--) {
+        const j = Math.floor(Math.random()*(i+1))
+        ;[deck[i], deck[j]] = [deck[j], deck[i]]
+      }
+    } else {
+      // Generate a reachable puzzle by playing legal moves from the solved board.
+      do { cells.forEach((_,i) => { if (Math.random()<.5) toggle(i) }) } while (!shown.some(Boolean))
+    }
+    draw()
+  }
+  restart.onclick = start
+  game.onclose = () => { clearTimeout(timer); game.remove() }
+  document.body.append(game)
+  start()
+  game.showModal()
+}

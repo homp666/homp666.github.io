@@ -47,8 +47,8 @@ body:has(.spotlight[open]) .identity { opacity: .18; filter: blur(6px); }
 #results li[aria-selected=true] { background: color-mix(in srgb, var(--accent) 28%, #ffffff0a); box-shadow: inset 0 1px 0 #ffffff2b; }
 .commands p { padding: 1.5rem; text-align: center; }
 @media (pointer: coarse) {
-  .spotlight { bottom: 15dvh; }
-  #results { max-height: min(18rem, 38dvh); }
+  .spotlight { top: calc(var(--visible-top, 0px) + min(8dvh, var(--visible-height, 100dvh) * .08)); bottom: auto; margin-block: 0; }
+  #results { max-height: min(22rem, var(--visible-height, 100dvh) * .91 - 5rem); }
   .query { padding: .55rem .85rem; gap: .5rem; }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -60,4 +60,29 @@ body:has(.spotlight[open]) .identity { opacity: .18; filter: blur(6px); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .spotlight[open] .commands { animation: reveal-form .22s ease-out; }
+}
+
+.mini-game {
+  width: min(24rem, 100vw - 2rem);
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  background: var(--surface);
+  color: var(--ink);
+  padding: 1rem 1.25rem;
+  border-radius: 28px;
+  border: 1px solid #ffffff18;
+}
+.mini-game::backdrop { background: #030513a6; }
+.mini-game :is(header,footer) { display: flex; align-items: center; justify-content: space-between; }
+.mini-game button { min-height: 44px; color: var(--accent); }
+.mini-game p { font: 400 .93rem/1.45 var(--text); margin: .5rem 0 1rem; color: var(--secondary); }
+.mini-game output { font-size: .9rem; }
+.board { display: grid; grid-template-columns: repeat(var(--columns),1fr); gap: .5rem; margin-bottom: .5rem; }
+.board button { aspect-ratio: 1; background: #ffffff0e; color: var(--muted); border-radius: 16px; font-size: 1.5rem; }
+.board button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
+@media (pointer: coarse) {
+  .query button { min-height: 44px; min-width: 44px; }
+  .query svg { flex-shrink: 0; width: 20px; }
+  .query { gap: .4rem; }
+  #results li { min-height: 48px; }
+  .spotlight { max-height: calc(var(--visible-height, 100dvh) * .92); }
 }

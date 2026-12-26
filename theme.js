@@ -1,5 +1,9 @@
 // Apply the saved theme, snowfall and language before the first paint on every page.
 (() => {
+  // Keep spring tracking on links instead of handing off to the browser drag preview.
+  document.addEventListener('dragstart', event => {
+    if (event.target.closest?.('.apple-button, .details')) event.preventDefault();
+  });
   const root = document.documentElement;
   const key = 'hompkit-preferences';
   const defaults = { language: 'en', theme: 'midnight', holiday: 'on' };
@@ -76,16 +80,13 @@
             <label><input type="radio" name="theme" value="sapphire"><span>Sapphire</span></label>
           </div>
         </div>
-        <div class="preference-row" role="group" aria-labelledby="option-3">
-          <div class="option-name" id="option-3" data-ru="Снег">Snow</div>
-          <div class="segments">
-            <label><input type="radio" name="holiday" value="on"><span data-ru="Вкл">On</span></label>
-            <label><input type="radio" name="holiday" value="off"><span data-ru="Выкл">Off</span></label>
-          </div>
-        </div>
+        <label class="preference-row snow-toggle">
+          <span class="option-name" data-ru="Снег">Snow</span>
+          <input type="checkbox" name="holiday" role="switch">
+        </label>
       </form>`;
       form = dialog.querySelector('form');
-      const selection = () => Object.fromEntries(new FormData(form));
+      const selection = () => ({...Object.fromEntries(new FormData(form)), holiday: form.elements.holiday.checked ? 'on' : 'off'});
       form.addEventListener('change', () => apply(selection()));
       function finish() {
         saved = selection();
@@ -167,7 +168,9 @@
         document.dispatchEvent(new Event('languagechange'));
       }
       if (form) {
-        for (const name of Object.keys(defaults)) form.elements[name].value = choice[name];
+        form.elements.language.value = choice.language;
+        form.elements.theme.value = choice.theme;
+        form.elements.holiday.checked = choice.holiday === 'on';
       }
 
       if (changed) document.dispatchEvent(new Event('themechange'));

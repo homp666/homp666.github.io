@@ -6,9 +6,9 @@
     --base-width: min(27rem, var(--pane) - 2rem);
     --gutter: min(4vw, 2rem);
   }
-  nav, .preferences, .spotlight, #viewer { right: calc(100vw - var(--pane)); }
+  nav, .preferences, .spotlight, .mini-game, #viewer { right: calc(100vw - var(--pane)); }
   nav { width: var(--pane); }
-  .preferences, .spotlight, #viewer { max-width: calc(var(--pane) - 1.5rem); }
+  .preferences, .spotlight, .mini-game, #viewer { max-width: calc(var(--pane) - 1.5rem); }
   #viewer:not(.zoom) img { width: 100%; }
   #viewer .close { right: calc(100vw - var(--pane) + 1rem); }
   .hero { grid-template-columns: minmax(0,1fr); justify-items: start; }
@@ -55,7 +55,7 @@
   main { max-height: var(--upper); overflow-y: auto; }
   main > [role="tabpanel"], #home .hero { min-height: var(--upper); padding-bottom: 1.5rem; }
   nav { top: calc(var(--lower) + 1rem); bottom: auto; }
-  .preferences, .spotlight, #viewer { bottom: calc(100dvh - var(--upper)); max-height: calc(var(--upper) - 1rem); }
+  .preferences, .spotlight, .mini-game, #viewer { bottom: calc(100dvh - var(--upper)); max-height: calc(var(--upper) - 1rem); }
   #preferences form { max-height: inherit; }
   .store-page { padding-bottom: 1.5rem; }
 }
