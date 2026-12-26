@@ -1,5 +1,6 @@
 import { mountDemo, glassOptions } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=131'
 import { attachGlass, renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=128'
+import { Spring } from './vendor/liquid-glass-surfaces/src/glass/springs.js'
 import './corners.js?v=116'
 import './winter.js?v=110'
 import './depth.js?v=114'
@@ -16,6 +17,30 @@ let current = panels.find(panel => '#' + panel.id === location.hash) || panels[0
 let product, revision = 0
 panels.forEach(panel => { panel.hidden = panel !== current })
 history.scrollRestoration = 'manual'
+
+// Keep the artwork centred without letting a swipe move Home. Other screens
+// retain their own normal scrolling and saved positions.
+const home = document.getElementById('home')
+const safariEdges = CSS.supports('-webkit-touch-callout', 'none')
+function centerHome() {
+  if (!safariEdges || home.hidden || window.visualViewport?.scale > 1) return
+  const inset = parseFloat(getComputedStyle(home).paddingTop)
+  if (Math.abs(scrollY - inset) > .5) scrollTo({top: inset, behavior: 'instant'})
+}
+if (safariEdges) {
+  centerHome()
+  window.addEventListener('pageshow', centerHome)
+  window.addEventListener('resize', centerHome)
+  window.addEventListener('scroll', centerHome, {passive: true})
+  home.addEventListener('touchmove', e => {
+    if (e.touches.length !== 1 || !e.cancelable || window.visualViewport?.scale > 1) return
+    const list = e.target.closest('.tool-items')
+    if (!list || list.scrollHeight <= list.clientHeight) e.preventDefault()
+  }, {passive: false})
+  home.addEventListener('wheel', e => {
+    if (!e.ctrlKey && !e.target.closest('.tool-items')) e.preventDefault()
+  }, {passive: false})
+}
 
 function render(panel, detail = null) {
   if (current === panel && product === detail) return
@@ -37,7 +62,8 @@ function render(panel, detail = null) {
   const to = product?.container || current
   to.hidden = false
   document.title = product?.title || siteTitle[document.documentElement.lang]
-  window.scrollTo({top:positions.get(to) || 0, behavior:'instant'})
+  if (to === home && safariEdges) centerHome()
+  else window.scrollTo({top:positions.get(to) || 0, behavior:'instant'})
   document.dispatchEvent(new Event('screenchange'))
   if (!reduced.matches) to.animate({opacity:[.55,1]}, {duration:145})
   if (moveFocus) document.getElementById('tab-'+panel.id).focus({preventScroll:true})
@@ -253,19 +279,27 @@ syncTools()
 const art = document.querySelector('.hero .wallpaper')
 const frost = links.querySelector('.menu-frost')
 function positionFrost() {
-  if (!compactTools.matches || tools.getAttribute('aria-expanded') !== 'true' || !art.naturalWidth) return
+  if (!compactTools.matches || home.hidden || !art.naturalWidth || !links.offsetParent) return
   const image = art.getBoundingClientRect()
   const footer = links.offsetParent.getBoundingClientRect()
   const scale = Math.max(image.width / art.naturalWidth, image.height / art.naturalHeight)
   const width = art.naturalWidth * scale
   const height = art.naturalHeight * scale
-  const x = image.left + (image.width - width) / 2 - footer.left - links.offsetLeft
-  const y = image.top + (image.height - height) / 2 - footer.top - links.offsetTop
-  frost.style.backgroundImage = 'url("' + art.currentSrc + '")'
-  frost.style.backgroundSize = width + 'px ' + height + 'px'
-  frost.style.backgroundPosition = x + 'px ' + y + 'px'
+  const x = image.left + (image.width - width) / 2 - footer.left
+  const y = image.top + (image.height - height) / 2 - footer.top
+  function sample(layer, box, zoom) {
+    const cx = box.offsetWidth / 2, cy = box.offsetHeight / 2
+    layer.style.backgroundImage = 'url("' + art.currentSrc + '")'
+    layer.style.backgroundSize = width * zoom + 'px ' + height * zoom + 'px'
+    layer.style.backgroundPosition = (cx + (x - box.offsetLeft - cx) * zoom) + 'px ' +
+      (cy + (y - box.offsetTop - cy) * zoom) + 'px'
+  }
+  const lens = tools.querySelector('.live-glass')
+  if (lens) sample(lens, tools, 1.24)
+  if (tools.ariaExpanded === 'true') sample(frost, links, 1.06)
 }
 art.addEventListener('load', positionFrost)
+document.addEventListener('screenchange', positionFrost)
 const frostSize = new ResizeObserver(positionFrost)
 frostSize.observe(art)
 frostSize.observe(links)
@@ -275,8 +309,88 @@ function setTools(open) {
   if (open) positionFrost()
 }
 tools.onclick = () => setTools(tools.getAttribute('aria-expanded') !== 'true')
+
+// Use individual translate/scale properties so the menu can still morph
+// from the button while a previous gesture is settling.
+function elasticPress(surface, button) {
+  const axes = [0, 0, 1, 1].map(value => new Spring(value, {stiffness: 650, dampingRatio: .69}))
+  let grab, frame, last, dragged, row
+  function draw(now) {
+    const dt = Math.max(0, Math.min(.05, (now - last) / 1000))
+    last = now
+    for (const axis of axes) axis.step(dt)
+    const [x, y, sx, sy] = axes.map(axis => axis.x)
+    surface.style.translate = x + 'px ' + y + 'px'
+    surface.style.scale = sx + ' ' + sy
+    frame = 0
+    if (axes.some(axis => !axis.settled())) frame = requestAnimationFrame(draw)
+    else if (!grab) {
+      surface.style.removeProperty('translate')
+      surface.style.removeProperty('scale')
+    }
+  }
+  function aim(...values) {
+    axes.forEach((axis,i) => axis.setTarget(values[i]))
+    if (!frame) {
+      last = performance.now()
+      frame = requestAnimationFrame(draw)
+    }
+  }
+  function finish(e) {
+    if (!grab || (e.pointerId != null && e.pointerId !== grab.id)) return
+    grab = null
+    row?.classList.remove('tracking')
+    row = null
+    aim(0, 0, 1, 1)
+  }
+  surface.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button || grab) return
+    dragged = false
+    if (!compactTools.matches || reduced.matches) return
+    if (!button && links.querySelector('.tool-items').scrollHeight > links.clientHeight) return
+    grab = {id: e.pointerId, x: e.clientX, y: e.clientY}
+    e.target.setPointerCapture(e.pointerId)
+    if (button) aim(0, 0, 1.34, 1.34)
+  })
+  surface.addEventListener('pointermove', e => {
+    if (e.pointerId !== grab?.id) return
+    const dx = e.clientX - grab.x, dy = e.clientY - grab.y
+    const distance = Math.hypot(dx, dy)
+    if (distance > 9) dragged = true
+    const pull = button ? 10 : 18
+    const x = pull * Math.tanh(dx / 68), y = pull * Math.tanh(dy / 68)
+    const stretch = button ? .16 : .055
+    const base = button ? 1.34 : 1
+    aim(x, y, base + stretch * Math.abs(x / pull), base + stretch * Math.abs(y / pull))
+    if (!button) {
+      const item = document.elementFromPoint(e.clientX, e.clientY)?.closest('a,button')
+      row?.classList.remove('tracking')
+      row = links.contains(item) ? item : null
+      row?.classList.add('tracking')
+    }
+  })
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) surface.addEventListener(type, finish)
+  surface.addEventListener('click', e => {
+    if (e.detail && dragged) {
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    }
+    dragged = false
+  }, true)
+  window.addEventListener('blur', finish)
+  document.addEventListener('screenchange', finish)
+  compactTools.addEventListener('change', finish)
+}
+elasticPress(tools, true)
+elasticPress(links, false)
+// Keep the dismissal layer in place through touchend so the generated
+// click cannot land on an action underneath it.
+const credits = tools.closest('.credits')
+credits.addEventListener('click', e => {
+  if (e.target === credits) setTools(false)
+})
 document.addEventListener('pointerdown', e => {
-  if (!tools.contains(e.target) && !links.contains(e.target)) setTools(false)
+  if (!credits.contains(e.target)) setTools(false)
 })
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && tools.getAttribute('aria-expanded') === 'true') {
