@@ -1,5 +1,5 @@
 import { mountDemo, glassOptions } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=131'
-import { attachGlass, renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=128'
+import { renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=128'
 import './corners.js?v=116'
 import './winter.js?v=110'
 import './depth.js?v=114'
@@ -257,17 +257,22 @@ const tools = document.querySelector('.tools-toggle')
 const links = document.getElementById('home-tools')
 // Mount the refractive surface only while the mobile button is in use.
 const compactTools = matchMedia('(max-width: 760px), (pointer: coarse) and (max-width: 1100px), (horizontal-viewport-segments: 2)')
-let removeGlass
+const menuHost = document.createElement('div')
+menuHost.className = 'lore-host'
+tools.before(menuHost)
+let removeMenu, pendingMenu
 function syncTools() {
   setTools(false)
-  if (compactTools.matches && !panels[0].hidden) {
-    if (removeGlass) return
-    const buttonGlass = attachGlass(tools, 'footer')
-    const menuGlass = attachGlass(links, 'menu')
-    removeGlass = () => { buttonGlass(); menuGlass() }
+  if (compactTools.matches && !home.hidden) {
+    if (removeMenu || pendingMenu) return
+    pendingMenu = import('./vendor/lore-glass/glass.js?v=136').then(({mountMenu}) => {
+      if (compactTools.matches && !home.hidden && tools.getAttribute('aria-expanded') !== 'true')
+        removeMenu = mountMenu(menuHost, tools, links)
+    }).catch(() => { /* The native disclosure still works offline. */ })
+      .finally(() => { pendingMenu = null })
   } else {
-    removeGlass?.()
-    removeGlass = null
+    removeMenu?.()
+    removeMenu = null
   }
 }
 compactTools.addEventListener('change', syncTools)

@@ -249,7 +249,7 @@ function prepareSurface(dialog, kind) {
     if (!dialog.open || dialog.classList.contains('welcome')) return
     align()
     if (!cleanup && !matchMedia('(prefers-contrast: more), (forced-colors: active)').matches)
-      import('./vendor/spotlight/glass.js?v=128').then(({mount}) => {
+      import(kind === 'settings' ? './vendor/lore-glass/glass.js?v=136' : './vendor/spotlight/glass.js?v=128').then(({mount}) => {
         if (dialog.open && !cleanup) cleanup = mount(layer,kind)
       }).catch(() => {}) // Native blur still works if the bundle is unavailable.
   }
