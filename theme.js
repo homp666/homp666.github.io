@@ -36,6 +36,11 @@
   }, { passive: true });
 
   function init() {
+    const target = document.querySelector('main > [role="tabpanel"]:target');
+    if (target) {
+      document.getElementById("home").hidden = true;
+      target.hidden = false;
+    }
     const hasSettings = Boolean(document.querySelector('.settings'));
     const wallpaper = document.querySelector('.hero .wallpaper');
     function syncWallpaper() {
@@ -54,9 +59,8 @@
       dialog.innerHTML = `
       <form>
         <header>
-          <button type="button" class="close" aria-label="Cancel" data-ru-label="Отменить"><span aria-hidden="true"></span></button>
+          <button type="button" class="close" aria-label="Save and close" data-ru-label="Сохранить и закрыть"><span aria-hidden="true"></span></button>
           <h2 id="preferences-title" tabindex="-1" autofocus data-ru="Настройки">Settings</h2>
-          <button type="submit" data-ru="Готово">Done</button>
         </header>
         <div class="preference-row" role="group" aria-labelledby="option-1">
           <div class="option-name" id="option-1" data-ru="Язык">Language</div>
@@ -73,7 +77,7 @@
           </div>
         </div>
         <div class="preference-row" role="group" aria-labelledby="option-3">
-          <div class="option-name" id="option-3" data-ru="Новогодняя тема">New Year Theme</div>
+          <div class="option-name" id="option-3" data-ru="Снег">Snow</div>
           <div class="segments">
             <label><input type="radio" name="holiday" value="on"><span data-ru="Вкл">On</span></label>
             <label><input type="radio" name="holiday" value="off"><span data-ru="Выкл">Off</span></label>
@@ -88,15 +92,10 @@
         try { localStorage.setItem(key, JSON.stringify(saved)); } catch { /* Session only. */ }
         dialog.close();
       }
-      function cancel() {
-        apply(saved || initial);
-        if (!saved) { try { localStorage.setItem(key, JSON.stringify(initial)); } catch {} }
-        dialog.close();
-      }
       dialog.addEventListener('click', e => {
         if (e.target !== dialog || dialog.classList.contains('welcome')) return;
         const r = dialog.getBoundingClientRect();
-        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) cancel();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) finish();
       });
       form.addEventListener('submit', event => {
         event.preventDefault();
@@ -104,9 +103,9 @@
       });
       dialog.addEventListener('cancel', event => {
         event.preventDefault();
-        cancel();
+        finish();
       });
-      form.querySelector('.close')?.addEventListener('click', cancel);
+      form.querySelector('.close')?.addEventListener('click', finish);
       document.body.append(dialog);
       if (!saved) {
         const welcome = document.createElement('div');
@@ -135,15 +134,28 @@
 
     // English lives in the HTML. Only translate leaves, preserving links, icons and focus.
     const strings = [];
-    for (const el of document.querySelectorAll('[data-ru], [data-ru-label]')) {
-      if (el.hasAttribute('data-ru')) {
-        const attr = el.matches('meta') ? 'content' : null;
-        strings.push({ el, attr, en: attr ? el.getAttribute(attr) : el.textContent, ru: el.dataset.ru });
+    function register(root) {
+      const start = strings.length;
+      for (const el of root.querySelectorAll('[data-ru], [data-ru-label]')) {
+        if (el.hasAttribute('data-ru')) {
+          const attr = el.matches('meta') ? 'content' : null;
+          strings.push({ el, attr, en: attr ? el.getAttribute(attr) : el.textContent, ru: el.dataset.ru });
+        }
+        if (el.hasAttribute('data-ru-label')) {
+          strings.push({ el, attr: 'aria-label', en: el.getAttribute('aria-label'), ru: el.dataset.ruLabel });
+        }
       }
-      if (el.hasAttribute('data-ru-label')) {
-        strings.push({ el, attr: 'aria-label', en: el.getAttribute('aria-label'), ru: el.dataset.ruLabel });
+      return strings.slice(start);
+    }
+    function translate(entries, language) {
+      for (const entry of entries) {
+        if (entry.attr) entry.el.setAttribute(entry.attr, entry[language]);
+        else entry.el.textContent = entry[language];
       }
     }
+    document.querySelector('title').dataset.en = document.title;
+    register(document);
+    document.addEventListener('productready', e => translate(register(e.target), root.lang));
     let language;
     function apply(choice) {
       const changed = root.dataset.theme !== choice.theme;
@@ -151,10 +163,7 @@
       syncWallpaper();
       if (language !== choice.language) {
         language = choice.language;
-        for (const entry of strings) {
-          if (entry.attr) entry.el.setAttribute(entry.attr, entry[language]);
-          else entry.el.textContent = entry[language];
-        }
+        translate(strings, language);
         document.dispatchEvent(new Event('languagechange'));
       }
       if (form) {

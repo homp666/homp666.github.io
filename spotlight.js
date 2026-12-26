@@ -76,8 +76,10 @@ function execute(i) {
   panel.close()
   if (kind === 'theme' || kind === 'language') {
     document.dispatchEvent(new CustomEvent('preference', {detail:{[kind]: action}}))
-  } else if (kind === 'web' || action.endsWith('.html')) location.assign(action)
-  else if (document.getElementById('home')) location.hash = action
+  } else if (action === 'donate.html') window.open(action,'_blank','noopener,noreferrer')
+  else if (kind === 'web' || action === 'privacy.html') location.assign(action)
+  else if (document.getElementById('home')) document.dispatchEvent(new CustomEvent('navigate',{detail:action}))
+  else if (action.endsWith('.html')) location.assign(action)
   else location.assign('./#' + action)
 }
 function open() {
@@ -106,7 +108,10 @@ input.addEventListener('keydown',e => {
     e.preventDefault()
     select(active + (e.key === 'ArrowDown' ? 1 : -1))
   }
-  if (e.key === 'Enter') execute(active)
+  if (e.key === 'Enter') {
+    e.preventDefault()
+    execute(active)
+  }
 })
 trigger?.addEventListener('click',open)
 document.addEventListener('keydown',e => {

@@ -112,6 +112,7 @@ nav {
   .live-glass { display: none; }
   .liquid-tabs button[aria-selected=true] { outline: 2px solid currentColor; }
 }
+:root:not(.ready) main:has(> [role="tabpanel"]:target:not(#home)) > #home { display: none; }
 #home { position: relative; padding: 0; }
 .hero {
   position: relative;
@@ -208,20 +209,20 @@ nav {
   font-size: .855rem;
   white-space: nowrap;
 }
-/* The library's two masked strokes overlap on a long, shallow capsule.
-   Keep its refractive layer and light the curved ends independently. */
-.credits > .live-glass > span { display: none; }
-.credits > .live-glass {
-  box-shadow: 0 3px 10px #0307191a;
-}
+/* Keep the original refracted surface. Only the two ends catch light. */
+.credits > .live-glass { box-shadow: 0 4px 14px #03071924; }
 .credits > .live-glass::after {
   box-shadow: none;
-  background:
-    radial-gradient(ellipse 22% 6px at 17% 0%, #ffffff36, transparent),
-    radial-gradient(ellipse 18% 5px at 85% 100%, #d7edff25, transparent),
-    radial-gradient(ellipse 7px 75% at 0% 45%, #ffffff24, transparent),
-    radial-gradient(ellipse 8px 75% at 100% 58%, #e0f6ff26, transparent),
-    linear-gradient(170deg, #ffffff1c, #ffffff0a 55%, #bfdcff17);
+  background: linear-gradient(125deg, #ffffff0c, transparent 43%, #c4eaff06);
+}
+.credits > .live-glass > span {
+  opacity: .24 !important;
+  padding: 1px !important;
+}
+.credits > .live-glass > span:last-child { display: none; }
+.credits > .live-glass .glass__warp {
+  backdrop-filter: blur(3px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(3px) saturate(145%);
 }
 .credits small { font-size: inherit; }
 .credits :is(button,a) {
@@ -760,5 +761,3 @@ body:has(#home:not([hidden])) .winter-sky {
 @media (prefers-reduced-motion: reduce) {
   .hero .wallpaper { transform: none; }
 }
-:root:has(#home) { view-transition-name: none; }
-main:has(#home) { view-transition-name: content; }

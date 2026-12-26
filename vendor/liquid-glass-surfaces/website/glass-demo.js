@@ -50,7 +50,7 @@ export function mountDemo(stage, panels, show) {
   let tabs, layout, pending
   function activate(i) {
     selected = i
-    if (detail) location.assign(i ? './#' + routes[i] : './')
+    if (detail) location.replace(i ? './#' + routes[i] : './')
     else show(panels[i])
   }
 
@@ -102,16 +102,17 @@ export function mountDemo(stage, panels, show) {
       if (!detail) {
         el.setAttribute('aria-controls', panels[i].id)
         panels[i].setAttribute('aria-labelledby', el.id)
-      } else if (i === 1 && el.closest('.liquid-tabs')) {
+      }
+      if (i === 1 && el.closest('.liquid-tabs')) {
         // The engine only emits onSelect when the selected index changes.
         let down
-        el.onpointerdown = e => { down = e.clientX }
+        el.onpointerdown = e => { down = selected === 1 && (detail || document.body.classList.contains('store')) ? e.clientX : undefined }
         el.parentElement.onpointerup = e => {
           if (Math.abs(e.clientX - down) < 6) activate(1)
           down = undefined
         }
         el.parentElement.onpointercancel = () => { down = undefined }
-        el.onclick = e => { if (!e.detail) activate(1) }
+        el.onclick = e => { if (!e.detail && (detail || document.body.classList.contains('store'))) activate(1) }
       }
     })
   }
@@ -128,9 +129,10 @@ export function mountDemo(stage, panels, show) {
   document.documentElement.addEventListener('transitionend', e => {
     if (e.target === document.documentElement) refresh()
   })
-  return { refresh, select(i) {
+  return { refresh, select(i, notify = true) {
     if (selected === i) return
     tabs.select(i)
-    activate(i)
+    if (notify) activate(i)
+    else selected = i
   } }
 }

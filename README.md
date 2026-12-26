@@ -8,7 +8,7 @@ Serve the repository root over HTTP for a local preview. The [Apps catalog](http
 
 Settings save language, theme and seasonal effects on this device. Midnight is the default blue theme. Sapphire uses violet waves and lavender accents.
 
-New Year Theme uses [snow-fx](https://github.com/Alphaproject1998/snow-fx) under its [MIT license](./vendor/snow-fx/LICENSE).
+Snow uses [snow-fx](https://github.com/Alphaproject1998/snow-fx) under its [MIT license](./vendor/snow-fx/LICENSE).
 
 Navigation and filters use [Liquid Glass Surfaces](./vendor/liquid-glass-surfaces/README.md).
 
@@ -17,3 +17,5 @@ Press Ctrl+K or Cmd+K to search. The footer and Spotlight share [liquid-glass-re
 ```sh
 esbuild vendor/spotlight/mount.jsx --bundle --format=esm --minify --legal-comments=none --outfile=vendor/spotlight/glass.js
 ```
+
+Donation marks come from [TON media assets](https://www.ton.org/media) for Gram and [Cryptocurrency Icons](https://github.com/spothq/cryptocurrency-icons) for BNB and USDT.

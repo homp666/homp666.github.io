@@ -7,4 +7,7 @@ const corners = new ResizeObserver(entries => {
     target.style.clipPath = 'path("' + d + '")'
   }
 })
-document.querySelectorAll('[data-corner]').forEach(el => corners.observe(el))
+export function observeCorners(root) {
+  root.querySelectorAll('[data-corner]').forEach(el => corners.observe(el))
+}
+observeCorners(document)
