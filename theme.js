@@ -25,7 +25,11 @@
   let saved = read();
   const initial = saved || defaults;
   paint(initial);
-  const wallpaperURL = theme => theme === 'sapphire' ? './hompkit-sapphire.jpeg' : './hompkit-dark.jpeg';
+  const phone = matchMedia('(pointer: coarse) and (max-width: 1100px)');
+  function wallpaperURL(theme) {
+    if (phone.matches) return theme === 'sapphire' ? './hompkit-mobile-sapphire.jpg' : './hompkit-mobile-midnight.jpg';
+    return theme === 'sapphire' ? './hompkit-sapphire.jpeg' : './hompkit-dark.jpeg';
+  }
   if (document.querySelector('meta[property="og:site_name"]')) {
     const preload = document.createElement('link');
     preload.rel = 'preload';
@@ -109,6 +113,7 @@
       if (wallpaper.getAttribute('src') !== path) wallpaper.src = path;
     }
 
+    if (wallpaper) phone.addEventListener("change", syncWallpaper);
     const settings = hasSettings ? document.createElement('dialog') : null;
     let form;
     if (settings) {

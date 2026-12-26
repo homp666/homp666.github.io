@@ -390,6 +390,18 @@ html:has(#home:not([hidden])), body:has(#home:not([hidden])) {
   font: 500 .875rem/2rem var(--text);
   text-align: center;
 }
+@media (pointer: coarse) and (max-width: 1100px) {
+  :root[data-theme="sapphire"] {
+    --accent: #d0b6f5;
+    --on-accent: #261635;
+    --link: #dac3ff;
+  }
+  :root[data-theme="sapphire"] .details .apple-button {
+    --tint: var(--accent);
+    background: var(--tint);
+    color: var(--on-accent);
+  }
+}
 /* The whole rectangular card remains a touch target around the pill. */
 .details::after { content: ""; position: absolute; inset: -6px 0; border-radius: 1rem; }
 @media (hover: hover) { .details:hover .apple-button { background: #0071e3; } }
