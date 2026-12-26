@@ -18,6 +18,7 @@ body:has(.spotlight[open],.preferences[open]) .identity { opacity: .12; }
   pointer-events: none;
   border-radius: inherit;
 }
+.preferences:not(.welcome) { background: transparent; }
 .welcome .optics { display: none; }
 .optics::before {
   content: "";
@@ -61,7 +62,7 @@ body:has(.spotlight[open],.preferences[open]) .identity { opacity: .12; }
   #results { max-height: min(22rem, var(--visible-height, 100dvh) * .91 - 5rem); }
   .query { padding: .55rem .85rem; gap: .5rem; }
 }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+@media (prefers-reduced-transparency: reduce) and (pointer: coarse), (prefers-contrast: more), (forced-colors: active) {
   .optics { display: none; }
   .spotlight, .preferences:not(.welcome) { background: var(--surface); }
 }
