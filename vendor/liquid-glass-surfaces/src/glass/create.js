@@ -9,8 +9,8 @@ import { clamp } from './springs.js'
  */
 export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme = 'light',
   height = 64, tabWidth = 80, resolution = 2, frost = 1, label = 'Tabs', autoSelectSpeed = 1, contourOpacity = 0,
-  accentColor, drawIcon, onSelect } = {}) {
-  if (!host || !labels?.length || !backdrop?.element || typeof backdrop.render !== 'function')
+  accentColor, drawIcon, onSelect, createRenderer = createWebglRenderer } = {}) {
+  if (!host || !labels?.length || (createRenderer === createWebglRenderer && (!backdrop?.element || typeof backdrop.render !== 'function')))
     throw new TypeError('host, labels and a backdrop renderer are required')
   if (![height, tabWidth, resolution].every(n => Number.isFinite(n) && n > 0) || tabWidth < height)
     throw new RangeError('Dimensions and resolution must be positive; tabWidth must be at least height')
@@ -57,7 +57,7 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
     },
   })
   try {
-    renderer = createWebglRenderer(cfg, { wrap, buttons, resolution, contourOpacity, accentColor, drawIcon, onBackdropTheme(value) {
+    renderer = createRenderer(cfg, { wrap, buttons, resolution, contourOpacity, accentColor, drawIcon, onBackdropTheme(value) {
       if (theme !== 'auto') return
       engine.setTheme(value)
       if (!themeReady) engine.themeMix.snap(value === 'dark' ? 1 : 0)
@@ -70,14 +70,14 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
   let disposed = false, refreshFrame = 0
   function refresh() {
     if (disposed) return
-    renderer.layout(geometry, { refreshBackdrop: true })
+    renderer.layout?.(geometry, { refreshBackdrop: true })
     engine.env.onFrame(engine.frameState())
   }
   function scheduleRefresh() {
     cancelAnimationFrame(refreshFrame)
     refreshFrame = requestAnimationFrame(refresh)
   }
-  renderer.setBackdrop(backdrop)
+  renderer.setBackdrop?.(backdrop)
   engine.themeMix.snap(theme === 'dark' ? 1 : 0)
   try {
     engine.goTo(selected, { animate: false })
@@ -143,10 +143,12 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
     buttons[i].focus()
   })
   const observer = new ResizeObserver(scheduleRefresh)
-  observer.observe(wrap)
-  observer.observe(backdrop.element)
-  listen(window, 'resize', scheduleRefresh)
-  document.fonts.ready.then(() => { if (!disposed) scheduleRefresh() })
+  if (backdrop) {
+    observer.observe(wrap)
+    observer.observe(backdrop.element)
+    listen(window, 'resize', scheduleRefresh)
+    document.fonts.ready.then(() => { if (!disposed) scheduleRefresh() })
+  }
 
   return {
     select(index, { animate = true } = {}) {

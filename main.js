@@ -1,4 +1,5 @@
-import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=110'
+import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=112'
+import { renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=112'
 import './corners.js'
 import './winter.js?v=110'
 import './depth.js?v=110'
@@ -6,6 +7,7 @@ import './depth.js?v=110'
 
 const panels = [...document.querySelectorAll('main > [role="tabpanel"]')]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const compact = matchMedia('(pointer: coarse), (max-width: 760px)')
 let current = panels.find(panel => '#' + panel.id === location.hash) || panels[0]
 panels.forEach(panel => { panel.hidden = panel !== current })
 let transition, revision = 0
@@ -24,9 +26,9 @@ function show(panel) {
     history.replaceState(null, '', location.pathname + location.search + (panel.id === 'home' ? '' : '#' + panel.id))
     window.scrollTo({ top: positions.get(panel) || 0, behavior: 'instant' })
     document.dispatchEvent(new Event('screenchange'))
-    nav.refresh()
   }
-  if (document.startViewTransition && !reduced.matches) {
+  // Avoid full-page snapshot textures on touch devices.
+  if (document.startViewTransition && !reduced.matches && !compact.matches) {
     transition = document.startViewTransition(swap)
   } else {
     swap()
@@ -51,7 +53,7 @@ window.addEventListener('hashchange', followLink)
 followLink()
 
 
-import { createLiquidTabs } from './vendor/liquid-glass-surfaces/src/glass/index.js?v=110'
+import { createLiquidTabs } from './vendor/liquid-glass-surfaces/src/glass/index.js?v=112'
 const filters = document.querySelector('.filters')
 const buttons = [...filters.children]
 const lens = document.querySelector('.filter-lens')
@@ -75,7 +77,6 @@ function filterBy(index) {
   document.querySelectorAll('.release').forEach(row => {
     row.hidden = filter !== 'all' && row.dataset.section !== filter
   })
-  nav.refresh()
 }
 buttons.forEach((button, i) => button.onclick = () => filterBy(i))
 const symbols = [
@@ -95,7 +96,8 @@ function mountFilter() {
   const width = filters.clientWidth
   // Reuse the filter context across tab switches. Hidden panels report zero width.
   if (!width) return
-  const key = [width, document.documentElement.lang, reduced.matches].join()
+  const touch = compact.matches
+  const key = [width, document.documentElement.lang, reduced.matches, touch].join()
   if (key === filterSize) return
   filterSize = key
   filterTabs?.destroy()
@@ -109,23 +111,25 @@ function mountFilter() {
       host: lens, selected: activeFilter, theme: 'dark', label: filters.ariaLabel || filters.getAttribute('aria-label'),
       labels: buttons.map(() => ''), height, tabWidth: (width - height / 8) / buttons.length,
       frost: .65, resolution: Math.min(1.5, 2 / devicePixelRatio), accentColor: '#0AC4F4',
-      drawIcon(ctx, i, size) {
-        ctx.translate(0, 1)
-        ctx.scale(size / 24, size / 24)
-        ctx.lineWidth = 2.25
-        ctx.lineCap = ctx.lineJoin = 'round'
-        if (i === 1) ctx.fill(glyphs[i])
-        else ctx.stroke(glyphs[i])
-      },
-      backdrop: {element: lens, render(w,h) {
-        if (background.width === w && background.height === h) return background
-        background.width = w
-        background.height = h
-        const ctx = background.getContext('2d')
-        ctx.fillStyle = getComputedStyle(filters).backgroundColor
-        ctx.fillRect(0,0,w,h)
-        return background
-      }},
+      ...(touch ? {createRenderer: renderTabs, drawIcon: i => glyph(symbols[i])} : {
+        drawIcon(ctx, i, size) {
+          ctx.translate(0, 1)
+          ctx.scale(size / 24, size / 24)
+          ctx.lineWidth = 2.25
+          ctx.lineCap = ctx.lineJoin = 'round'
+          if (i === 1) ctx.fill(glyphs[i])
+          else ctx.stroke(glyphs[i])
+        },
+        backdrop: {element: lens, render(w,h) {
+          if (background.width === w && background.height === h) return background
+          background.width = w
+          background.height = h
+          const ctx = background.getContext('2d')
+          ctx.fillStyle = getComputedStyle(filters).backgroundColor
+          ctx.fillRect(0,0,w,h)
+          return background
+        }}
+      }),
       onSelect: filterBy
     })
     lens.querySelectorAll('button').forEach((el,i) => {
@@ -138,3 +142,4 @@ function mountFilter() {
 new ResizeObserver(() => requestAnimationFrame(mountFilter)).observe(filters)
 document.addEventListener('languagechange', mountFilter)
 reduced.addEventListener('change', mountFilter)
+compact.addEventListener('change', mountFilter)

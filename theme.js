@@ -30,8 +30,8 @@
     document.head.append(preload);
     if (!saved) root.classList.add('first-visit');
   }
-  document.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'touch' && e.target.closest('button, .apple-button, .segments label') &&
+  document.addEventListener('pointerup', e => {
+    if (e.pointerType === 'touch' && navigator.userActivation?.hasBeenActive && e.target.closest('button, .apple-button, .segments label, .liquid-tabs') &&
         !matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate?.(7);
   }, { passive: true });
 
