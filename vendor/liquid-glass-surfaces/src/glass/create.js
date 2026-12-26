@@ -1,5 +1,5 @@
 import { defaults } from './defaults.js'
-import { GlassEngine } from './motion.js'
+import { GlassEngine } from './motion.js?v=110'
 import { createWebglRenderer } from './renderer.js'
 import { clamp } from './springs.js'
 
@@ -43,10 +43,13 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
   })
   host.append(wrap)
   let renderer, themeReady = theme !== 'auto'
+  let lastIndex
   const engine = new GlassEngine(cfg, {
     tabCount: labels.length, barW, onSelect, autoSelectSpeed,
     onFrame(s) {
       renderer.frame(s)
+      if (s.index === lastIndex) return
+      lastIndex = s.index
       buttons.forEach((b, i) => {
         b.setAttribute('aria-selected', String(i === s.index))
         b.tabIndex = i === s.index ? 0 : -1

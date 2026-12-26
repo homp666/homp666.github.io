@@ -1,6 +1,6 @@
-import { createLiquidTabs } from '../src/glass/index.js'
+import { createLiquidTabs } from '../src/glass/index.js?v=110'
 import { iconPaths } from './icons.js'
-import { scene } from './page.js?v=102'
+import { scene } from './page.js?v=110'
 
 const routes = ['home', 'apps', 'updates', 'github']
 const captions = {
@@ -27,7 +27,8 @@ export function mountDemo(stage, panels, show) {
     const box = host.getBoundingClientRect()
     const height = Math.min(box.height, box.width / 4.125)
     const slot = (box.width - height / 8) / labels.length
-    const key = [lang, slot, height, calm.matches].join()
+    const sapphire = document.documentElement.dataset.theme === 'sapphire'
+    const key = [lang, slot, height, calm.matches, sapphire].join()
     if (layout === key || slot < 44) return
     layout = key
     tabs?.destroy()
@@ -40,7 +41,8 @@ export function mountDemo(stage, panels, show) {
       tabs = createLiquidTabs({
         host, labels: labels.map(() => ''), selected, backdrop, tabWidth: slot, height,
         label: host.closest('nav').getAttribute('aria-label'),
-        theme: 'auto', accentColor: '#0A84FF',
+        theme: 'auto', accentColor: sapphire ? '#C4B5FD' : '#5DB0FF',
+        resolution: Math.min(2, (matchMedia('(pointer: coarse)').matches || innerWidth <= 760 ? 1.75 : 2.25) / devicePixelRatio),
         onSelect: activate,
         drawIcon(ctx, index, iconSize) {
           // Draw captions inside the refracted texture with room for the lens magnification.
@@ -108,7 +110,7 @@ export function mountDemo(stage, panels, show) {
   document.addEventListener('load', e => { if (e.target instanceof HTMLImageElement) refresh() }, true)
   calm.addEventListener('change', init)
   document.addEventListener('languagechange', init)
-  document.addEventListener('themechange', refresh)
+  document.addEventListener('themechange', init)
   document.documentElement.addEventListener('transitionend', e => {
     if (e.target === document.documentElement) refresh()
   })

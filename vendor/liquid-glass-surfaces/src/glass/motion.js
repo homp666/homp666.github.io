@@ -134,7 +134,8 @@ export class GlassEngine {
     this._drag = { grabOffset: barX - center, lastX: barX, panel: this.barRaw.x }
     this.tracker.reset()
     this._press()
-    this.x.setParams(this.cfg.motion.position)
+    // Slight tracking lag while held. Release still snaps from the true finger target.
+    this.x.setParams({ ...this.cfg.motion.position, stiffness: 675 })
     this.vel.setParams(this.cfg.motion.velocity)
     this._wake()
   }

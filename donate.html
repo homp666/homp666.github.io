@@ -1,19 +1,22 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="midnight">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="homp666">
   <meta name="application-name" content="hompkit">
   <meta name="theme-color" content="#151d29">
-  <script src="./theme.js?v=102"></script>
+  <script src="./theme.js?v=110"></script>
   <meta name="description" data-ru="Поддержите hompkit — открытый проект homp666." content="Support hompkit, an open-source project by homp666.">
   <title data-ru="Поддержать проект — hompkit">Donate — hompkit</title>
-  <link rel="icon" href="./mark.svg?v=102" type="image/svg+xml">
-  <link rel="stylesheet" href="./typography.css?v=103">
-  <link rel="stylesheet" href="./pages.css?v=102">
-  <link rel="stylesheet" href="./fold.css?v=102">
-  <script src="./donate.js?v=102" defer></script>
+  <link rel="icon" href="./hompkit-icon.jpeg" type="image/jpeg">
+  <link rel="apple-touch-icon" href="./hompkit-icon.jpeg">
+  <script type="module" src="./spotlight.js?v=110"></script>
+  <link rel="stylesheet" href="./typography.css?v=110">
+  <link rel="stylesheet" href="./pages.css?v=110">
+  <link rel="stylesheet" href="./spotlight.css?v=110">
+  <link rel="stylesheet" href="./fold.css?v=110">
+  <script src="./donate.js?v=110" defer></script>
   <script defer src="./vendor/apple-buttons/apple-buttons.js"></script>
 </head>
 <body>
@@ -22,6 +25,41 @@
       <h1 data-ru="Поддержать hompkit">Support hompkit</h1>
       <p data-ru="Выберите сеть. Отсканируйте QR-код или скопируйте адрес.">Choose a network. Scan the QR code or copy the address.</p>
     </header>
+    <button class="cat" aria-label="Pet the cat three times" data-ru-label="Погладить кота три раза" type="button">
+      <svg viewBox="0 0 360 340" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <g stroke-width="3"><path d="M30 290q128 6 258 1m9 0 27-1M85 303l112 1"/></g>
+        <path d="M264 232c72-6 32-71 47-97s43-7 27 15c-14 18 33 102-71 110" fill="var(--surface)"/>
+        <path d="M311 135q9 10 27 15m-30 8 27 7m-26 10 27 7"/>
+        <path d="M68 184l39-35h141l38 34-108 25z" fill="var(--surface)"/>
+        <g class="ears" fill="var(--surface)">
+          <path d="M83 117Q76 31 94 41l54 38m53 1 55-39q15-8 12 78"/>
+          <path d="M96 92l-2-32 29 20m103 0 29-21-2 34" stroke-width="3"/>
+        </g>
+        <path d="M83 101C49 174 89 198 173 199s129-31 95-98Q245 68 180 69q-65-1-97 32" fill="var(--surface)"/>
+        <path d="M161 72l4 15m14-16v21m18-20-4 15M56 135l37 8m-40 9 39 1m166-10 39-8m-39 19 42-1"/>
+        <g class="eyes" fill="currentColor" stroke="none">
+          <ellipse cx="139" cy="124" rx="20" ry="21"/><ellipse cx="210" cy="124" rx="20" ry="21"/>
+          <g class="pupils" fill="var(--surface)"><ellipse cx="139" cy="124" rx="10" ry="14"/><ellipse cx="210" cy="124" rx="10" ry="14"/>
+            <g fill="currentColor"><circle cx="143" cy="119" r="3"/><circle cx="214" cy="119" r="3"/></g>
+          </g>
+        </g>
+        <g class="smile"><path d="M121 129q18-26 36 0m35 0q18-26 36 0" stroke-width="6"/>
+          <path d="M170 39C101 2 166-5 170 19c8-27 64-15 0 20Z" fill="var(--accent)" stroke="none"/>
+          <path d="M115 145l-5 8m16-8-5 8m113-8-5 8m16-8-5 8" stroke="var(--accent)"/>
+        </g>
+        <path d="M168 143q-3-5 6-5t7 5l-7 5Z" fill="currentColor"/>
+        <path d="M157 154q8 10 17-5 10 15 18 5" stroke-width="3"/>
+        <path d="M70 184l211-2-5 107-197 1Z" fill="var(--surface)"/>
+        <path d="M70 184l-32 41 47 1 8-41m187-3 25 41-39 1-10-41" fill="var(--surface)"/>
+        <g fill="currentColor"><path d="M98 191c-5-31 46-32 43-1s-42 24-43 1Zm115 0c-5-31 46-32 43-1s-42 24-43 1Z"/></g>
+        <path d="M111 210v-10m15 11v-12m100 11v-10m15 11v-12" stroke="var(--surface)" stroke-width="3"/>
+        <g transform="rotate(-5 178 247)" stroke-width="5">
+          <path d="M139 226q-13 43 7 31m-20-20 23-1m10 23 8-43m-6 31q26-34 19 1t11 7m11-20 17 26m1-27-21 25"/>
+        </g>
+        <path d="M84 239l11-12m-10 23 10-10m156 36 14-14m-3 16 4-4" stroke-width="2"/>
+        <path d="M36 73v30m-12-16 26 1m244-44v24m-11-12h22" stroke-width="3"/>
+      </svg>
+    </button>
     <ul class="wallets">
       <li>
         <img src="./qr-bsc.png" alt="QR · BSC · BEP20" width="144" height="144">
@@ -50,5 +88,6 @@
     </ul>
     <p class="status" role="status"></p>
   </main>
+  <script type="module" src="./cat.js?v=110"></script>
 </body>
 </html>

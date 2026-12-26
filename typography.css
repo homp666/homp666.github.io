@@ -15,6 +15,7 @@
   --tone: 260ms ease;
   --gutter: max(clamp(20px, 6vw, 96px), env(safe-area-inset-left), env(safe-area-inset-right));
   color-scheme: dark;
+  overflow-x: clip;
   background: var(--surface);
   color: var(--ink);
   font: 400 100%/1.5 var(--text);
@@ -23,17 +24,25 @@
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
-:root[data-theme="midnight"] {
-  --surface: #102023;
-  --ink: #f6f9fc;
-  --secondary: #d6e0e6;
-  --muted: #afbdc9;
-  --accent: #9be4c7;
-  --on-accent: #0c3027;
-  --link: #9be4c7;
+:root[data-theme="sapphire"] {
+  --surface: #100f1d;
+  --ink: #faf8ff;
+  --secondary: #e0ddef;
+  --muted: #bcb5d1;
+  --accent: #c4b5fd;
+  --on-accent: #21163b;
+  --link: #d0c4ff;
 }
-@media (pointer: fine) {
-  :root { scrollbar-gutter: stable; }
+:root.first-visit::before {
+  content: "Hello";
+  display: grid;
+  place-items: center;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: radial-gradient(ellipse at center, #202940, #0a0c15);
+  font: 650 clamp(5rem,14vw,8rem)/1 var(--display);
+  letter-spacing: -.055em;
 }
 :root.ready { transition: background-color var(--tone), color var(--tone); }
 * { box-sizing: border-box; }
@@ -96,8 +105,6 @@ p { text-wrap: pretty; }
   font-size: .9375rem;
   color: var(--secondary);
 }
-.current { color: var(--muted); font-size: .92em; }
-.current::before { content: ""; }
 .wallpaper {
   inset: 0;
   width: 100%;
@@ -246,28 +253,52 @@ dialog:not([open]), dialog:not([open])::backdrop { pointer-events: none; }
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-.preferences.welcome::backdrop { animation: dusk 1.55s ease both; }
+.preferences.welcome::backdrop { animation: dusk 2.5s ease both; }
 .preferences.welcome form { visibility: hidden; }
 .greeting {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  font: 650 clamp(4rem, 11vw, 6rem)/1 var(--display);
+  font: 650 clamp(5rem, 14vw, 8rem)/1 var(--display);
   letter-spacing: -.055em;
-  animation: hello 1.55s ease both;
+  animation: hello 2.5s ease both;
 }
 @keyframes dusk {
-  0% { background: transparent; }
+  0% { background: #101423; }
   50%, 80% { background: #02050ae0; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   100% { background: #02050a80; }
 }
 @keyframes hello {
-  0%, 10% { opacity: 0; transform: translateY(10px); }
+  0% { opacity: .9; transform: scale(.96); }
   35%, 72% { opacity: 1; transform: none; }
   100% { opacity: 0; transform: translateY(-9px); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .preferences[open]:not(.welcome) form { animation: reveal-form .24s var(--spring); }
-  @keyframes reveal-form { from { opacity: 0; transform: translateY(6px); } }
+  .preferences[open]:not(.welcome) form { animation: reveal-form .32s var(--spring); }
+  @keyframes reveal-form { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+}
+
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root),
+::view-transition-old(content), ::view-transition-new(content) { animation-duration: 185ms; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+  .preferences.welcome::backdrop, .greeting { animation: none; }
+}
+html { overflow-y: auto; }
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-button { width: 0; height: 0; display: none; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    border-radius: 20px;
+    border: 2px solid transparent;
+    background: #ffffff48;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background-color: #ffffff75; }
+}
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: #ffffff48 transparent; }
 }

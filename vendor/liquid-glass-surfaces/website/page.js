@@ -29,12 +29,7 @@ export function scene(element) {
       context.clip()
       context.drawImage(art,x+(box.width-dw)/2,y+(box.height-dh)/2,dw,dh)
       if (art.classList.contains('wallpaper')) {
-        const mask = context.createLinearGradient(0,y,0,y+box.height)
-        const rgb = document.documentElement.dataset.theme === 'midnight' ? '16,32,35' : '21,29,41'
-        for (const [position,alpha] of [[.45,0],[.6,.067],[.78,.467],[.93,.867],[1,1]]) {
-          mask.addColorStop(position, 'rgba(' + rgb + ',' + alpha + ')')
-        }
-        context.fillStyle = mask
+        context.fillStyle = 'rgba(4, 6, 18, .16)'
         context.fillRect(x,y,box.width,box.height)
       }
       context.restore()

@@ -6,8 +6,14 @@ Apps for Windows and Android TV. Created by [homp666](https://github.com/homp666
 
 Serve the repository root over HTTP for a local preview. The [Apps catalog](https://homp666.github.io/#apps) links to individual pages for [HompCord](https://homp666.github.io/hompcord.html) and Flow TV Launcher.
 
-Settings save language, theme and seasonal effects on this device. Dark is the default. Midnight uses a green wallpaper and mint accents.
+Settings save language, theme and seasonal effects on this device. Midnight is the default blue theme. Sapphire uses violet waves and lavender accents.
 
 New Year Theme uses [snow-fx](https://github.com/Alphaproject1998/snow-fx) under its [MIT license](./vendor/snow-fx/LICENSE).
 
 Navigation and filters use [Liquid Glass Surfaces](./vendor/liquid-glass-surfaces/README.md).
+
+Press Ctrl+K or Cmd+K to search. Spotlight loads [liquid-glass-react](https://github.com/rdev/liquid-glass-react) only when opened. The browser bundle is built from `vendor/spotlight/mount.jsx` with liquid-glass-react 1.1.1, React and React DOM 19.3.1. See [licenses](./vendor/spotlight/LICENSES.txt).
+
+```sh
+esbuild vendor/spotlight/mount.jsx --bundle --format=esm --minify --outfile=vendor/spotlight/glass.js
+```

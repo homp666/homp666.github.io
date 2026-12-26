@@ -2,32 +2,45 @@
 (() => {
   const root = document.documentElement;
   const key = 'hompkit-preferences';
-  const defaults = { language: 'en', theme: 'dark', holiday: 'on' };
+  const defaults = { language: 'en', theme: 'midnight', holiday: 'on' };
   function read() {
     try {
       const value = JSON.parse(localStorage.getItem(key) ?? localStorage.getItem('littlekit-preferences'));
       if (!['en','ru'].includes(value?.language)) return;
       const holiday = value.holiday === 'off' ? 'off' : 'on';
-      const theme = value.theme === 'midnight' ? 'midnight' : 'dark';
+      const theme = value.theme === 'sapphire' ? 'sapphire' : 'midnight';
       return { language: value.language, theme, holiday };
     } catch { /* Storage may be disabled. */ }
   }
   function paint({language, theme, holiday}) {
     root.lang = language;
     root.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151d29' : '#102023';
+    document.querySelector('meta[name="theme-color"]').content = theme === 'midnight' ? '#151d29' : '#100f1d';
     root.dataset.holiday = holiday;
   }
   let saved = read();
   const initial = saved || defaults;
   paint(initial);
+  const wallpaperURL = theme => theme === 'sapphire' ? './hompkit-sapphire.jpeg' : './hompkit-dark.jpeg';
+  if (document.querySelector('meta[property="og:site_name"]')) {
+    const preload = document.createElement('link');
+    preload.rel = 'preload';
+    preload.as = 'image';
+    preload.href = wallpaperURL(initial.theme);
+    document.head.append(preload);
+    if (!saved) root.classList.add('first-visit');
+  }
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch' && e.target.closest('button, .apple-button, .segments label') &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate?.(7);
+  }, { passive: true });
 
   function init() {
     const hasSettings = Boolean(document.querySelector('.settings'));
     const wallpaper = document.querySelector('.hero .wallpaper');
     function syncWallpaper() {
       if (!wallpaper) return;
-      const path = './hompkit-' + root.dataset.theme + '.jpeg';
+      const path = wallpaperURL(root.dataset.theme);
       if (wallpaper.getAttribute('src') !== path) wallpaper.src = path;
     }
 
@@ -56,7 +69,7 @@
           <div class="option-name" id="option-2" data-ru="Тема">Theme</div>
           <div class="segments">
             <label><input type="radio" name="theme" value="midnight"><span>Midnight</span></label>
-            <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+            <label><input type="radio" name="theme" value="sapphire"><span>Sapphire</span></label>
           </div>
         </div>
         <div class="preference-row" role="group" aria-labelledby="option-3">
@@ -80,6 +93,11 @@
         if (!saved) { try { localStorage.setItem(key, JSON.stringify(initial)); } catch {} }
         dialog.close();
       }
+      dialog.addEventListener('click', e => {
+        if (e.target !== dialog || dialog.classList.contains('welcome')) return;
+        const r = dialog.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) cancel();
+      });
       form.addEventListener('submit', event => {
         event.preventDefault();
         finish();
@@ -103,15 +121,15 @@
           if (dialog.open) form.querySelector('h2').focus({preventScroll:true});
         };
         dialog.addEventListener('close', reveal, {once:true});
-        window.addEventListener('load', () => requestAnimationFrame(() => {
-          if (dialog.open || saved) return;
+        {
+          root.classList.remove('first-visit');
           dialog.showModal();
-          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return reveal();
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) queueMicrotask(reveal);
           form.inert = true;
           welcome.addEventListener('animationend', reveal, {once:true});
           welcome.onclick = reveal;
           setTimeout(() => { if (welcome.isConnected) reveal(); }, 3400);
-        }), {once:true});
+        }
       }
     }
 
@@ -142,9 +160,7 @@
       if (form) {
         for (const name of Object.keys(defaults)) form.elements[name].value = choice[name];
       }
-      document.querySelectorAll('.current').forEach(el => {
-        el.textContent = choice.theme === 'dark' ? 'Dark' : 'Midnight';
-      });
+
       if (changed) document.dispatchEvent(new Event('themechange'));
     }
     if (settings) {
@@ -160,6 +176,15 @@
       settings?.close();
       saved = next;
       apply(saved);
+    });
+    document.addEventListener('preference', event => {
+      const {theme, language} = event.detail;
+      const next = {...(saved || initial)};
+      if (['midnight','sapphire'].includes(theme)) next.theme = theme;
+      if (['ru','en'].includes(language)) next.language = language;
+      apply(next);
+      saved = next;
+      try { localStorage.setItem(key, JSON.stringify(next)); } catch {}
     });
     apply(initial);
 

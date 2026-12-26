@@ -1,24 +1,36 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="midnight">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" data-ru="Приложения с открытым исходным кодом." content="Apps with source code.">
+  <meta name="description" data-ru="Приложения и утилиты с открытым исходным кодом." content="Open-source apps &amp; utilities.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="hompkit">
   <meta property="og:title" content="hompkit">
-  <meta property="og:description" data-ru="Приложения с открытым исходным кодом." content="Apps with source code.">
+  <meta property="og:description" data-ru="Приложения и утилиты с открытым исходным кодом." content="Open-source apps &amp; utilities.">
+  <meta property="og:url" content="https://homp666.github.io/">
+  <meta property="og:image" content="https://homp666.github.io/hompkit-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="hompkit on an unfolding phone against Sapphire waves">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="hompkit">
+  <meta name="twitter:description" content="Open-source apps &amp; utilities.">
+  <meta name="twitter:image" content="https://homp666.github.io/hompkit-preview.jpg">
   <meta name="author" content="homp666">
   <meta name="application-name" content="hompkit">
   <meta name="theme-color" content="#151d29">
-  <script src="./theme.js?v=102"></script>
-  <title data-ru="hompkit — Приложения с открытым исходным кодом">hompkit — Apps with source code</title>
-  <link rel="icon" href="./mark.svg?v=102" type="image/svg+xml">
+  <script src="./theme.js?v=110"></script>
+  <title data-ru="hompkit — Приложения и утилиты с открытым исходным кодом">hompkit — Open-source apps &amp; utilities</title>
+  <link rel="icon" href="./hompkit-icon.jpeg" type="image/jpeg">
+  <link rel="apple-touch-icon" href="./hompkit-icon.jpeg">
+  <script type="module" src="./spotlight.js?v=110"></script>
   <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
-  <link rel="stylesheet" href="./typography.css?v=105">
-  <link rel="stylesheet" href="./style.css?v=105">
-  <link rel="stylesheet" href="./fold.css?v=102">
-  <script type="module" src="./main.js?v=105"></script>
+  <link rel="stylesheet" href="./typography.css?v=110">
+  <link rel="stylesheet" href="./style.css?v=110">
+  <link rel="stylesheet" href="./spotlight.css?v=110">
+  <link rel="stylesheet" href="./fold.css?v=110">
+  <script type="module" src="./main.js?v=110"></script>
   <script defer src="./vendor/apple-buttons/apple-buttons.js"></script>
 </head>
 <body id="top">
@@ -33,24 +45,25 @@
       <div class="hero">
         <header class="identity">
           <h1>hompkit</h1>
-          <p data-ru="Приложения с открытым исходным кодом.">Apps with source code.</p>
+          <p data-ru="Приложения и утилиты с открытым исходным кодом.">Open-source apps &amp; utilities.</p>
           <div class="hero-actions">
             <button type="button" class="apple-button" aria-controls="apps" data-ru="Приложения">Explore apps</button>
             <button type="button" class="apple-button secondary" aria-controls="updates"><span data-ru="Что нового">What’s new</span></button>
           </div>
         </header>
-        <div class="garland" aria-hidden="true"></div>
         <img class="wallpaper" alt="" fetchpriority="high">
       </div>
 
       <footer class="credits">
-        <small class="byline">© 2026 homp666</small>
-        <div class="footer-links">
-          <a href="./privacy.html" target="_blank" rel="noopener noreferrer" data-ru="Конфиденциальность">Privacy Policy</a>
-          <a href="./donate.html" target="_blank" rel="noopener noreferrer" data-ru="Поддержать">Donate</a>
-        </div>
-        <button type="button" class="settings" aria-haspopup="dialog" aria-controls="preferences">
-          <span data-ru="Настройки">Settings</span><span class="current"></span>
+        <small>© 2026 homp666</small>
+        <a href="./privacy.html" data-ru="Конфиденциальность" data-ru-label="Конфиденциальность" aria-label="Privacy Policy">Privacy Policy</a>
+        <a href="./donate.html" data-ru="Поддержать">Donate</a>
+        <button class="settings" aria-haspopup="dialog" aria-controls="preferences" aria-label="Settings" data-ru-label="Настройки">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
+          <span data-ru="Настройки">Settings</span>
+        </button>
+        <button class="search-open" aria-haspopup="dialog" aria-label="Search" data-ru-label="Поиск" aria-keyshortcuts="Control+k Meta+k">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>Ctrl K</kbd>
         </button>
       </footer>
     </div>
@@ -61,8 +74,9 @@
         </header>
         <div class="apps-list">
           <article class="product-card" data-app="discord">
+            <img class="app-preview" loading="lazy" decoding="async" src="./hompcord-chat.png" width="1280" height="800" alt="">
             <div class="icon-shadow">
-              <div class="product-icon" data-corner=".235"><img src="./discord.png" width="1024" height="1024" alt=""></div>
+              <div class="product-icon" data-corner=".235"><img loading="lazy" src="./discord.png" width="1024" height="1024" alt=""></div>
             </div>
             <div class="product-summary">
               <h3>HompCord</h3>
@@ -71,8 +85,9 @@
             <a class="details" href="./hompcord.html" data-ru-label="Открыть HompCord" aria-label="View HompCord"><span class="apple-button small tinted" data-ru="Смотреть">View</span></a>
           </article>
           <article class="product-card" data-app="flowtv">
+            <img class="app-preview" loading="lazy" decoding="async" src="./flowtv-home.png" width="1920" height="1080" alt="">
             <div class="icon-shadow">
-              <div class="product-icon" data-corner=".235"><img class="flow-icon" src="./flow444.jpeg" width="1024" height="1024" alt=""></div>
+              <div class="product-icon" data-corner=".235"><img loading="lazy" class="flow-icon" src="./flow444.jpeg" width="1024" height="1024" alt=""></div>
             </div>
             <div class="product-summary">
               <h3>Flow TV Launcher</h3>
@@ -105,7 +120,7 @@
           <article class="release" data-section="site">
             <div class="release-meta"><span data-ru="Сайт">Website</span><time datetime="2026-12-23" data-ru="23 декабря 2026">December 23, 2026</time></div>
             <h3 data-ru="Midnight и новая навигация">Midnight and responsive navigation</h3>
-            <p data-ru="В настройках главной страницы можно выбрать зелёные волны Midnight или синие Dark. Размер панели зависит от ширины экрана.">Choose green waves in Midnight or blue waves in Dark from Home settings. The tab bar adapts to your screen.</p>
+            <p data-ru="Выберите синие волны Midnight или фиолетовые переливы Sapphire в настройках.">Choose the blue waves of Midnight or the violet ribbons of Sapphire in Settings.</p>
           </article>
           <article class="release" data-section="apps">
             <div class="release-meta">
@@ -168,7 +183,7 @@
       <div class="profile">
         <div class="profile-info">
           <h2>@homp666</h2>
-          <p lang="en">Building web apps, AI tools &amp; experiments. Vibecoding with AI &amp; Python/JS. 🍓</p>
+          <p lang="en">Building web apps, AI tools &amp; experiments. Vibecoding with AI &amp; Python/JS.</p>
           <div class="profile-links">
             <a class="apple-button" href="https://github.com/homp666" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 15 15" aria-hidden="true"><path d="M7.49933 0.25C3.49635 0.25 0.25 3.49593 0.25 7.50024C0.25 10.703 2.32715 13.4206 5.2081 14.3797C5.57084 14.446 5.70302 14.2222 5.70302 14.0299C5.70302 13.8576 5.69679 13.4019 5.69323 12.797C3.67661 13.235 3.25112 11.825 3.25112 11.825C2.92132 10.9874 2.44599 10.7644 2.44599 10.7644C1.78773 10.3149 2.49584 10.3238 2.49584 10.3238C3.22353 10.375 3.60629 11.0711 3.60629 11.0711C4.25298 12.1788 5.30335 11.8588 5.71638 11.6732C5.78225 11.205 5.96962 10.8854 6.17658 10.7043C4.56675 10.5209 2.87415 9.89918 2.87415 7.12104C2.87415 6.32925 3.15677 5.68257 3.62053 5.17563C3.54576 4.99226 3.29697 4.25521 3.69174 3.25691C3.69174 3.25691 4.30015 3.06196 5.68522 3.99973C6.26337 3.83906 6.8838 3.75895 7.50022 3.75583C8.1162 3.75895 8.73619 3.83906 9.31523 3.99973C10.6994 3.06196 11.3069 3.25691 11.3069 3.25691C11.7026 4.25521 11.4538 4.99226 11.3795 5.17563C11.8441 5.68257 12.1245 6.32925 12.1245 7.12104C12.1245 9.9063 10.4292 10.5192 8.81452 10.6985C9.07444 10.9224 9.30633 11.3648 9.30633 12.0413C9.30633 13.0102 9.29742 13.7922 9.29742 14.0299C9.29742 14.2239 9.42828 14.4496 9.79591 14.3788C12.6746 13.4179 14.75 10.7025 14.75 7.50024C14.75 3.49593 11.5036 0.25 7.49933 0.25Z"/></svg>

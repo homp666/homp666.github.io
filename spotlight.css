@@ -1,0 +1,48 @@
+.spotlight {
+  width: min(36rem,100vw - 1.75rem);
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  -webkit-backdrop-filter: blur(15px) saturate(1.35);
+  backdrop-filter: blur(15px) saturate(1.35);
+  border-radius: 26px;
+  box-shadow: 0 24px 80px #02030b69, inset 0 0 0 1px #ffffff42;
+  color: var(--ink);
+  overflow: hidden;
+}
+.spotlight::backdrop { background: #02051558; }
+/* WebKit may not sample the page through a modal in the top layer. */
+body:has(.spotlight[open]) .identity { filter: blur(6px); }
+@supports (-webkit-backdrop-filter: blur(1px)) {
+  .spotlight { --glass-opacity: 87%; }
+}
+.optics { position: absolute; inset: 0; pointer-events: none; }
+.commands {
+  position: relative;
+  background: color-mix(in srgb, var(--surface) var(--glass-opacity,72%), transparent);
+}
+.optics .glass { vertical-align: top; }
+.query { display: flex; align-items: center; gap: .8rem; padding: .65rem 1.25rem; border-bottom: 1px solid #ffffff1f; }
+.query svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.query input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; outline: none; color: white; font: 500 clamp(1rem, 3.7vw, 1.27rem)/1.2 var(--text); }
+.query input::placeholder { color: #e1e3f5bf; }
+.query button { color: var(--secondary); font: 500 .82rem var(--text); padding: .45rem; border-radius: .55rem; background: #ffffff16; }
+#results { list-style: none; margin: 0; padding: .5rem; max-height: min(21rem, 50dvh); overflow: auto; overscroll-behavior: contain; }
+#results:empty { display: none; }
+#results li { display: flex; align-items: center; justify-content: space-between; gap: .65rem; min-height: 46px; padding: .45rem .85rem; border-radius: 14px; font-size: .97rem; font-weight: 550; cursor: pointer; }
+#results small { opacity: .8; font-size: .8rem; font-weight: 400; }
+#results li[aria-selected=true] { color: var(--on-accent); background: var(--accent); }
+.commands p { padding: 1.5rem; text-align: center; }
+.motion-opt { margin: 1rem auto 0; display: block; min-height: 44px; }
+@media (pointer: coarse) {
+  .spotlight { bottom: 15dvh; }
+  #results { max-height: min(18rem, 38dvh); }
+  .query { padding: .55rem .85rem; gap: .5rem; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .spotlight, .spotlight::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .commands { background: var(--surface); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spotlight[open] .commands { animation: reveal-form .22s ease-out; }
+}

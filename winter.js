@@ -7,7 +7,7 @@ holder.setAttribute('aria-hidden', 'true')
 document.body.append(holder)
 let loading, small
 function sync() {
-  holder.hidden = root.dataset.holiday !== 'on' || reduced.matches
+  holder.hidden = root.dataset.holiday !== 'on' || reduced.matches || document.hidden || !document.querySelector('#home:not([hidden])')
   if (holder.hidden) {
     if (window.Snow?.running) window.Snow.destroy()
     return
@@ -20,14 +20,14 @@ function sync() {
   if (!window.Snow.running || small !== mobile) {
     small = mobile
     window.Snow.start({
-      bounds: holder, behindContent: false, zIndex: 0, maxDpr: mobile ? 1 : 1.5, targetFps: mobile ? 30 : 50,
-      maxFlakes: mobile ? 90 : 330, intensity: .86,
+      bounds: holder, behindContent: false, zIndex: 0, maxDpr: mobile ? 1 : 1.5, targetFps: mobile ? 24 : 40,
+      maxFlakes: mobile ? 46 : 195, intensity: .86,
       speed: [26, 94], wind: -9, sway: {amount: [6, 26], speed: [.3, 1.1]},
       gusts: {strength: 32, interval: [5, 14]}, mouseWind: {enabled: false},
       opacity: [.45, .94], colour: '#f4faff',
       kinds: [
-        {type: 'dot', weight: 9, size: [2.5, 7], soft: .32},
-        {type: 'dot', weight: 1, size: [7, 14], speed: [72, 125], opacity: [.32, .68], soft: .08}
+        {type: 'dot', weight: 9, size: [1.5, 4], soft: .32},
+        {type: 'dot', weight: 1, size: [4, 7], speed: [72, 125], opacity: [.32, .68], soft: .08}
       ]
     })
   }
@@ -36,42 +36,5 @@ new MutationObserver(sync).observe(root, {attributes:true, attributeFilter:['dat
 reduced.addEventListener('change', sync)
 window.addEventListener('resize', sync, {passive:true})
 sync()
-
-// Hang each bulb on the same parabola as its wire. Leave room for the floating tabs.
-const strand = document.querySelector('.garland')
-if (strand) {
-  const palette = ['#ffe2a1', '#ff8279', '#a5eaff', '#ffdc91', '#82f1ce']
-  function drawLights() {
-    const width = strand.clientWidth
-    if (!width) return
-    const height = strand.clientHeight
-    const middle = document.querySelector('nav').getBoundingClientRect().top > innerHeight / 2
-    const length = middle ? width / 2 : (width - document.querySelector('.glass-mount').offsetWidth) / 2 - 14
-    if (length < 65) { strand.replaceChildren(); return }
-    let wire = '', bulbs = ''
-    const spans = Math.max(1, Math.round(length / 340))
-    const span = length / spans
-    const count = Math.max(3, Math.round(span / 38))
-    for (const side of [0, width - length]) {
-      for (let i = 0; i < spans; i++) {
-        const x = side + span * i
-        const dip = Math.min(height - 28, span * .19)
-        wire += 'M' + x + ' -3 q' + span / 2 + ' ' + 2 * dip + ' ' + span + ' 0 '
-        for (let j = 0; j < count; j++) {
-          const t = (j + .5) / count
-          const px = x + t * span
-          const py = 4 * dip * t * (1 - t) - 3
-          const n = i * count + j + (side ? 2 : 0)
-          bulbs += '<g transform="translate(' + px + ' ' + py + ') rotate(' + (Math.sin(n * 7) * 12) + ')">' +
-            '<path d="M-2 -1h4v6h-4z" fill="#263332"/>' +
-            '<ellipse cx="0" cy="9" rx="3.2" ry="5.8" fill="currentColor" style="color:' + palette[n % palette.length] + ';animation-delay:-' + n * .73 + 's"/>' +
-            '<ellipse cy="8" rx="1.4" ry="3.6" fill="#fff" opacity=".8"/></g>'
-        }
-      }
-    }
-    strand.innerHTML = '<svg width="100%" height="100%"><path d="' + wire + '" fill="none" stroke="#132021" stroke-width="1.8"/>' + bulbs + '</svg>'
-  }
-  const lights = new ResizeObserver(() => requestAnimationFrame(drawLights))
-  lights.observe(strand)
-  lights.observe(document.querySelector('.glass-mount'))
-}
+document.addEventListener('visibilitychange', sync)
+document.addEventListener('screenchange', sync)

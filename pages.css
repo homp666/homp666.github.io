@@ -61,3 +61,26 @@ body:has(.donate) {
 .status { text-align: center; min-height: 1.6em; font-size: .9rem; }
 main { padding-block: clamp(26px, 5svh, 54px); }
 .privacy a { text-decoration: underline; text-underline-offset: .16em; }
+
+.donate { max-width: 68rem; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 clamp(2rem,6vw,6rem); align-items: center; }
+.donate header { grid-column: 1; align-self: end; text-align: left; }
+.donate header p { margin-inline: 0; }
+.cat { grid-column: 1; align-self: start; width: 100%; max-width: 24rem; color: var(--ink); margin-top: 1.4rem; }
+.cat svg { display: block; width: 100%; }
+.cat .smile, .cat.happy .eyes { display: none; }
+.cat.happy .smile { display: block; }
+.wallets { grid-area: 1 / 2 / 3; margin: 0; }
+.wallets li { padding-block: 1.25rem; }
+.wallets img { width: clamp(140px,12vw,164px); }
+.status { grid-column: 2; }
+@media (max-width: 860px), (horizontal-viewport-segments: 2) {
+  .donate { display: block; max-width: 35rem; }
+  .donate header { text-align: center; }
+  .donate header p { margin-inline: auto; }
+  .cat { display: block; width: 8rem; margin: 1rem auto 0; }
+  .wallets img { width: clamp(108px,31vw,144px); }
+}
+@media (max-width: 365px), (horizontal-viewport-segments: 2) {
+  .wallets li { grid-template-columns: minmax(0,1fr); justify-items: center; text-align: center; }
+  .wallets img { width: 152px; }
+}
