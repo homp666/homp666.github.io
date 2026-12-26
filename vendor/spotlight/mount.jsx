@@ -11,8 +11,8 @@ export function mount(host) {
     const height = host.clientHeight
     root.render(<LiquidGlass key={width + '/' + height}
       style={{position:'absolute', top:'50%', left:'50%', width, height}}
-      cornerRadius={26} displacementScale={42} blurAmount={.42}
-      elasticity={0} saturation={148} aberrationIntensity={1.4}
+      cornerRadius={26} displacementScale={70} blurAmount={.09}
+      elasticity={0} saturation={148} aberrationIntensity={2}
       padding="0" mouseContainer={{ current: panel }}>
       <div style={{width, height}}/>
     </LiquidGlass>)

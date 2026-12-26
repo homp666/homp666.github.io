@@ -90,8 +90,8 @@ function open() {
   panel.showModal()
   render()
   input.focus({preventScroll:true})
-  if (!matchMedia('(prefers-reduced-transparency: reduce)').matches)
-    import('./vendor/spotlight/glass.js').then(({mount}) => {
+  if (!matchMedia('(prefers-contrast: more), (forced-colors: active)').matches)
+    import('./vendor/spotlight/glass.js?v=111').then(({mount}) => {
       if (panel.open && !cleanup) cleanup = mount(panel.querySelector('.optics'))
     }).catch(() => {}) // CSS glass remains available offline.
 }

@@ -3,35 +3,48 @@
   max-width: none;
   max-height: none;
   background: transparent;
-  -webkit-backdrop-filter: blur(15px) saturate(1.35);
-  backdrop-filter: blur(15px) saturate(1.35);
   border-radius: 26px;
-  box-shadow: 0 24px 80px #02030b69, inset 0 0 0 1px #ffffff42;
-  color: var(--ink);
+  box-shadow: 0 20px 64px #02030b5c, 0 3px 12px #02030b29;
+  color: white;
   overflow: hidden;
+  --tint-opacity: 26%;
 }
-.spotlight::backdrop { background: #02051558; }
-/* WebKit may not sample the page through a modal in the top layer. */
-body:has(.spotlight[open]) .identity { filter: blur(6px); }
-@supports (-webkit-backdrop-filter: blur(1px)) {
-  .spotlight { --glass-opacity: 87%; }
+.spotlight::backdrop { background: #04051842; }
+/* Dim the lettering, leaving the wallpaper sharp for the refraction map. */
+body:has(.spotlight[open]) .identity { opacity: .18; filter: blur(6px); }
+.optics, .spotlight::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
 }
-.optics { position: absolute; inset: 0; pointer-events: none; }
-.commands {
-  position: relative;
-  background: color-mix(in srgb, var(--surface) var(--glass-opacity,72%), transparent);
+.spotlight::after {
+  content: "";
+  box-shadow: inset 0 1px 1px #ffffff52, inset 0 -1px 1px #ffffff24, inset 0 0 0 1px #ffffff1a;
+}
+/* An ancestor backdrop-filter would isolate the React lens from the page. */
+.optics:not(:has(.glass__warp)) {
+  -webkit-backdrop-filter: blur(12px) saturate(1.45);
+  backdrop-filter: blur(12px) saturate(1.45);
 }
 .optics .glass { vertical-align: top; }
+.optics .glass__warp { -webkit-backdrop-filter: blur(7px) saturate(1.48); }
+.commands {
+  position: relative;
+  background: linear-gradient(135deg, #ffffff1c, #ffffff06 48%, #ffffff10),
+              color-mix(in srgb, var(--surface) var(--tint-opacity), transparent);
+  text-shadow: 0 1px 3px #02031870;
+}
 .query { display: flex; align-items: center; gap: .8rem; padding: .65rem 1.25rem; border-bottom: 1px solid #ffffff1f; }
 .query svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .query input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; outline: none; color: white; font: 500 clamp(1rem, 3.7vw, 1.27rem)/1.2 var(--text); }
-.query input::placeholder { color: #e1e3f5bf; }
-.query button { color: var(--secondary); font: 500 .82rem var(--text); padding: .45rem; border-radius: .55rem; background: #ffffff16; }
+.query input::placeholder { color: #f4f4ffdc; }
+.query button { color: white; font: 500 .82rem var(--text); padding: .45rem; border-radius: .55rem; background: #ffffff16; }
 #results { list-style: none; margin: 0; padding: .5rem; max-height: min(21rem, 50dvh); overflow: auto; overscroll-behavior: contain; }
 #results:empty { display: none; }
 #results li { display: flex; align-items: center; justify-content: space-between; gap: .65rem; min-height: 46px; padding: .45rem .85rem; border-radius: 14px; font-size: .97rem; font-weight: 550; cursor: pointer; }
-#results small { opacity: .8; font-size: .8rem; font-weight: 400; }
-#results li[aria-selected=true] { color: var(--on-accent); background: var(--accent); }
+#results small { opacity: .9; font-size: .8rem; font-weight: 400; }
+#results li[aria-selected=true] { background: color-mix(in srgb, var(--accent) 28%, #ffffff0a); box-shadow: inset 0 1px 0 #ffffff2b; }
 .commands p { padding: 1.5rem; text-align: center; }
 .motion-opt { margin: 1rem auto 0; display: block; min-height: 44px; }
 @media (pointer: coarse) {
@@ -39,9 +52,12 @@ body:has(.spotlight[open]) .identity { filter: blur(6px); }
   #results { max-height: min(18rem, 38dvh); }
   .query { padding: .55rem .85rem; gap: .5rem; }
 }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .spotlight, .spotlight::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (prefers-reduced-transparency: reduce) {
+  .spotlight { --tint-opacity: 46%; }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
   .commands { background: var(--surface); }
+  #results li[aria-selected=true] { background: Highlight; color: HighlightText; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .spotlight[open] .commands { animation: reveal-form .22s ease-out; }
