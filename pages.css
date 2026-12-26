@@ -42,22 +42,53 @@ body:has(.donate) {
   min-height: 100svh;
   min-height: 100dvh;
 }
-.donate { width: 100%; max-width: 560px; }
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./fonts/jetbrains-mono-latin-400.woff2") format("woff2");
+  font-display: swap;
+}
+.donate { width: 100%; }
 .donate h1 { font-size: clamp(1.6875rem, 4vw, 2.25rem); }
 .donate header p {
   max-width: 410px;
+  margin-top: 18px;
   margin-inline: auto;
   line-height: 1.5;
 }
-.wallets { list-style: none; margin: 1.5rem 0 0; padding: 0; }
-.wallets li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: clamp(1rem,4vw,2rem); }
-.wallets { display: grid; gap: 1rem; }
-.wallets li > img { width: clamp(112px,32vw,144px); height: auto; border-radius: 12px; image-rendering: pixelated; }
-.wallet { min-width: 0; width: 100%; }
+.wallets {
+  list-style: none;
+  grid-area: 1 / 2 / 3;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  --inner-radius: 11px;
+}
+.wallets li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 1.75rem);
+  padding: clamp(.875rem, 1.4vw, 1.25rem);
+  background: rgb(255 255 255 / 4%);
+  border-radius: 16px;
+}
+.wallets li > img {
+  width: clamp(144px, 13vw, 184px);
+  height: auto;
+  border-radius: var(--inner-radius);
+  image-rendering: pixelated;
+}
+.wallet {
+  min-width: 0;
+  width: 100%;
+  display: grid;
+  align-content: center;
+  gap: clamp(1rem, 1.75vw, 1.625rem);
+}
 .wallet h2 { font-size: 1.05rem; font-weight: 650; }
 .wallet h2 span { display: block; margin-top: .25rem; color: var(--muted); font-size: .82rem; font-weight: 500; }
 .wallet button {
-  margin-top: 1rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -65,7 +96,7 @@ body:has(.donate) {
   width: 100%;
   min-height: 46px;
   padding: .75rem .875rem;
-  border-radius: 13px;
+  border-radius: var(--inner-radius);
   background: rgb(0 0 0 / 20%);
   color: var(--accent);
 }
@@ -74,7 +105,9 @@ body:has(.donate) {
   text-align: left;
   overflow-wrap: anywhere;
   color: var(--secondary);
-  font: .875rem/1.45 ui-monospace, monospace;
+  font: .875rem/1.45 "JetBrains Mono", ui-monospace, monospace;
+  font-variant-ligatures: none;
+  letter-spacing: normal;
   -webkit-user-select: all;
   user-select: all;
 }
@@ -89,11 +122,14 @@ body:has(.donate) {
   font-weight: 600;
 }
 @media (hover: hover) {
+  .wallets li:hover { background: rgb(255 255 255 / 8%); }
+  .wallets:has(li:hover) li:not(:hover, :focus-within) { opacity: .78; }
   .wallet button:hover:not([data-copied]) { background: var(--selection); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .wallets li { transition: opacity 180ms ease, background-color 180ms ease; }
   .wallets li > img { transition: transform 220ms ease; }
-  .wallets li > img:hover { transform: scale(1.055); }
+  .wallets li > img:hover { transform: scale(1.04); }
 }
 .status { text-align: center; min-height: 1.6em; font-size: .9rem; }
 main { padding-block: clamp(26px, 5svh, 54px); }
@@ -106,15 +142,13 @@ main { padding-block: clamp(26px, 5svh, 54px); }
 .cat svg { display: block; width: 100%; }
 .cat .smile, .cat.happy .eyes { display: none; }
 .cat.happy .smile { display: block; }
-.wallets { grid-area: 1 / 2 / 3; margin: 0; }
-.wallets li { padding: clamp(.875rem, 1.4vw, 1.25rem); background: rgb(255 255 255 / 4%); border-radius: 24px; }
-.wallets li > img { width: clamp(144px,13vw,184px); }
 .status { grid-column: 2; }
 @media (max-width: 860px), (horizontal-viewport-segments: 2) {
   .donate { display: block; max-width: 35rem; }
   .donate header { text-align: center; }
   .donate header p { margin-inline: auto; }
   .cat { display: block; width: 8rem; margin: 0 auto .5rem; }
+  .wallets { margin-top: 1.5rem; }
   .wallets li > img { width: clamp(108px,31vw,144px); }
 }
 @media (max-width: 480px), (horizontal-viewport-segments: 2) {
