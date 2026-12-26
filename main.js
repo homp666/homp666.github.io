@@ -212,8 +212,31 @@ function syncTools() {
 }
 compactTools.addEventListener('change', syncTools)
 syncTools()
+// Blur only the patch of the wallpaper beneath the menu. The browser's
+// backdrop filter alone can miss the transformed wallpaper on mobile.
+const art = document.querySelector('.hero .wallpaper')
+const frost = links.querySelector('.menu-frost')
+function positionFrost() {
+  if (!compactTools.matches || tools.getAttribute('aria-expanded') !== 'true' || !art.naturalWidth) return
+  const image = art.getBoundingClientRect()
+  const footer = links.offsetParent.getBoundingClientRect()
+  const scale = Math.max(image.width / art.naturalWidth, image.height / art.naturalHeight)
+  const width = art.naturalWidth * scale
+  const height = art.naturalHeight * scale
+  const x = image.left + (image.width - width) / 2 - footer.left - links.offsetLeft
+  const y = image.top + (image.height - height) / 2 - footer.top - links.offsetTop
+  frost.style.backgroundImage = 'url("' + art.currentSrc + '")'
+  frost.style.backgroundSize = width + 'px ' + height + 'px'
+  frost.style.backgroundPosition = x + 'px ' + y + 'px'
+}
+art.addEventListener('load', positionFrost)
+const frostSize = new ResizeObserver(positionFrost)
+frostSize.observe(art)
+frostSize.observe(links)
 function setTools(open) {
-  if (tools.getAttribute('aria-expanded') !== String(open)) tools.setAttribute('aria-expanded', String(open))
+  if (tools.getAttribute('aria-expanded') === String(open)) return
+  tools.setAttribute('aria-expanded', String(open))
+  if (open) positionFrost()
 }
 tools.onclick = () => setTools(tools.getAttribute('aria-expanded') !== 'true')
 document.addEventListener('pointerdown', e => {
