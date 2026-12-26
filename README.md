@@ -12,7 +12,7 @@ New Year Theme uses [snow-fx](https://github.com/Alphaproject1998/snow-fx) under
 
 Navigation and filters use [Liquid Glass Surfaces](./vendor/liquid-glass-surfaces/README.md).
 
-Press Ctrl+K or Cmd+K to search. The navigation bar, footer and Spotlight share [liquid-glass-react](https://github.com/rdev/liquid-glass-react). On touchscreens the tab strips use DOM rendering with the original spring engine. The browser bundle is built from `vendor/spotlight/mount.jsx` with liquid-glass-react 1.1.1, React and React DOM 19.3.1. See [licenses](./vendor/spotlight/LICENSES.txt).
+Press Ctrl+K or Cmd+K to search. The footer and Spotlight share [liquid-glass-react](https://github.com/rdev/liquid-glass-react). Navigation uses the WebGL lens with a translucent backing. Touchscreen update filters and the navigation fallback use DOM rendering with the original spring engine. The browser bundle is built from `vendor/spotlight/mount.jsx` with liquid-glass-react 1.1.1, React and React DOM 19.3.1. See [licenses](./vendor/spotlight/LICENSES.txt).
 
 ```sh
 esbuild vendor/spotlight/mount.jsx --bundle --format=esm --minify --legal-comments=none --outfile=vendor/spotlight/glass.js

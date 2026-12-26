@@ -1,4 +1,4 @@
-import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=112'
+import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=113'
 import { renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=112'
 import './corners.js'
 import './winter.js?v=110'
@@ -53,7 +53,7 @@ window.addEventListener('hashchange', followLink)
 followLink()
 
 
-import { createLiquidTabs } from './vendor/liquid-glass-surfaces/src/glass/index.js?v=112'
+import { createLiquidTabs } from './vendor/liquid-glass-surfaces/src/glass/index.js?v=113'
 const filters = document.querySelector('.filters')
 const buttons = [...filters.children]
 const lens = document.querySelector('.filter-lens')

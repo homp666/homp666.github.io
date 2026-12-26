@@ -25,7 +25,11 @@ nav {
 }
 .glass-stage {
   position: absolute;
-  inset: 0;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: calc(var(--base-width) + 3 * var(--bar-height));
+  height: calc(4 * var(--bar-height));
   display: grid;
   place-items: center;
 }
@@ -37,7 +41,21 @@ nav {
   height: var(--bar-height);
   border-radius: 99px;
   pointer-events: auto;
+  font: 600 1rem/1.2 var(--text);
 }
+.glass-mount::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  -webkit-backdrop-filter: blur(7px) saturate(135%);
+  backdrop-filter: blur(7px) saturate(135%);
+}
+.glass-mount:has(.tracking-lens)::before {
+  background: color-mix(in srgb, var(--surface) 58%, transparent);
+  box-shadow: inset 0 0 0 1px #ffffff47;
+}
+.glass-mount [role=tab] { font-size: var(--caption); white-space: nowrap; }
 .live-glass {
   position: absolute;
   inset: 0;
@@ -60,8 +78,8 @@ nav {
   background: linear-gradient(165deg,#ffffff0e,transparent 60%), #090c202e;
   box-shadow: inset 0 0 0 1px #ffffff2e, inset 0 1px 1px #ffffff2b;
 }
-.glass-mount .liquid-tabs { isolation: auto; }
-.glass-mount .liquid-tabs > button, .filter-lens .liquid-tabs:has(.tracking-lens) > button {
+.glass-mount .liquid-tabs:has(.tracking-lens) { isolation: auto; }
+.glass-mount .liquid-tabs:has(.tracking-lens) > button, .filter-lens .liquid-tabs:has(.tracking-lens) > button {
   position: relative;
   color: white;
   font: 600 var(--caption,12px)/1.15 var(--text);
@@ -72,7 +90,7 @@ nav {
 }
 .glass-mount button svg { width: calc(var(--bar-height) * .39); }
 .glass-mount button > * { pointer-events: none; }
-.glass-mount .liquid-tabs > button[aria-selected=true] { color: var(--accent); }
+.glass-mount .liquid-tabs:has(.tracking-lens) > button[aria-selected=true] { color: var(--accent); }
 .tracking-lens {
   position: absolute;
   border-radius: 99px;

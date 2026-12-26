@@ -1,4 +1,4 @@
-import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=112'
+import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=113'
 import './corners.js'
 
 

@@ -1,6 +1,6 @@
 import { defaults } from './defaults.js'
 import { GlassEngine } from './motion.js?v=110'
-import { createWebglRenderer } from './renderer.js'
+import { createWebglRenderer } from './renderer.js?v=113'
 import { clamp } from './springs.js'
 
 /**
@@ -9,7 +9,7 @@ import { clamp } from './springs.js'
  */
 export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme = 'light',
   height = 64, tabWidth = 80, resolution = 2, frost = 1, label = 'Tabs', autoSelectSpeed = 1, contourOpacity = 0,
-  accentColor, drawIcon, onSelect, createRenderer = createWebglRenderer } = {}) {
+  accentColor, drawIcon, onSelect, barOpacity = 1, createRenderer = createWebglRenderer } = {}) {
   if (!host || !labels?.length || (createRenderer === createWebglRenderer && (!backdrop?.element || typeof backdrop.render !== 'function')))
     throw new TypeError('host, labels and a backdrop renderer are required')
   if (![height, tabWidth, resolution].every(n => Number.isFinite(n) && n > 0) || tabWidth < height)
@@ -22,6 +22,7 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
   if (!(frost >= 0 && frost <= 1 && Number.isFinite(frost))) throw new RangeError('Invalid frost')
   if (accentColor !== undefined && (typeof accentColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(accentColor)))
     throw new TypeError('accentColor must be a six-digit hex color')
+  if (!(barOpacity >= 0 && barOpacity <= 1 && Number.isFinite(barOpacity))) throw new RangeError('Invalid barOpacity')
   const cfg = defaults(height, tabWidth, frost)
   const pad = cfg.geometry.barPadding, pillH = cfg.geometry.innerBarHeight
   const barW = labels.length * tabWidth + 2 * pad
@@ -57,7 +58,7 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
     },
   })
   try {
-    renderer = createRenderer(cfg, { wrap, buttons, resolution, contourOpacity, accentColor, drawIcon, onBackdropTheme(value) {
+    renderer = createRenderer(cfg, { wrap, buttons, resolution, contourOpacity, barOpacity, accentColor, drawIcon, onBackdropTheme(value) {
       if (theme !== 'auto') return
       engine.setTheme(value)
       if (!themeReady) engine.themeMix.snap(value === 'dark' ? 1 : 0)

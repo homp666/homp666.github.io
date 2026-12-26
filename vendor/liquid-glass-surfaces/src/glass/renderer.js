@@ -27,7 +27,7 @@ uniform float uLabelPad, uTabWidth, uTabCount;
 uniform float uCapturedContentScale;
 uniform vec4  uCaptureTint;
 uniform float uShift;
-uniform float uPress, uContourOpacity;
+uniform float uPress, uContourOpacity, uBarOpacity;
 
 uniform vec2  uBarCenter;
 uniform vec2  uBarHalf;
@@ -196,7 +196,9 @@ void main(){
     bcol = min(bcol + interactiveGlow(p, interactiveCenter, uBarHalf.y * 2.), vec3(1.));
     // The visible row uses Kyant's DefaultHighlight, even before a press.
     bcol = min(bcol + rimLight(bl, uBarHalf, bs.x), vec3(1.));
-    acc = vec4(bcol * mB, mB + barRim);
+    // Only the backing is translucent. Keep the rim, type and lens intact.
+    float coverageAlpha = mB * mix(uBarOpacity, 1., 1. - smoothstep(0., 1.5, -sdB));
+    acc = vec4(bcol * coverageAlpha, coverageAlpha + barRim);
   }
   vec4 visibleLabel = sampleVisibleLabels(p);
   acc.rgb = visibleLabel.rgb * visibleLabel.a + acc.rgb * (1. - visibleLabel.a);
@@ -563,6 +565,7 @@ export function createWebglRenderer(cfg, dom) {
     const captureTint = mix4(C.captureL, C.captureD, t)
     gl.uniform4f(uni('uCaptureTint'), captureTint[0], captureTint[1], captureTint[2], captureTint[3])
     gl.uniform1f(uni('uShift'), s.barShift)
+    gl.uniform1f(uni('uBarOpacity'), dom.barOpacity ?? 1)
     gl.uniform1f(uni('uPress'), press)
     gl.uniform1f(uni('uContourOpacity'), dom.contourOpacity ?? 0)
 
