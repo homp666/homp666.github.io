@@ -13,12 +13,28 @@
   <link rel="apple-touch-icon" href="./hompkit-icon.jpeg">
   <script type="module" src="./spotlight.js?v=121"></script>
   <link rel="stylesheet" href="./typography.css?v=122">
-  <link rel="stylesheet" href="./pages.css?v=121">
+  <link rel="stylesheet" href="./pages.css?v=123">
   <link rel="stylesheet" href="./spotlight.css?v=121">
   <link rel="stylesheet" href="./fold.css?v=121">
   <script src="./donate.js?v=117" defer></script>
 </head>
 <body>
+  <nav class="page-tools">
+    <a class="page-back" href="./">
+      <svg width="16" height="18" viewBox="0 0 16 18" fill="none" aria-hidden="true"><path d="M11 2 4 9l7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span data-ru="Назад">Back</span>
+    </a>
+  </nav>
+  <script>
+    // A new tab has no previous site entry. Keep its link to Home.
+    if (history.length > 1 && document.referrer && new URL(document.referrer).origin === location.origin) {
+      document.querySelector('.page-back').onclick = event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        history.back();
+      };
+    }
+  </script>
   <main class="donate">
     <button class="cat" aria-label="Pet the cat three times" data-ru-label="Погладить кота три раза" type="button">
       <svg viewBox="0 0 360 340" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">

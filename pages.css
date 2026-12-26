@@ -5,6 +5,47 @@ body {
   letter-spacing: 0;
 }
 main { margin-inline: auto; }
+.page-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 40rem;
+}
+body:has(.donate) .page-tools { max-width: 78rem; }
+.page-back {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  padding: 0 1.1rem 0 .85rem;
+  font: 550 .95rem/1.2 var(--text);
+  border-radius: 99px;
+  background: #ffffff10;
+  box-shadow: inset 0 0 0 1px #ffffff14;
+  color: var(--ink);
+  transition: background-color .18s, transform .2s var(--spring);
+}
+.page-tools .page-back:hover { background: #ffffff1c; text-decoration: none; }
+.project-mark {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 23%;
+  overflow: hidden;
+  box-shadow: 0 3px 12px #0003;
+}
+.project-mark img { display: block; transform: scale(1.5); }
+@supports (corner-shape: squircle) {
+  .project-mark { corner-shape: squircle; border-radius: 42%; }
+}
+@media (max-width: 860px) {
+  body:has(.donate) .page-tools { max-width: 35rem; }
+}
+@media (horizontal-viewport-segments: 2) {
+  .page-tools { margin-inline: 0 auto; width: calc(var(--pane) - 2 * var(--gutter)); }
+}
 main header { text-align: center; }
 h1 {
   font-size: clamp(1.8125rem, 4vw, 2.375rem);
@@ -37,7 +78,7 @@ a { overflow-wrap: anywhere; }
 
 body:has(.donate) {
   display: grid;
-  grid-template-rows: 1fr;
+  grid-template-rows: auto 1fr;
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
   min-height: 100svh;
@@ -154,7 +195,7 @@ body:has(.donate) {
   .wallets li > img:hover { transform: scale(1.04); }
 }
 .status { text-align: center; min-height: 1.6em; font-size: .9rem; }
-main { padding-block: clamp(26px, 5svh, 54px); }
+main { padding-block: clamp(20px, 3svh, 32px); }
 .privacy a { text-decoration: underline; text-underline-offset: .16em; }
 
 .donate { max-width: 78rem; display: grid; grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); gap: 0 clamp(2rem,5vw,5rem); align-items: center; }
