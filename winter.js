@@ -43,6 +43,7 @@ function sync() {
 new MutationObserver(sync).observe(root, {attributes:true, attributeFilter:['data-holiday']})
 reduced.addEventListener('change', sync)
 window.addEventListener('resize', sync, {passive:true})
-sync()
+// Let main.js hide inactive panels before importing the renderer.
+queueMicrotask(sync)
 document.addEventListener('visibilitychange', sync)
 document.addEventListener('screenchange', sync)

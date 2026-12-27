@@ -30,12 +30,15 @@
     if (phone.matches) return theme === 'sapphire' ? './hompkit-mobile-sapphire.jpg' : './hompkit-mobile-midnight.jpg';
     return theme === 'sapphire' ? './hompkit-sapphire.jpeg' : './hompkit-dark.jpeg';
   }
+  let deferWallpaper = ['#apps', '#updates', '#github'].includes(location.hash);
   if (document.querySelector('meta[property="og:site_name"]')) {
-    const preload = document.createElement('link');
-    preload.rel = 'preload';
-    preload.as = 'image';
-    preload.href = wallpaperURL(initial.theme);
-    document.head.append(preload);
+    if (!deferWallpaper) {
+      const preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'image';
+      preload.href = wallpaperURL(initial.theme);
+      document.head.append(preload);
+    }
     if (!saved) root.classList.add('first-visit');
   }
   document.addEventListener('pointerup', e => {
@@ -106,14 +109,21 @@
       target.hidden = false;
     }
     const hasSettings = Boolean(document.querySelector('.settings'));
-    const wallpaper = document.querySelector('.hero .wallpaper');
+    const home = document.getElementById('home');
+    const wallpaper = home?.querySelector('.hero .wallpaper');
     function syncWallpaper() {
-      if (!wallpaper) return;
+      if (!wallpaper || deferWallpaper || home.hidden) return;
       const path = wallpaperURL(root.dataset.theme);
       if (wallpaper.getAttribute('src') !== path) wallpaper.src = path;
     }
 
-    if (wallpaper) phone.addEventListener("change", syncWallpaper);
+    if (wallpaper) {
+      phone.addEventListener('change', syncWallpaper);
+      document.addEventListener('screenchange', () => {
+        deferWallpaper = false;
+        syncWallpaper();
+      });
+    }
     const settings = hasSettings ? document.createElement('dialog') : null;
     let form;
     if (settings) {

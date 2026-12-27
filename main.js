@@ -1,7 +1,7 @@
 import { mountDemo, glassOptions } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=137'
 import { renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=128'
 import './corners.js?v=116'
-import './winter.js?v=137'
+import './winter.js?v=140'
 import './depth.js?v=138'
 
 
@@ -68,6 +68,9 @@ function render(panel, detail = null) {
   if (moveFocus) document.getElementById('tab-'+panel.id).focus({preventScroll:true})
 }
 const siteTitle = document.querySelector('title').dataset
+document.addEventListener('languagechange', () => {
+  if (product) document.title = product.title
+})
 const nav = mountDemo(document.querySelector('.glass-stage'), panels, panel => {
   if (product && panel === apps && history.state?.fromApps) {
     history.back()

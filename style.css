@@ -381,10 +381,10 @@ html:has(#home:not([hidden])), body:has(#home:not([hidden])) {
   z-index: 1;
   min-height: 2.25rem;
   min-width: clamp(5rem, 7vw, 6rem);
-  --tint: #06c;
+  --tint: #c4b5fd;
   border-radius: var(--pill);
   background: var(--tint);
-  color: #fff;
+  color: #21163b;
   box-shadow: none;
   padding: 0 1.1rem;
   font: 500 .875rem/2rem var(--text);
@@ -396,15 +396,10 @@ html:has(#home:not([hidden])), body:has(#home:not([hidden])) {
     --on-accent: #261635;
     --link: #dac3ff;
   }
-  :root[data-theme="sapphire"] .details .apple-button {
-    --tint: var(--accent);
-    background: var(--tint);
-    color: var(--on-accent);
-  }
 }
 /* The whole rectangular card remains a touch target around the pill. */
 .details::after { content: ""; position: absolute; inset: -6px 0; border-radius: 1rem; }
-@media (hover: hover) { .details:hover .apple-button { background: #0071e3; } }
+@media (hover: hover) { .details:hover .apple-button { --tint: #d5caff; } }
 .product-card .details:active { transform: none; }
 @media (max-width: 850px) {
   .apps-list { grid-template-columns: 1fr; gap: 2rem; }
