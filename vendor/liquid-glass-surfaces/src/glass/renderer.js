@@ -185,8 +185,8 @@ void main(){
   vec3 bs = shapeAt(uBarShape, bl, uBarHalf);
   float mB = coverage(bs, vec2(uBarScale));
   float barRim = outsideRim(bs, vec2(uBarScale), mB);
-  acc.a = barRim;
-  if (mB > 0.) {
+  if (uBarOpacity > 0.) acc.a = barRim;
+  if (uBarOpacity > 0. && mB > 0.) {
     float sdB = sdRR(bl, uBarHalf, uBarHalf.y);
     vec2 g = refractionGradient(bl, uBarHalf);
     vec2 off = lensOffset(sdB, g, uBarLensH, -uBarLensA) * uBarScale;
@@ -571,7 +571,9 @@ export function createWebglRenderer(cfg, dom) {
 
     gl.uniform2f(uni('uBarCenter'), M + g.barW / 2, M + g.barH / 2)
     gl.uniform2f(uni('uBarHalf'), g.barW / 2, g.barH / 2)
-    gl.uniform1f(uni('uBarScale'), 1 + (cfg.motion.barPressGrow / g.barW) * press)
+    const barScale = 1 + (cfg.motion.barPressGrow / g.barW) * press
+    gl.uniform1f(uni('uBarScale'), barScale)
+    dom.backing.style.transform = 'translateX(' + s.barShift + 'px) scale(' + barScale + ')'
     gl.uniform1f(uni('uBarLensH'), Math.min(B.refractionHeight, g.barH / 2 - 1))
     gl.uniform1f(uni('uBarLensA'), B.refractionAmount)
     const barTint = mix4(C.barTintL, C.barTintD, t)

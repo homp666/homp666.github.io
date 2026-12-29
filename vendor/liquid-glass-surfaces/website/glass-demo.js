@@ -1,6 +1,6 @@
-import { createLiquidTabs } from '../src/glass/create.js?v=130'
+import { createLiquidTabs } from '../src/glass/create.js?v=141'
 import { iconPaths as paths } from './icons.js?v=112'
-import { renderTabs, glyph } from './page.js?v=128'
+import { renderTabs, glyph } from './page.js?v=141'
 
 const iconPaths = paths.map(path => new Path2D(path))
 

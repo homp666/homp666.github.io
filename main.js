@@ -1,8 +1,11 @@
-import { mountDemo, glassOptions } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=137'
-import { renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=128'
+import { mountDemo, glassOptions } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=141'
+import { renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=141'
 import './corners.js?v=116'
 import './winter.js?v=140'
 import './depth.js?v=138'
+import { bindSwitch } from './snow-switch.js?v=141'
+
+bindSwitch(document.querySelector('.snow-switch input'))
 
 
 const panels = [...document.querySelectorAll('main > [role="tabpanel"]')]
@@ -88,7 +91,7 @@ function go(panel, restoring = false) {
 // Keep one tab bar and one WebGL context while visiting product documents.
 // Only the main content and image viewer are imported from our static pages.
 async function loadProduct(path) {
-  const [response, module] = await Promise.all([fetch(path), import('./product.js?v=137')])
+  const [response, module] = await Promise.all([fetch(path), import('./product.js?v=141')])
   if (!response.ok) throw new Error(response.status)
   const doc = new DOMParser().parseFromString(await response.text(), 'text/html')
   const container = document.createElement('div')
@@ -153,7 +156,7 @@ document.addEventListener('navigate', event => {
   else go(panels.find(p => p.id === event.detail) || panels[0])
 })
 
-import { createLiquidTabs } from './vendor/liquid-glass-surfaces/src/glass/create.js?v=130'
+import { createLiquidTabs } from './vendor/liquid-glass-surfaces/src/glass/create.js?v=141'
 const filters = document.querySelector('.filters')
 const buttons = [...filters.children]
 const lens = document.querySelector('.filter-lens')
@@ -255,71 +258,35 @@ reduced.addEventListener('change', scheduleFilter)
 document.addEventListener('themechange', scheduleFilter)
 requestAnimationFrame(() => requestAnimationFrame(scheduleFilter))
 
-// Desktop links double as a disclosure on small screens.
-const tools = document.querySelector('.tools-toggle')
-const links = document.getElementById('home-tools')
-// Mount the refractive surface only while the mobile button is in use.
+// The mobile menu uses the 44px key and 3-row layout from menu.html.
+// Millkivey's Menu handles the continuous morph, slide-to-select and keyboard.
+const more = document.querySelector('.more-menu')
+const tools = more.querySelector('.tools-toggle')
 const compactTools = matchMedia('(max-width: 760px), (pointer: coarse) and (max-width: 1100px), (horizontal-viewport-segments: 2)')
-const menuHost = document.createElement('div')
-menuHost.className = 'lore-host'
-tools.before(menuHost)
-let removeMenu, pendingMenu
+let menu
 function syncTools() {
-  setTools(false)
-  if (compactTools.matches && !home.hidden) {
-    if (removeMenu || pendingMenu) return
-    pendingMenu = import('./vendor/lore-glass/glass.js?v=136').then(({mountMenu}) => {
-      if (compactTools.matches && !home.hidden && tools.getAttribute('aria-expanded') !== 'true')
-        removeMenu = mountMenu(menuHost, tools, links)
-    }).catch(() => { /* The native disclosure still works offline. */ })
-      .finally(() => { pendingMenu = null })
+  if (compactTools.matches && !home.hidden && window.LiquidGlass) {
+    menu ??= window.LiquidGlass.glass(more, {type:'menu', depth:36, blur:2})
+    menu.refresh()
   } else {
-    removeMenu?.()
-    removeMenu = null
+    menu?.destroy()
+    menu = null
+    tools.setAttribute('aria-expanded', 'false')
   }
 }
 compactTools.addEventListener('change', syncTools)
 document.addEventListener('screenchange', syncTools)
+document.addEventListener('languagechange', () => menu?.refresh())
+document.querySelector('.wallpaper').addEventListener('load', syncTools)
 syncTools()
-// Blur only the patch of the wallpaper beneath the menu. The browser's
-// backdrop filter alone can miss the transformed wallpaper on mobile.
-const art = document.querySelector('.hero .wallpaper')
-const frost = links.querySelector('.menu-frost')
-function positionFrost() {
-  if (!compactTools.matches || tools.getAttribute('aria-expanded') !== 'true' || !art.naturalWidth) return
-  const image = art.getBoundingClientRect()
-  const footer = links.offsetParent.getBoundingClientRect()
-  const scale = Math.max(image.width / art.naturalWidth, image.height / art.naturalHeight)
-  const width = art.naturalWidth * scale
-  const height = art.naturalHeight * scale
-  const x = image.left + (image.width - width) / 2 - footer.left - links.offsetLeft
-  const y = image.top + (image.height - height) / 2 - footer.top - links.offsetTop
-  frost.style.backgroundImage = 'url("' + art.currentSrc + '")'
-  frost.style.backgroundSize = width + 'px ' + height + 'px'
-  frost.style.backgroundPosition = x + 'px ' + y + 'px'
-}
-art.addEventListener('load', positionFrost)
-const frostSize = new ResizeObserver(positionFrost)
-frostSize.observe(art)
-frostSize.observe(links)
-function setTools(open) {
-  if (tools.getAttribute('aria-expanded') === String(open)) return
-  tools.setAttribute('aria-expanded', String(open))
-  if (open) positionFrost()
-}
-tools.onclick = () => setTools(tools.getAttribute('aria-expanded') !== 'true')
-document.addEventListener('pointerdown', e => {
-  if (!tools.contains(e.target) && !links.contains(e.target)) setTools(false)
+
+// Keep the disclosure usable if the glass script is unavailable.
+tools.addEventListener('click', () => {
+  if (!menu) tools.setAttribute('aria-expanded', String(tools.getAttribute('aria-expanded') !== 'true'))
+})
+document.addEventListener('click', e => {
+  if (!menu && !tools.contains(e.target)) tools.setAttribute('aria-expanded', 'false')
 })
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && tools.getAttribute('aria-expanded') === 'true') {
-    setTools(false)
-    tools.focus()
-  }
-})
-links.addEventListener('click', e => {
-  if (e.target.closest('button,a')) setTools(false)
-})
-document.addEventListener('focusin', e => {
-  if (!links.contains(e.target) && e.target !== tools) setTools(false)
+  if (!menu && e.key === 'Escape') tools.setAttribute('aria-expanded', 'false')
 })

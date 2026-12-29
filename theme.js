@@ -46,62 +46,6 @@
         !matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate?.(7);
   }, { passive: true });
 
-  // Preview the thumb position while dragging. Commit once, on release,
-  // so a gesture never reloads wallpapers or changes language mid-drag.
-  function enableSliding(track) {
-    const toggle = track.matches('[role="switch"]');
-    const choices = track.querySelectorAll('input');
-    const right = toggle ? track : choices[1];
-    let gesture, suppressClick = false;
-
-    track.addEventListener('pointerdown', e => {
-      if (!e.isPrimary || e.button !== 0 || gesture) return;
-      suppressClick = false;
-      const rect = track.getBoundingClientRect();
-      const travel = toggle ? rect.width - rect.height : (rect.width - 6) / 2;
-      const start = Number(right.checked);
-      const onThumb = toggle || (e.clientX >= rect.left + rect.width / 2) === right.checked;
-      const origin = onThumb ? start : .5 + (e.clientX - rect.left - rect.width / 2) / travel;
-      gesture = { id: e.pointerId, x: e.clientX, origin, travel, position: start };
-      e.target.setPointerCapture(e.pointerId);
-    });
-
-    function move(e) {
-      if (gesture?.id !== e.pointerId) return;
-      const delta = e.clientX - gesture.x;
-      if (!suppressClick && Math.abs(delta) < 4) return;
-      suppressClick = true;
-      const pos = Math.min(1, Math.max(0, gesture.origin + delta / gesture.travel));
-      gesture.position = pos;
-      track.style.setProperty('--slide', String(pos));
-      track.dataset.sliding = pos >= .5 ? 'right' : 'left';
-    }
-    function reset() {
-      gesture = null;
-      delete track.dataset.sliding;
-      track.style.removeProperty('--slide');
-    }
-    track.addEventListener('pointermove', move);
-    track.addEventListener('pointerup', e => {
-      if (gesture?.id !== e.pointerId) return;
-      move(e);
-      const next = gesture.position >= .5;
-      reset();
-      if (!suppressClick || next === right.checked) return;
-      const input = toggle ? track : choices[Number(next)];
-      input.checked = toggle ? next : true;
-      input.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-    // A native click following a swipe would toggle the switch a second time.
-    track.addEventListener('click', e => {
-      if (suppressClick && e.detail) e.preventDefault();
-    }, true);
-    for (const type of ['pointercancel', 'lostpointercapture']) {
-      track.addEventListener(type, e => { if (gesture?.id === e.pointerId) reset(); });
-    }
-    track.closest('dialog').addEventListener('close', reset);
-  }
-
   function init() {
     const target = document.querySelector('main > [role="tabpanel"]:target');
     if (target) {
@@ -153,11 +97,13 @@
         </div>
         <label class="preference-row snow-toggle">
           <span class="option-name" data-ru="Снег">Snow</span>
-          <input type="checkbox" name="holiday" role="switch">
+          <span class="snow-switch">
+            <input type="checkbox" name="holiday" role="switch">
+            <span class="ball" aria-hidden="true"><span class="inside"></span></span>
+          </span>
         </label>
       </form>`;
       form = dialog.querySelector('form');
-      form.querySelectorAll('.segments, .snow-toggle input').forEach(enableSliding);
       const selection = () => ({...Object.fromEntries(new FormData(form)), holiday: form.elements.holiday.checked ? 'on' : 'off'});
       form.addEventListener('change', () => apply(selection()));
       function finish() {
@@ -165,8 +111,14 @@
         try { localStorage.setItem(key, JSON.stringify(saved)); } catch { /* Session only. */ }
         dialog.close();
       }
+      // Menu selection opens on pointerup. Its following click can land on
+      // the new backdrop, so dismiss only a gesture that also began here.
+      let backdropDown = false;
+      dialog.addEventListener('pointerdown', e => { backdropDown = e.target === dialog; });
       dialog.addEventListener('click', e => {
-        if (e.target !== dialog || dialog.classList.contains('welcome')) return;
+        const dismiss = backdropDown && e.target === dialog;
+        backdropDown = false;
+        if (!dismiss || dialog.classList.contains('welcome')) return;
         const r = dialog.getBoundingClientRect();
         if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) finish();
       });
@@ -243,6 +195,7 @@
         form.elements.language.value = choice.language;
         form.elements.theme.value = choice.theme;
         form.elements.holiday.checked = choice.holiday === 'on';
+        form.elements.holiday.dispatchEvent(new Event('sync'));
       }
 
       if (changed) document.dispatchEvent(new Event('themechange'));

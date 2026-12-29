@@ -1,20 +1,13 @@
 // The browser composites the live DOM behind these surfaces, including text.
 // Only the interaction spring runs during a drag. Static glass ignores mousemove.
-let module
-export function attachGlass(parent, kind) {
+function attachGlass(parent) {
   const layer = document.createElement('div')
   layer.className = 'live-glass'
   layer.setAttribute('aria-hidden', 'true')
   parent.prepend(layer)
-  let unmount
-  if (!matchMedia('(forced-colors: active), (prefers-contrast: more)').matches) {
-    module ??= import('../../spotlight/glass.js?v=128')
-    module.then(({mount}) => {
-      if (layer.isConnected) unmount = mount(layer, kind)
-    }).catch(() => {}) // Native backdrop blur remains available without React.
-  }
+  const lens = window.LiquidGlass?.glass(layer)
   return () => {
-    unmount?.()
+    lens?.destroy()
     layer.remove()
   }
 }
@@ -29,7 +22,7 @@ export function renderTabs(cfg, {wrap, buttons, drawIcon}) {
   lens.setAttribute('aria-hidden', 'true')
   lens.style.cssText = 'left:'+barPadding+'px;top:'+barPadding+'px;width:'+tabWidth+'px;height:'+innerBarHeight+'px'
   wrap.append(lens)
-  const release = attachGlass(lens, 'lens')
+  const release = attachGlass(lens)
   buttons.forEach((button, i) => {
     const caption = button.textContent
     button.replaceChildren(drawIcon(i))

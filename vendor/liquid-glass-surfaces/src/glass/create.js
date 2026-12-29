@@ -1,6 +1,6 @@
 import { defaults } from './defaults.js'
 import { GlassEngine } from './motion.js?v=110'
-import { createWebglRenderer } from './renderer.js?v=113'
+import { createWebglRenderer } from './renderer.js?v=141'
 import { clamp } from './springs.js'
 
 /**
@@ -43,6 +43,13 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
     return button
   })
   host.append(wrap)
+  // The panel sits behind the original labels and spring-driven lens.
+  const backing = document.createElement('div')
+  backing.className = 'bar-glass'
+  backing.setAttribute('aria-hidden', 'true')
+  wrap.prepend(backing)
+  const panel = window.LiquidGlass?.glass(backing)
+  if (panel) barOpacity = 0
   let renderer, themeReady = theme !== 'auto'
   let lastIndex
   const engine = new GlassEngine(cfg, {
@@ -58,19 +65,20 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
     },
   })
   try {
-    renderer = createRenderer(cfg, { wrap, buttons, resolution, contourOpacity, barOpacity, accentColor, drawIcon, onBackdropTheme(value) {
+    renderer = createRenderer(cfg, { wrap, buttons, backing, resolution, contourOpacity, barOpacity, accentColor, drawIcon, onBackdropTheme(value) {
       if (theme !== 'auto') return
       engine.setTheme(value)
       if (!themeReady) engine.themeMix.snap(value === 'dark' ? 1 : 0)
       themeReady = true
     } })
   }
-  catch (error) { wrap.remove(); throw error }
+  catch (error) { panel?.destroy(); wrap.remove(); throw error }
   const geometry = { barW, barH: height, innerBarH: pillH, pillW: tabWidth, pillH,
     pad, innerW: labels.length * tabWidth, barR: height / 2, pillR: pillH / 2 }
   let disposed = false, refreshFrame = 0
   function refresh() {
     if (disposed) return
+    panel?.refresh()
     renderer.layout?.(geometry, { refreshBackdrop: true })
     engine.env.onFrame(engine.frameState())
   }
@@ -84,6 +92,7 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
     engine.goTo(selected, { animate: false })
     refresh()
   } catch (error) {
+    panel?.destroy()
     renderer.destroy()
     wrap.remove()
     throw error
@@ -192,6 +201,7 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
       observer.disconnect()
       cancelAnimationFrame(refreshFrame)
       engine.destroy()
+      panel?.destroy()
       renderer.destroy()
       wrap.remove()
     },
