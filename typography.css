@@ -215,7 +215,6 @@ dialog:not([open]), dialog:not([open])::backdrop { pointer-events: none; }
   --width: 64px;
   --height: 28px;
   --color: #34c759;
-  --page: white;
   --tint: color-mix(in srgb, var(--color) calc(var(--on) * 100%), #dcdce1);
   --on: 0;
   --at: 20px;
@@ -245,7 +244,7 @@ dialog:not([open]), dialog:not([open])::backdrop { pointer-events: none; }
 .snow-switch .ball {
   position: absolute; left: 0; top: 50%; translate: calc(var(--at) - 50%) -50%;
   width: var(--w); height: var(--h); border-radius: 99px; overflow: hidden;
-  background: var(--page);
+  background: rgb(12 15 24 / 32%);
   box-shadow: 0 0 0 .75px rgb(60 80 80 / calc(.09 * var(--clear))), 0 2px 8px rgb(0 0 0 / .13), 0 6px 18px color-mix(in srgb, var(--color) calc(var(--clear) * 14%), transparent);
 }
 
@@ -261,7 +260,7 @@ dialog:not([open]), dialog:not([open])::backdrop { pointer-events: none; }
 .snow-switch .ball::after {
   content: ''; position: absolute; z-index: 2; inset: 0; border-radius: 99px; opacity: var(--shine);
   background: rgb(0 0 0 / .03);
-  box-shadow: inset 0 1px 1.5px rgb(0 40 20 / .5), inset 0 -1px 1px rgb(255 255 255 / .6), inset 0 0 .6px 1.8px var(--tint), inset 0 4px 5px rgb(0 40 20 / .08);
+  box-shadow: inset 0 1px 1.5px rgb(0 40 20 / .5), inset 0 -1px 1px rgb(255 255 255 / .6), inset 0 0 .6px 1px rgb(255 255 255 / .24), inset 0 4px 5px rgb(0 40 20 / .08);
 }
 .snow-switch :is(.ball, .inside), .snow-switch, .snow-switch .ball::after { corner-shape: superellipse(1.17); }
 @media (max-width: 365px) {

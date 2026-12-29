@@ -694,6 +694,31 @@ html:has(#home:not([hidden])), body:has(#home:not([hidden])) {
     --after: calc(var(--bar-height) + var(--bar-edge) + 26px);
   }
   nav { top: auto; bottom: var(--bar-edge); width: 100vw; }
+  /* Millkivey's clear preset at 58px. Leave the moving lens above it alone. */
+  nav .bar-glass {
+    --glass-bezel: 14;
+    --glass-depth: 18;
+    --glass-gap: 5;
+    --glass-blur: 1;
+    --glass-saturate: 1.1;
+    --glass-bright: 1.25;
+    --glass-rainbow: .7;
+    --glass-shine: .42;
+    --glass-side: .3;
+    --glass-light: 325;
+    --glass-rim: .9;
+    --glass-shade: .1;
+    --glass-tint: rgba(220,228,255,.055);
+    --glass-solid: rgba(24,26,39,.3);
+    box-shadow: 0 5px 18px #0002;
+  }
+  /* Keep labels legible when articles scroll under the bar. */
+  body:not(:has(#home:not([hidden]))) nav .bar-glass {
+    --glass-tint: rgba(18,19,32,.38);
+    --glass-blur: 6;
+    --glass-bright: 1;
+    --glass-solid: rgba(18,19,32,.58);
+  }
   html:has(#github:not([hidden])), body:has(#github:not([hidden])) {
     overflow: hidden;
     overscroll-behavior: none;
