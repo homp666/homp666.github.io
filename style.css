@@ -462,6 +462,18 @@ html:has(#home:not([hidden])), body:has(#home:not([hidden])) {
 .product-actions .product-get { background: var(--accent); color: var(--on-accent); }
 .product-actions > *:hover { background: #ffffff47; }
 .product-actions .product-get:hover { background: color-mix(in srgb,var(--accent) 84%, white); }
+.hompcord .hc-versions { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.hompcord .install-command {
+  display: block;
+  overflow-wrap: anywhere;
+  user-select: all;
+  padding: .75rem 1rem;
+  background: #0003;
+  border: 1px solid #ffffff1a;
+  border-radius: .9rem;
+  font: .84rem/1.55 ui-monospace, monospace;
+}
+.hompcord .linux-links { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; }
 .hompcord .store-about h3 { margin-top: 1.25rem; font-size: 1.1rem; }
 .hompcord .store-about .hc-notice { color: #bbbcc5; font-size: .875rem; margin-block: 1rem; }
 
@@ -526,6 +538,7 @@ html:has(#home:not([hidden])), body:has(#home:not([hidden])) {
   }
   .hompcord .back-apps { justify-self: start; }
   .hompcord :is(.detail-head, .specs, .back-apps) { grid-column: 1 / -1; }
+  .hompcord .store-preview { align-self: start; }
   .hompcord .detail-shot { width: 100%; }
   .hompcord .store-about { margin: .5rem var(--edge) 0 0; border: none; padding: 0; }
 }
@@ -763,6 +776,8 @@ html:has(#home:not([hidden])), body:has(#home:not([hidden])) {
   .detail-head .product-icon { width: clamp(4.8rem,24vw,7rem); }
   .product-actions { grid-column: 1 / -1; margin-top: 1.1rem; gap: .5rem; }
   .product-actions:has(.product-get) { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; }
+  .hompcord .product-actions:has(.product-get) { grid-template-columns: 1fr 1.2fr 1fr 44px; }
+  .hompcord .product-actions > * { padding-inline: .25rem; }
   .product-actions > * { justify-content: center; font-size: .8125rem; padding-inline: .7rem; }
   .product-actions .share { width: 44px; padding: 0; }
   .share span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }

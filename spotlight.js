@@ -20,7 +20,7 @@ const trigger = document.querySelector('.search-open')
 if (trigger && /Mac|iPhone|iPad/.test(navigator.platform)) trigger.querySelector('kbd').textContent = '⌘ K'
 const commands = [
   ['Apps','Приложения','apps','page','catalog каталог'],
-  ['HompCord','HompCord','hompcord.html','app','discord windows дискорд'],
+  ['HompCord','HompCord','hompcord.html','app','discord linux arch endeavouros windows дискорд линукс'],
   ['Flow TV Launcher','Flow TV Launcher','flow-tv-launcher.html','app','android tv apk'],
   ['Updates','Что нового','updates','page','обновления'],
   ['Home','Главная','home','page','hompkit'],

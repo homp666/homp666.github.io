@@ -1,6 +1,6 @@
 # hompkit
 
-Apps for Windows and Android TV. Created by [homp666](https://github.com/homp666).
+Apps for Linux, Windows and Android TV. Created by [homp666](https://github.com/homp666).
 
 [Visit hompkit](https://homp666.github.io/)
 
