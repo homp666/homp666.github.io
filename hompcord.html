@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" media="(pointer: fine)" content="#151d29">
-  <meta name="description" content="Download HompCord 0.7.0 for Linux x86_64 or Windows x64. Try the unofficial Discord client in demo mode, with custom gradients in Theme Studio.">
+  <meta name="description" content="Download HompCord 0.7.0 for Linux, Windows, macOS and iOS. Try the unofficial Discord client in demo mode, with custom gradients in Theme Studio.">
   <title>HompCord 0.7.0 — hompkit</title>
   <link rel="icon" href="./hompkit-icon.jpeg" type="image/jpeg">
   <link rel="apple-touch-icon" href="./hompkit-icon.jpeg">
@@ -13,7 +13,7 @@
   <script src="./theme.js?v=141"></script>
   <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
   <link rel="stylesheet" href="./typography.css?v=141">
-  <link rel="stylesheet" href="./style.css?v=144">
+  <link rel="stylesheet" href="./style.css?v=145">
   <link rel="stylesheet" href="./spotlight.css?v=141">
   <link rel="stylesheet" href="./fold.css?v=124">
   <script type="module" src="./product.js?v=141"></script>
@@ -34,21 +34,23 @@
       <div>
         <h1>HompCord</h1>
         <p data-ru="Неофициальный клиент Discord">An unofficial Discord client</p>
-        <small class="hc-versions"><span>Linux x86_64 · 0.7.0</span><span>Windows x64 · 0.7.0</span></small>
+        <small class="hc-versions"><span>0.7.0</span><span>Linux · Windows · macOS · iOS</span></small>
         <div class="product-actions">
           <a class="product-get apple-button small" href="https://github.com/homp666/HompCord/releases/download/v0.7.0/hompcord-0.7.0-3-x86_64.pkg.tar.zst" aria-label="Download Linux package for Arch and EndeavourOS" data-ru-label="Скачать пакет Linux для Arch и EndeavourOS"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Linux</a>
           <a class="product-get apple-button small" href="https://github.com/homp666/HompCord/releases/download/v0.7.0/HompCord-Setup.msi" aria-label="Download Windows MSI" data-ru-label="Скачать MSI для Windows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Windows</a>
-          <a class="source apple-button small gray" href="https://github.com/homp666/HompCord/tree/main/apps/hompcord/src" target="_blank" rel="noopener noreferrer" data-ru="Код">Source</a>
+          <a class="product-get apple-button small" href="https://github.com/homp666/HompCord/releases/download/v0.7.0/HompCord-0.7.0-macos-universal.dmg" aria-label="Download macOS DMG" data-ru-label="Скачать DMG для macOS"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>macOS</a>
+          <a class="product-get apple-button small" href="https://github.com/homp666/HompCord/releases/download/v0.7.0/HompCord-iOS.ipa" aria-label="Download unsigned iOS IPA" data-ru-label="Скачать неподписанный IPA для iOS"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>iOS</a>
+          <a class="source apple-button small gray" href="https://github.com/homp666/HompCord/tree/main/apps" target="_blank" rel="noopener noreferrer" data-ru="Код">Source</a>
           <button type="button" class="share apple-button small gray"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2M7 7l5-5 5 5M7 10H4v12h16V10h-3"/></svg><span data-ru="Поделиться">Share</span></button>
         </div>
       </div>
     </div>
     <dl class="specs">
       <div><dt data-ru="Рендеринг">Rendering</dt><dd>GPU<small data-ru="Ускорение">Accelerated</small></dd></div>
-      <div><dt data-ru="Интерфейс">Interface</dt><dd>egui<small data-ru="Нативный">Native</small></dd></div>
+      <div><dt data-ru="Интерфейс">Interface</dt><dd>egui<small>+ SwiftUI</small></dd></div>
       <div><dt data-ru="Категория">Category</dt><dd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 5z"/></svg><small data-ru="Общение">Social Networking</small></dd></div>
       <div><dt data-ru="Разработчик">Developer</dt><dd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0zM4 21a8 7 0 0 1 16 0"/></svg><small>homp666</small></dd></div>
-      <div><dt data-ru="Язык кода">Built with</dt><dd>Rust<small data-ru="Компьютер">Desktop</small></dd></div>
+      <div><dt data-ru="Язык кода">Built with</dt><dd>Rust<small>+ Swift</small></dd></div>
     </dl>
     <section class="store-preview" aria-label="Screenshots" data-ru-label="Снимки экрана">
       <button type="button" class="detail-shot" aria-haspopup="dialog" aria-label="Enlarge screenshot" data-ru-label="Увеличить снимок">
@@ -57,13 +59,29 @@
       <button type="button" class="detail-shot" aria-haspopup="dialog" aria-label="Enlarge plugin settings" data-ru-label="Увеличить настройки плагинов">
         <img src="./previews/hompcord-plugins.png" width="1280" height="800" loading="lazy" alt="HompCord 0.7.0 · Plugins" decoding="async">
       </button>
+      <div class="hc-phones">
+        <button type="button" class="detail-shot" aria-haspopup="dialog" aria-label="Enlarge iPhone start screen" data-ru-label="Увеличить стартовый экран iPhone">
+          <img src="./previews/hompcord-iphone-start.png" width="1206" height="2622" alt="HompCord · iPhone" loading="lazy">
+        </button>
+        <button type="button" class="detail-shot" aria-haspopup="dialog" aria-label="Enlarge iPhone demo" data-ru-label="Увеличить демо на iPhone">
+          <img src="./previews/hompcord-iphone-demo.png" width="1206" height="2622" alt="HompCord · iPhone Demo" loading="lazy">
+        </button>
+      </div>
     </section>
     <section class="store-about">
       <h2 data-ru="О приложении">About</h2>
-      <p class="description" data-ru="Общайтесь в чатах и голосовых каналах Discord. Настройте оформление и закрепите любимые плагины.">Chat and join voice channels on Discord. Choose a theme and pin your favorite plugins.</p>
+      <p class="description" data-ru="Общайтесь в Discord, создавайте темы и закрепляйте плагины. Демо работает без аккаунта.">Chat on Discord, design themes and pin your favorite plugins. Try the demo without an account.</p>
       <h3 data-ru="Свои темы в Theme Studio">Custom themes in Theme Studio</h3>
       <p data-ru="В настройках откройте «Оформление». Выберите два или три цвета, измените угол и интенсивность градиента. В предпросмотре проверьте контраст текста, затем примените тему.">Open Settings → Themes. Pick two or three colors, then adjust the gradient angle and intensity. Check text contrast in the chat preview before you apply the theme.</p>
       <p data-ru="Дайте теме имя и нажмите «Сохранить тему». На устройстве можно хранить до 12 тем.">Give your theme a name and select Save preset. You can keep up to 12 themes on this device.</p>
+      <h3>iPhone &amp; iPad · iOS 16+</h3>
+      <p data-ru="IPA без подписи. Для установки подпишите файл с помощью SideStore или AltStore Classic. Нажатие на кнопку iOS только скачивает файл.">The iOS button downloads an unsigned IPA. To install it, sign it with SideStore or AltStore Classic.</p>
+      <p data-ru="В симуляторе проверены запуск и демо. Вход на реальном iPhone пока не подтверждён. Голосовые звонки и трансляции на iOS пока недоступны.">Launch and demo were tested in the simulator. Sign-in on a physical iPhone is unverified. Voice calls and screen sharing are unavailable on iOS.</p>
+      <a class="more" href="https://docs.sidestore.io/docs/installation/prerequisites" target="_blank" rel="noopener noreferrer"><span data-ru="Установка SideStore">Set up SideStore</span> <span aria-hidden="true">↗</span></a>
+      <h3>macOS · Apple Silicon &amp; Intel</h3>
+      <p data-ru="Откройте DMG и перетащите HompCord в «Программы». У приложения локальная подпись без нотариального заверения Apple. macOS может заблокировать запуск.">Open the universal DMG and drag HompCord to Applications. This build has an ad hoc signature and no Apple notarization. macOS may block launch.</p>
+      <p data-ru="На Mac проверены окно входа и демо. Вход в аккаунт ещё не подтверждён.">The login window and demo were tested on a Mac. Account sign-in is unverified.</p>
+      <a class="more" href="https://github.com/homp666/HompCord/releases/tag/v0.7.0"><span data-ru="Файлы Apple и SHA-256">Apple downloads &amp; SHA-256</span> <span aria-hidden="true">↗</span></a>
       <h3>Linux · Arch / EndeavourOS</h3>
       <p data-ru="Скачайте пакет кнопкой Linux. В папке загрузок выполните команду">Download the Linux package, then run this command in the download folder.</p>
       <code class="install-command">sudo pacman -U ./hompcord-0.7.0-3-x86_64.pkg.tar.zst</code>
@@ -75,7 +93,7 @@
       <h3>Windows · MSI</h3>
       <p data-ru="Закройте HompCord в трее, откройте MSI и следуйте подсказкам. Для входа нужен Microsoft Edge WebView2. Попробовать без входа можно через HompCord Demo в меню «Пуск».">Quit HompCord in the tray and open the MSI. Sign-in requires Microsoft Edge WebView2. To explore without signing in, open HompCord Demo from Start.</p>
       <a href="https://github.com/homp666/HompCord/releases/tag/v0.7.0" class="more"><span data-ru="Версия 0.7.0 и SHA-256">MSI 0.7.0 and SHA-256</span> <span aria-hidden="true">↗</span></a>
-      <p class="hc-notice" data-ru="Клиент получает доступ к вашему сеансу. Discord может ограничить аккаунт за использование стороннего клиента. Пакеты без цифровой подписи. Перед запуском проверьте SHA-256.">The client has access to your session. Discord may restrict accounts using third-party clients. Downloads are unsigned. Check the SHA-256 checksum before running them.</p>
+      <p class="hc-notice" data-ru="Клиент получает доступ к вашему сеансу. Discord может ограничить аккаунт за использование стороннего клиента. Перед запуском проверьте SHA-256.">The client has access to your session. Discord may restrict accounts using third-party clients. Check the SHA-256 checksum before running them.</p>
     </section>
   </main>
   <dialog id="viewer" aria-label="HompCord">
