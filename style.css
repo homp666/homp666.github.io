@@ -513,6 +513,8 @@ html:has(#home:not([hidden])), body:has(#home:not([hidden])) {
   background: #090909;
   outline-offset: -3px;
 }
+.hompcord .store-preview { flex-direction: column; overflow: visible; }
+.hompcord .store-preview .detail-shot { width: 100%; }
 .flow .detail-shot { width: min(68%, 44rem); aspect-ratio: 16/9; }
 .detail-shot img { display: block; width: 100%; height: auto; object-fit: contain; }
 .flow .detail-shot img { height: 100%; }
