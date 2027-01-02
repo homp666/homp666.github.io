@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" media="(pointer: fine)" content="#151d29">
+  <meta name="description" content="CloudPC Core OS · ESP32-C3 environmental station with MQTT, OLED and Wi-Fi OTA.">
+  <title>ESP32-C3 EnvStation — hompkit</title>
+  <link rel="icon" href="./hompkit-icon.jpeg" type="image/jpeg">
+  <link rel="apple-touch-icon" href="./hompkit-icon.jpeg">
+  <script defer src="./vendor/millkivey-liquid-glass/liquid-glass.min.js"></script>
+  <script type="module" src="./spotlight.js?v=141"></script>
+  <script src="./theme.js?v=141"></script>
+  <link rel="stylesheet" href="./vendor/liquid-glass-surfaces/src/glass/styles.css">
+  <link rel="stylesheet" href="./typography.css?v=141">
+  <link rel="stylesheet" href="./style.css?v=142">
+  <link rel="stylesheet" href="./spotlight.css?v=141">
+  <link rel="stylesheet" href="./fold.css?v=124">
+  <script type="module" src="./product.js?v=143"></script>
+  <script defer src="./vendor/apple-buttons/apple-buttons.js"></script>
+<link rel="stylesheet" href="./env.css"></head>
+<body class="store env">
+  <nav aria-label="Main" data-ru-label="Навигация">
+    <div class="glass-stage">
+      <div class="glass-mount"></div>
+    </div>
+  </nav>
+  <main class="store-page">
+    <a class="back-apps more" href="./#hardware"><span aria-hidden="true">‹</span><span>Hardware</span></a>
+    <div class="detail-head">
+<div class="icon-shadow"><div class="product-icon" data-corner=".235"><img src="./env.svg" alt=""></div></div>
+      <div><h1>ESP32-C3 EnvStation</h1>
+      <p>CloudPC Core OS · <span data-ru="Монитор микроклимата">Environmental monitor</span></p>
+      <small>3.1.1 · ESP32-C3 SuperMini · ESP-IDF v5.5 · MIT</small>
+      <div class="product-actions">
+        <a class="product-get apple-button small" href="https://github.com/LipNip/ESP32-C3-EnvStation" target="_blank" rel="noopener">GitHub</a>
+        <a class="apple-button small gray" href="./wiring.html" target="_blank" rel="noopener">3D Wiring</a>
+        <a class="apple-button small gray" href="#setup">Setup Guide</a>
+        <button type="button" class="share apple-button small gray"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2M7 7l5-5 5 5M7 10H4v12h16V10h-3"/></svg><span>Share</span></button>
+      </div></div>
+    </div>
+    <dl class="specs"><div><dt>Platform</dt><dd>ESP32-C3<small>SuperMini · 4 MB</small></dd></div><div><dt>Firmware</dt><dd>v3.1.1<small>Dual-OTA</small></dd></div><div><dt>Category</dt><dd>IoT<small>Hardware</small></dd></div><div><dt>Developer</dt><dd>LipNip<small></small></dd></div><div><dt>Built with</dt><dd>C<small>ESP-IDF (5.5)</small></dd></div></dl>
+    <iframe title="3D Wiring · 7×9 cm" src="./wiring.html" allowfullscreen></iframe>
+    <section class="store-about guide">
+    <h2><span data-ru="О проекте">About</span></h2>
+    <p><span data-ru="AHT20 измеряет температуру и влажность, BMP280 — давление, VEML7700 — освещённость. Медиана трёх отсчётов убирает выбросы перед сглаживанием EMA. Станция рассчитывает точку росы, абсолютную влажность и тренд давления за три часа.">AHT20 measures temperature and humidity, BMP280 tracks pressure and VEML7700 measures light. Median-of-three filtering removes spikes before EMA smoothing. The station calculates dew point, absolute humidity and the three-hour pressure trend.</span></p>
+    <p><span data-ru="Веб-панель управляет OLED, калибровкой, Wi-Fi OTA, интервалом MQTT и Wake-on-LAN. Home Assistant Discovery добавляет двусторонний переключатель OLED. Предусмотрены откат Dual-OTA, watchdog 15 с и восстановление I²C.">The web dashboard controls OLED power, calibration, Wi-Fi OTA, MQTT intervals and Wake-on-LAN. Home Assistant Discovery adds a two-way OLED switch. Dual-OTA rollback, a 15 s watchdog and automatic I²C recovery protect against failures.</span></p>
+    <h2 id="setup">Setup Guide</h2>
+    <details><summary><span data-ru="Компоненты и инструменты">Parts &amp; tools</span></summary><div class="scroll"><table><tr><td>ESP32-C3 SuperMini</td><td>HW-466AB · 4 MB</td></tr><tr><td>AHT20 + BMP280</td><td>I²C</td></tr><tr><td>SAMIROB VEML7700</td><td>SM-55</td></tr><tr><td>SSD1306 OLED</td><td>0.91″ · 128×32</td></tr><tr><td>Protoboard</td><td>7×9 cm · 2.54 mm · <span data-ru="двусторонняя">double-sided</span></td></tr><tr><td>Dupont</td><td>40-pin F–F · 20 cm</td></tr><tr><td>26 AWG</td><td>3V3 + GND</td></tr><tr><td>USB-C</td><td>Data</td></tr></table></div><span data-ru="Паяльник, припой, флюс, бокорезы или стриппер, изолента или термоусадка и мультиметр.">Soldering iron, solder, flux, side cutters or stripper, electrical tape or heat shrink and a multimeter.</span></details>
+    <details><summary><span data-ru="Пайка и проверка мультиметром">Wiring &amp; continuity checks</span></summary><strong><span data-ru="Только 3,3 В. Не подключайте 5V ESP32 и выход стабилизатора 3V0 на VEML7700.">3.3 V only. Leave ESP32 5V and the VEML7700 regulator output 3V0 disconnected.</span></strong>
+    <div class="scroll"><table><tr><td>I²C0 · 100 kHz</td><td>Addr</td><td>3V3</td><td>GND</td><td>SDA</td><td>SCL</td></tr><tr><td>ESP32-C3</td><td>—</td><td>3V</td><td>G</td><td>GPIO6</td><td>GPIO7</td></tr><tr><td>SSD1306</td><td>0x3C / 0x3D</td><td>VCC</td><td>GND</td><td>SDA</td><td>SCK</td></tr><tr><td>VEML7700</td><td>0x10</td><td>VIN</td><td>GND</td><td>SDA</td><td>SCL</td></tr><tr><td>AHT20 + BMP280</td><td>0x38 + 0x77 / 0x76</td><td>VDD</td><td>GND</td><td>SDA</td><td>SCL</td></tr></table></div>
+    <ol><li><span data-ru="Направьте USB-C к краю. Оставьте около 1 см вокруг антенны без металла и толстых проводов.">Face USB-C toward the edge. Leave about 1 cm clear around the antenna. Keep metal and thick wires away.</span></li>
+    <li>OLED · GND → VCC → SCK → SDA. <span data-ru="Сверьте ревизию и изолируйте обратную сторону лентой.">Check the revision and insulate the back with tape.</span></li>
+    <li>VEML7700 · VIN → 3V0 (NC) → GND → SCL → SDA. <span data-ru="Не закрывайте линзу.">Keep the lens clear.</span></li>
+    <li>AHT20 + BMP280 · VDD → SDA → GND → SCL. <span data-ru="Сверьте обе стороны разъёма. Вынесите модуль на 10–18 см, чтобы избежать нагрева на 0,3–1,0 °C.">Check both sides of the connector. Mount 10–18 cm away to avoid a 0.3–1.0 °C heat bias.</span></li>
+    <li><span data-ru="Снизу ориентируйтесь по зеркальной схеме. Питание и земля — красный и чёрный 26 AWG, SDA и SCL — тонкие изолированные жёлтый и голубой. Пересечения в изоляции не соединяются. Паяйте только одноимённые шины.">Mirror the underside. Use red and black 26 AWG for power and ground, thin insulated yellow SDA and blue SCL. Insulated crossings do not connect. Join only matching buses.</span></li></ol>
+    <b><span data-ru="Проверка до подключения USB-C">Before connecting USB-C, check continuity</span></b>
+    <div class="scroll"><table><tr><td><span data-ru="Нет сигнала">No beep</span></td><td>3V3 ↔ GND, 5V ↔ GND, SDA ↔ SCL, SDA/SCL ↔ 3V3, SDA/SCL ↔ GND</td></tr><tr><td><span data-ru="Есть сигнал">Beep</span></td><td>3V → VCC / VIN / VDD · G → GND · GPIO6 → SDA · GPIO7 → SCK / SCL</td></tr></table></div>
+    <span data-ru="После прошивки выполните i2c. Если нет одного из четырёх адресов, отключите USB и проверьте модуль.">After flashing, run i2c. If any of the four addresses is missing, disconnect USB and inspect that module.</span></details>
+    <details><summary><span data-ru="Сборка, прошивка и Wi-Fi OTA">Build, flash &amp; Wi-Fi OTA</span></summary><a href="https://dl.espressif.com/dl/esp-idf/">Windows · ESP-IDF Tools Installer v5.5</a> → ESP-IDF PowerShell<br><a href="https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32c3/get-started/index.html">Linux / macOS</a> → <code>. ~/esp/esp-idf/export.sh</code>
+    <div class="snippet"><button type="button">Copy</button><pre><code>git clone https://github.com/LipNip/ESP32-C3-EnvStation.git
+cd ESP32-C3-EnvStation/firmware</code></pre></div><div class="snippet"><button type="button">Copy</button><pre><code>idf.py set-target esp32c3
+idf.py build
+idf.py -p COM3 flash monitor</code></pre></div>
+    <span data-ru="Укажите свой USB-порт вместо COM3. При первом запуске подключитесь к WPA2 SoftAP">Replace COM3 with your USB port. On first boot connect to the WPA2 SoftAP</span> <b>CloudPC-Core-Setup</b> / <code>EnvSetup2026</code> → <code>http://192.168.4.1/</code>.
+    <span data-ru="Выберите сеть 2,4 ГГц, введите пароль и параметры MQTT, сохраните в NVS. Точка отключится примерно через 45 с после подключения. IP виден на вкладке 4 или через status. Для OTA пересоберите проект и загрузите firmware/build/cloudpc_core_os.bin через панель или выполните из корня репозитория:">Scan for 2.4 GHz Wi-Fi, enter credentials and MQTT settings, then save to NVS. Setup closes about 45 s after connection. Find the IP on OLED tab 4 or via status. For OTA, rebuild and upload firmware/build/cloudpc_core_os.bin in the dashboard or run from the repository root:</span><div class="snippet"><button type="button">Copy</button><pre><code>curl -X POST --data-binary @firmware/build/cloudpc_core_os.bin http://&lt;ESP_IP&gt;/api/ota</code></pre></div></details>
+    <details><summary>BOOT · GPIO9</summary><span data-ru="Главный экран OLED статичен. Нажатие менее 1,2 с включает экран или листает обзор, климат, давление и свет, сеть, диагностику. Удерживайте около 1,5 с для публикации MQTT или 5 с для переключения точки настройки.">The main OLED view stays fixed. Tap under 1.2 s to wake or cycle through overview, climate, pressure and light, network and diagnostics. Hold about 1.5 s to publish MQTT or 5 s to toggle the setup AP.</span></details>
+    <details><summary><span data-ru="Частоты, точность и USB CLI">Refresh rates, accuracy &amp; USB CLI</span></summary><div class="scroll"><table><tr><td>I²C</td><td>1 s · 1 Hz</td></tr><tr><td>OLED / BOOT</td><td>100 ms · 10 Hz</td></tr><tr><td>/api/telemetry</td><td>2 s</td></tr><tr><td>MQTT</td><td>5 s (min 1 s)</td></tr><tr><td>MQTT JSON</td><td>30 s</td></tr><tr><td>Wake-on-LAN</td><td>10 s</td></tr></table></div><div class="scroll"><table><tr><td><span data-ru="Датчик</td><td>Характеристика</td><td>Шаг">Sensor</td><td>Specification</td><td>Resolution</span></td></tr><tr><td>AHT20</td><td>±0.3 °C · ±2 % RH</td><td>0.01 °C · 0.024 %</td></tr><tr><td>BMP280</td><td>±1 hPa abs · ±0.12 hPa rel · ±1 °C</td><td>0.0016 hPa</td></tr><tr><td>VEML7700</td><td>0–120k+ lx</td><td>~0.0042 lx (G×2, 800 ms) – ~0.067 lx (G×1, 100 ms)</td></tr></table></div>USB Serial CLI · 115200 baud<div class="snippet"><button type="button">Copy</button><pre><code>status                        - Стан датчиків, мережі, WoL та ОС
+i2c                           - Сканування шини I2C
+scan                          - Сканування Wi-Fi мереж (канал, RSSI, шифрування)
+wifi &lt;ssid&gt; &lt;pass&gt;            - Зберегти Wi-Fi і підключитися
+mqtt &lt;host&gt; &lt;port&gt; [usr] [pw] - Зберегти MQTT брокер
+cal &lt;temp_c&gt; &lt;hum%&gt; &lt;pres&gt;    - Задати калібрувальні зсуви
+oled page &lt;0-4&gt; | flip &lt;0|1&gt;  - Керувати сторінками / поворотом OLED
+oled power &lt;0|1&gt;              - Повністю вимкнути / увімкнути OLED
+pub                           - Негайна публікація в MQTT
+wol                           - Надіслати WoL Magic Packet зараз
+ap &lt;0|1&gt;                      - Увімкнути / вимкнути SoftAP
+reset_nvs                     - Скинути налаштування NVS
+reboot                        - Перезавантажити плату</code></pre></div></details>
+    <h2><span data-ru="Интеграции">Integrations</span></h2>
+    <p><span data-ru="Замените плейсхолдеры и идентификаторы сущностей локально.">Replace placeholders and entity IDs locally.</span></p>
+    <details><summary>Mosquitto + UFW</summary><span data-ru="Создайте файл паролей LAN.">Create the LAN password file.</span><div class="snippet"><button type="button">Copy</button><pre><code>sudo mosquitto_passwd -c /etc/mosquitto/passwd_lan &lt;MQTT_USER&gt;
+sudo chown mosquitto:mosquitto /etc/mosquitto/passwd_lan
+sudo chmod 600 /etc/mosquitto/passwd_lan</code></pre></div>/etc/mosquitto/conf.d/local.conf<div class="snippet"><button type="button">Copy</button><pre><code>per_listener_settings true
+
+listener 1883 127.0.0.1
+allow_anonymous true
+
+listener 1883 &lt;SERVER_IP&gt;
+allow_anonymous false
+password_file /etc/mosquitto/passwd_lan</code></pre></div><span data-ru="Откройте порт 1883 только для локальной подсети.">Restrict port 1883 to your local subnet.</span><div class="snippet"><button type="button">Copy</button><pre><code>sudo ufw allow in on &lt;LAN_IFACE&gt; from &lt;LAN_CIDR&gt; to &lt;SERVER_IP&gt; port 1883 proto tcp comment "MQTT LAN ESP32"
+sudo systemctl restart mosquitto</code></pre></div></details>
+    <details><summary>Home Assistant</summary>MQTT Discovery · configuration.yaml<div class="snippet"><button type="button">Copy</button><pre><code>mqtt:
+  sensor:
+    - name: "Температура"
+      state_topic: "cloudpc/core/temperature"
+      unit_of_measurement: "°C"
+      device_class: temperature
+      state_class: measurement
+      force_update: true
+
+    - name: "Вологість"
+      state_topic: "cloudpc/core/humidity"
+      unit_of_measurement: "%"
+      device_class: humidity
+      state_class: measurement
+      force_update: true
+
+    - name: "Освітленість"
+      state_topic: "cloudpc/core/light"
+      unit_of_measurement: "lx"
+      device_class: illuminance
+      state_class: measurement
+      force_update: true
+
+    - name: "Атмосферний тиск"
+      state_topic: "cloudpc/core/pressure"
+      unit_of_measurement: "mmHg"
+      device_class: pressure
+      state_class: measurement
+      force_update: true</code></pre></div><span data-ru="Выполните check_config и перезапустите Home Assistant.">Run check_config and restart Home Assistant.</span></details>
+    <details><summary>Homebridge · Apple Home</summary>homebridge-mqttthing · /var/lib/homebridge/config.json → accessories<div class="snippet"><button type="button">Copy</button><pre><code>{
+    "accessory": "mqttthing",
+    "type": "lightSensor",
+    "name": "Освітленість",
+    "url": "mqtt://127.0.0.1:1883",
+    "topics": {
+        "getCurrentAmbientLightLevel": "cloudpc/core/light"
+    }
+},
+{
+    "accessory": "mqttthing",
+    "type": "temperatureSensor",
+    "name": "Температура",
+    "url": "mqtt://127.0.0.1:1883",
+    "topics": {
+        "getCurrentTemperature": "cloudpc/core/temperature"
+    }
+},
+{
+    "accessory": "mqttthing",
+    "type": "humiditySensor",
+    "name": "Вологість",
+    "url": "mqtt://127.0.0.1:1883",
+    "topics": {
+        "getCurrentRelativeHumidity": "cloudpc/core/humidity"
+    }
+},
+{
+    "accessory": "mqttthing",
+    "type": "switch",
+    "name": "Екран датчика",
+    "url": "mqtt://127.0.0.1:1883",
+    "topics": {
+        "getOn": "cloudpc/core/oled",
+        "setOn": "cloudpc/core/oled/set"
+    },
+    "onValue": "ON",
+    "offValue": "OFF"
+}</code></pre></div><code>sudo systemctl restart homebridge</code></details>
+    <details><summary>iPhone · <span data-ru="Фокусирование → Сон">Sleep Focus</span></summary><span data-ru="Команды → Автоматизация → включение режима Сон → Запускать немедленно → Управление домом → выключить OLED. При выходе из сна включите экран. Датчики и MQTT продолжат работать. Вариант с вебхуком — добавьте в automations.yaml со случайными секретами.">Shortcuts → Automation → Sleep Focus on → Run Immediately → Control Home → OLED off. Reverse the action when Sleep ends. Sensors and MQTT stay active. Alternatively, add this to automations.yaml with random webhook secrets.</span><div class="snippet"><button type="button">Copy</button><pre><code>- id: cloudpc_oled_sleep_on
+  alias: "CloudPC OLED: вимкнути на сон (iPhone)"
+  mode: single
+  triggers:
+    - trigger: webhook
+      webhook_id: &lt;UNIQUE_SECRET_ON&gt;
+      allowed_methods: [POST, GET, PUT]
+      local_only: false
+  actions:
+    - action: mqtt.publish
+      data:
+        topic: cloudpc/core/oled/set
+        payload: "OFF"
+        qos: 1
+
+- id: cloudpc_oled_sleep_off
+  alias: "CloudPC OLED: увімкнути після сну (iPhone)"
+  mode: single
+  triggers:
+    - trigger: webhook
+      webhook_id: &lt;UNIQUE_SECRET_OFF&gt;
+      allowed_methods: [POST, GET, PUT]
+      local_only: false
+  actions:
+    - action: mqtt.publish
+      data:
+        topic: cloudpc/core/oled/set
+        payload: "ON"
+        qos: 1</code></pre></div><span data-ru="Получить содержимое URL · включение / выключение сна">Get Contents of URL · Sleep on / off</span><pre>http://&lt;HA_IP&gt;:8123/api/webhook/&lt;UNIQUE_SECRET_ON&gt;
+http://&lt;HA_IP&gt;:8123/api/webhook/&lt;UNIQUE_SECRET_OFF&gt;</pre></details>
+    <details><summary>Wear OS · Home Assistant Companion</summary><span data-ru="Добавьте плитку Template на часы. На телефоне откройте Настройки → Приложение-компаньон → Wear OS → Шаблонные плитки.">Add a Template tile on the watch. On the phone open Settings → Companion App → Wear OS settings → Template tiles.</span><div class="snippet"><button type="button">Copy</button><pre><code>{%- set t = states('sensor.temperatura') | float(0) -%}
+{%- set h = states('sensor.vologist') | float(0) -%}
+{%- set p = states('sensor.atmosfernii_tisk') | float(0) -%}
+{%- set l = states('sensor.osvitlenist') | float(0) -%}
+{%- set ts = '%.2f' | format(t) -%}
+{%- set ti = ts.split('.')[0] -%}
+{%- set td = ts.split('.')[1] -%}
+{%- set tc = '#38BDF8' if t &lt; 18 else ('#22D3EE' if t &lt; 20 else ('#34D399' if t &lt;= 23 else ('#FBBF24' if t &lt;= 25.5 else '#FB7185'))) -%}
+{%- set hc = '#FBBF24' if h &lt; 38 else ('#60A5FA' if h &gt; 62 else '#38BDF8') -%}
+{%- set lc = '#818CF8' if l &lt; 5 else ('#FBBF24' if l &lt; 100 else '#FDE047') -%}
+{%- if t &lt; 18 -%}{%- set mood, mc = 'ХОЛОДНО', '#38BDF8' -%}
+{%- elif t &gt; 25.5 -%}{%- set mood, mc = 'СПЕКОТНО', '#FB7185' -%}
+{%- elif h &lt; 38 -%}{%- set mood, mc = 'СУХО', '#FBBF24' -%}
+{%- elif h &gt; 62 -%}{%- set mood, mc = 'ВОЛОГО', '#60A5FA' -%}
+{%- elif t &lt; 20 -%}{%- set mood, mc = 'СВІЖО', '#22D3EE' -%}
+{%- elif t &gt; 23 -%}{%- set mood, mc = 'ТЕПЛО', '#FBBF24' -%}
+{%- else -%}{%- set mood, mc = 'КОМФОРТ', '#34D399' -%}{%- endif -%}
+&lt;small&gt;&lt;font color='{{ mc }}'&gt;●&lt;/font&gt; &lt;font color='{{ mc }}'&gt;&lt;b&gt;{{ mood }}&lt;/b&gt;&lt;/font&gt;&lt;/small&gt;&lt;br&gt;&lt;big&gt;&lt;big&gt;&lt;b&gt;&lt;font color='{{ tc }}'&gt;{{ ti }}&lt;/font&gt;&lt;/b&gt;&lt;/big&gt;&lt;b&gt;&lt;font color='{{ tc }}'&gt;.{{ td }}&lt;/font&gt;&lt;/b&gt;&lt;/big&gt;&lt;small&gt;&lt;font color='#64748B'&gt;°C&lt;/font&gt;&lt;/small&gt;&lt;br&gt;&lt;font color='{{ hc }}'&gt;◆&lt;/font&gt;&lt;b&gt;&lt;font color='{{ hc }}'&gt;{{ '%.2f' | format(h) }}&lt;/font&gt;&lt;/b&gt;&lt;small&gt;&lt;font color='#64748B'&gt;%&lt;/font&gt;&lt;/small&gt; &lt;font color='#334155'&gt;│&lt;/font&gt; &lt;font color='{{ lc }}'&gt;✦&lt;/font&gt;&lt;b&gt;&lt;font color='{{ lc }}'&gt;{{ '%.2f' | format(l) }}&lt;/font&gt;&lt;/b&gt;&lt;small&gt;&lt;font color='#64748B'&gt;lx&lt;/font&gt;&lt;/small&gt;&lt;br&gt;&lt;font color='#A78BFA'&gt;◉&lt;/font&gt; &lt;b&gt;&lt;font color='#A78BFA'&gt;{{ '%.2f' | format(p) }}&lt;/font&gt;&lt;/b&gt;&lt;small&gt;&lt;font color='#64748B'&gt; mmHg&lt;/font&gt;&lt;/small&gt;</code></pre></div>scripts.yaml<div class="snippet"><button type="button">Copy</button><pre><code>cloudpc_pokazati_dani:
+  alias: "Дані датчиків"
+  icon: "mdi:thermometer-lines"
+  mode: single
+  sequence:
+    - action: notify.&lt;WATCH_NOTIFY_SERVICE&gt;
+      data:
+        title: "Кімната"
+        message: &gt;-
+          {{ '%.2f' | format(states('sensor.temperatura') | float(0)) }} °C · {{ '%.2f' | format(states('sensor.vologist') | float(0)) }}%
+          Тиск: {{ '%.2f' | format(states('sensor.atmosfernii_tisk') | float(0)) }} mmHg ({{ '%.2f' | format(states('sensor.cloudpc_core_tisk_hpa') | float(0)) }} hPa)
+          Світло: {{ '%.2f' | format(states('sensor.osvitlenist') | float(0)) }} lx
+          Точка роси: {{ '%.2f' | format(states('sensor.cloudpc_core_tochka_rosi') | float(0)) }} °C
+        data:
+          tag: "cloudpc_sensors"
+          ttl: 0
+          priority: high</code></pre></div></details>
+    <h2><span data-ru="Безопасность">Security</span></h2>
+    <p><span data-ru="Веб-панель и OTA на порту 80 без пароля. Используйте только доверенную LAN. Не пробрасывайте порт 80 и не публикуйте пароли, firmware/sdkconfig, firmware/build/ или заполненный board_config.h.">The web panel and OTA on port 80 have no password. Use a trusted LAN only. Never forward port 80 or publish credentials, firmware/sdkconfig, firmware/build/ or a populated board_config.h.</span></p>
+    <a class="more" href="https://github.com/LipNip/ESP32-C3-EnvStation">Source · LipNip · MIT ›</a>
+    </section>
+  </main>
+  <script>
+    document.querySelectorAll('.snippet button').forEach(button => {
+      button.onclick = async () => {
+        const code = button.nextElementSibling
+        try {
+          await navigator.clipboard.writeText(code.textContent)
+          button.textContent = 'Copied'
+        } catch {
+          const range = document.createRange()
+          range.selectNodeContents(code)
+          getSelection().removeAllRanges()
+          getSelection().addRange(range)
+          button.textContent = 'Ctrl+C'
+        }
+        setTimeout(() => button.textContent = 'Copy', 1800)
+      }
+    })
+  </script>
+</body></html>

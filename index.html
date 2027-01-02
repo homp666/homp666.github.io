@@ -31,9 +31,9 @@
   <link rel="stylesheet" href="./style.css?v=145">
   <link rel="stylesheet" href="./spotlight.css?v=141">
   <link rel="stylesheet" href="./fold.css?v=124">
-  <script type="module" src="./main.js?v=141"></script>
+  <script type="module" src="./main.js?v=143"></script>
   <script defer src="./vendor/apple-buttons/apple-buttons.js"></script>
-</head>
+<link rel="stylesheet" href="./env.css"><link rel="stylesheet" href="./env.css"><link rel="stylesheet" href="./env.css"></head>
 <body id="top" data-glass-source="#home:not([hidden]) .wallpaper">
   <nav aria-label="Main" data-ru-label="Навигация">
     <div class="glass-stage">
@@ -76,12 +76,21 @@
         </div>
       </footer>
     </div>
-    <section id="apps" role="tabpanel" aria-label="Apps" data-ru-label="Приложения" hidden>
+    <section id="apps" role="tabpanel" aria-label="Software" hidden>
       <div class="apps-store">
         <header class="apps-header">
-          <h2 data-ru="Приложения">Apps</h2>
+          <h2>Software</h2>
+          <div class="catalog" role="group" aria-label="Software"><a href="#apps">Apps</a><a href="#hardware">Hardware</a></div>
         </header>
-        <div class="apps-list">
+        <div class="apps-list" id="boards" hidden>
+          <article class="product-card">
+            <div class="showcase"><iframe title="ESP32-C3 · 3D" loading="lazy" src="./wiring.html?preview"></iframe></div>
+            <div class="icon-shadow"><div class="product-icon" data-corner=".235"><img src="./env.svg" alt=""></div></div>
+            <div class="product-summary"><h3>ESP32-C3 EnvStation</h3><p>CloudPC Core OS · I²C · OLED</p></div>
+            <a class="details" href="./envstation.html" aria-label="View ESP32-C3 EnvStation"><span class="apple-button small">View</span></a>
+          </article>
+        </div>
+        <div class="apps-list" id="softwareApps">
           <article class="product-card" data-app="discord">
             <div class="showcase">
               <p data-ru="Чаты и голосовые каналы">Chat and voice channels</p>

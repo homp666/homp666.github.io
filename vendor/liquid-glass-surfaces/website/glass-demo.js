@@ -44,8 +44,8 @@ export function glassOptions(stage) {
 
 const routes = ['home', 'apps', 'updates', 'github']
 const captions = {
-  en: ['Home', 'Apps', 'Updates', 'GitHub'],
-  ru: ['Главная', 'Приложения', 'Обновления', 'GitHub']
+  en: ['Home', 'Software', 'Updates', 'GitHub'],
+  ru: ['Главная', 'Software', 'Обновления', 'GitHub']
 }
 
 export function mountDemo(stage, panels, show) {

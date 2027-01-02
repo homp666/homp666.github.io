@@ -1,0 +1,1370 @@
+<!--
+MIT License
+
+Copyright (c) 2027 Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Wiring · ESP32-C3 SuperMini</title>
+  <style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.absolute{position:absolute}.relative{position:relative}.bottom-3{bottom:0.75rem}.left-3{left:0.75rem}.top-3{top:0.75rem}.z-20{z-index:20}.mx-1{margin-left:0.25rem;margin-right:0.25rem}.mr-1{margin-right:0.25rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-4{height:1rem}.h-full{height:100%}.min-h-0{min-height:0px}.min-h-\[380px\]{min-height:380px}.min-h-\[460px\]{min-height:460px}.min-h-screen{min-height:100vh}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-20{width:5rem}.w-full{width:100%}.w-px{width:1px}.max-w-\[260px\]{max-width:260px}.flex-1{flex:1 1 0%}.cursor-grab{cursor:grab}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.space-y-0\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.125rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-\[var\(--border\)\]{border-color:var(--border)}.border-\[var\(--primary\)\]{border-color:var(--primary)}.bg-\[var\(--background\)\]{background-color:var(--background)}.bg-\[var\(--border\)\]{background-color:var(--border)}.bg-\[var\(--card\)\]{background-color:var(--card)}.bg-\[var\(--primary\)\]{background-color:var(--primary)}.bg-\[var\(--success\)\]{background-color:var(--success)}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.pl-4{padding-left:1rem}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-wide{letter-spacing:0.025em}.text-\[var\(--foreground\)\]{color:var(--foreground)}.text-\[var\(--link\)\]{color:var(--link)}.text-\[var\(--muted-foreground\)\]{color:var(--muted-foreground)}.text-\[var\(--primary-foreground\)\]{color:var(--primary-foreground)}.text-\[var\(--success\)\]{color:var(--success)}.text-\[var\(--warning\)\]{color:var(--warning)}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.accent-\[var\(--primary\)\]{accent-color:var(--primary)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:border-\[var\(--primary\)\]:hover{border-color:var(--primary)}.active\:cursor-grabbing:active{cursor:grabbing}@media (min-width: 1024px){.lg\:col-span-4{grid-column:span 4 / span 4}.lg\:col-span-8{grid-column:span 8 / span 8}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}</style>
+  <style>
+    :root {
+      --background: #0b0f17;
+      --card: #131a26;
+      --border: #233044;
+      --foreground: #e5edf7;
+      --muted-foreground: #8fa0b5;
+      --primary: #38bdf8;
+      --primary-foreground: #04111c;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --link: #7dd3fc;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; padding: 0; background: var(--background); color: var(--foreground); font-family: system-ui, -apple-system, sans-serif; }
+    canvas { touch-action: none; user-select: none; }
+    .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+  </style>
+<style>
+.preview .hint,.preview :is(header,aside,section>div:not(:has(canvas)),#sideBadge){display:none}
+.preview main,.preview section,.preview section>div:has(canvas){display:block;height:100%;min-height:0;padding:0;border:0}
+.preview body{overflow:hidden}
+@media(max-width:1023px){html:not(.preview) main{display:block}html:not(.preview) section>div:has(canvas){height:350px;flex:none}aside{margin-top:12px}}
+</style><script>if(location.search==='?preview')document.documentElement.className='preview'</script></head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="border-b border-[var(--border)] bg-[var(--card)] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-2.5 h-2.5 rounded-full bg-[var(--success)]"></div>
+      <div>
+        <h1 class="text-sm font-semibold leading-tight">3D Wiring · 7×9 cm</h1>
+        <p class="text-xs text-[var(--muted-foreground)]">ESP32-C3 SuperMini · 0.91" OLED · VEML7700 (SM-55) · AHT20 + BMP280</p>
+      </div>
+    </div>
+
+    <!-- Camera Presets -->
+    <div class="flex flex-wrap items-center gap-1.5 text-xs">
+      <button data-preset="isoTop" class="preset-btn px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-medium transition"><span data-local="3D сверху">3D Top</span></button>
+      <button data-preset="topFlat" class="preset-btn px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-medium transition"><span data-local="План сверху">Top plan</span></button>
+      <button data-preset="bottomFlat" class="preset-btn px-2.5 py-1.5 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium transition"><span data-local="Пайка снизу · зеркало">Solder side · mirrored</span></button>
+      <button data-preset="isoBottom" class="preset-btn px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-medium transition"><span data-local="3D снизу">3D Bottom</span></button>
+      <div class="h-4 w-px bg-[var(--border)] mx-1"></div>
+      <button id="btnZoomOut" class="px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-mono" title="−">−</button>
+      <button id="btnZoomIn" class="px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-mono" title="+">+</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 min-h-0">
+
+    <!-- 3D Viewport Column -->
+    <section class="lg:col-span-8 flex flex-col gap-2.5 min-h-[460px]">
+
+      <!-- Bus Filter & View Controls Bar -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[var(--muted-foreground)] mr-1"><span data-local="Шина">Bus</span></span>
+          <button data-bus="all" class="bus-btn px-2 py-1 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium"><span data-local="Все">All</span></button>
+          <button data-bus="3V3" class="bus-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-medium flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full inline-block" style="background:#ef4444"></span>3V3 (26 AWG)
+          </button>
+          <button data-bus="GND" class="bus-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-medium flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full inline-block border border-[var(--border)]" style="background:#18181b"></span>GND (26 AWG)
+          </button>
+          <button data-bus="SDA" class="bus-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-medium flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full inline-block" style="background:#eab308"></span>SDA · GPIO6
+          </button>
+          <button data-bus="SCL" class="bus-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-medium flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full inline-block" style="background:#38bdf8"></span>SCL · GPIO7
+          </button>
+          <button data-bus="warn" class="bus-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-medium text-[var(--warning)]"><span data-local="Зоны риска">Risk zones</span></button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="chkXray" type="checkbox" class="accent-[var(--primary)]" />
+            <span>X-Ray</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer select-none">
+            <span><span data-local="Разнос Z">Explode Z</span></span>
+            <input id="rngExplode" type="range" min="0" max="100" value="0" class="w-20 accent-[var(--primary)]" />
+          </label>
+          <button id="btnAhtMode" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-medium" title="AHT20+BMP280">
+            AHT20: <span id="lblAhtMode" class="text-[var(--success)]"><span data-local="Вынос · 15 см">Remote · 15 cm</span></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Canvas Container -->
+      <div class="relative flex-1 bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden min-h-[380px]">
+        <canvas id="sceneCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+        <!-- Orientation Pill -->
+        <div id="sideBadge" class="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur text-xs font-medium flex items-center gap-2">
+          <span id="sideDot" class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
+          <span id="sideText"><span data-local="Сверху">Top</span></span>
+        </div>
+
+        <!-- Gesture Hint -->
+        <div class="hint pointer-events-none absolute bottom-3 left-3 px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)]/85 backdrop-blur text-xs text-[var(--muted-foreground)]"><span data-local="Вращайте касанием · Масштаб колесом · Нажмите для деталей">Drag to rotate · Scroll to zoom · Tap to inspect</span></div>
+
+        <!-- Hover Tooltip -->
+        <div id="hoverTip" class="pointer-events-none hidden absolute px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] shadow-lg text-xs max-w-[260px] z-20"></div>
+      </div>
+    </section>
+
+    <!-- Right Inspector & Step-by-Step Guide Column -->
+    <aside class="lg:col-span-4 flex flex-col gap-2.5 min-h-0">
+
+      <!-- Step-by-step Soldering Guide -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]"><span data-local="Сборка">Assembly</span></h2>
+          <div class="flex items-center gap-1 text-xs">
+            <button id="btnStepAll" class="px-2 py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)]"><span data-local="Обзор">Overview</span></button>
+            <button id="btnStepPrev" class="px-2 py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)]">←</button>
+            <span id="stepCounter" class="font-mono px-1.5">0 / 6</span>
+            <button id="btnStepNext" class="px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"><span data-local="Далее →">Next →</span></button>
+          </div>
+        </div>
+
+        <div id="stepBox" class="p-2.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-xs space-y-1.5">
+          <div id="stepTitle" class="font-semibold text-[var(--foreground)]"><span data-local="Выберите шаг">Select a step</span></div>
+          <p id="stepDesc" class="text-[var(--muted-foreground)] leading-relaxed"><span data-local="Нажмите «Далее» для подсветки контактов.">Select Next to highlight the connections.</span></p>
+        </div>
+      </div>
+
+      <!-- Selected Pin / Module Inspector -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2">
+        <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]"><span data-local="Инспектор">Inspector</span></h2>
+        <div id="inspectorBox" class="text-xs space-y-1.5">
+          <div class="font-semibold"><span data-local="Готово к пайке">Ready to solder</span></div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed"><span data-local="Нажмите на модуль или пин для проверки координат и подключения.">Tap a module or pin to inspect its position and connections.</span></p>
+        </div>
+      </div>
+
+      <!-- Exact Pin Mapping & I2C Addresses Reference -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 flex-1 overflow-y-auto scroll-thin space-y-2.5 text-xs">
+        <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]"><span data-local="I²C и питание">I²C & power</span></h2>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between py-1 border-b border-[var(--border)]">
+            <span class="font-medium">ESP32-C3 SuperMini</span>
+            <span class="font-mono text-[var(--muted-foreground)]">3V · G · GPIO6 · GPIO7</span>
+          </div>
+          <div class="flex items-center justify-between py-1 border-b border-[var(--border)]">
+            <span class="font-medium">0.91" OLED (SSD1306)</span>
+            <span class="font-mono text-[var(--link)]">0x3C · GND VCC SCK SDA</span>
+          </div>
+          <div class="flex items-center justify-between py-1 border-b border-[var(--border)]">
+            <span class="font-medium">VEML7700 (SM-55)</span>
+            <span class="font-mono text-[var(--link)]">0x10 · VIN [3V0!] GND SCL SDA</span>
+          </div>
+          <div class="flex items-center justify-between py-1 border-b border-[var(--border)]">
+            <span class="font-medium">AHT20 + BMP280</span>
+            <span class="font-mono text-[var(--link)]">0x38 + 0x77 · VDD SDA GND SCL</span>
+          </div>
+        </div>
+
+        <div class="p-2 rounded border border-[var(--warning)]/40 bg-[var(--warning)]/10 text-xs space-y-1">
+          <div class="font-semibold text-[var(--warning)]"><span data-local="Безопасность">Safety</span></div>
+          <ul class="list-disc pl-4 space-y-0.5 text-[var(--foreground)]">
+            <li><span data-local="Только 3V (3,3 В). Не подключайте 5V.">Use 3V (3.3V) only. Leave 5V free.</span></li>
+            <li><span data-local="VEML7700 · Изолируйте 3V0.">VEML7700 · Leave 3V0 isolated.</span></li>
+            <li><span data-local="Никаких проводов под антенной (ряды 10–13).">No wires under the antenna (rows 10–13).</span></li>
+          </ul>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <script>
+    let ru = false
+    try { ru = JSON.parse(localStorage.getItem('hompkit-preferences'))?.language === 'ru' } catch {}
+    if (ru) {
+      document.documentElement.lang = 'ru'
+      document.querySelectorAll('[data-local]').forEach(el=>el.textContent=el.dataset.local)
+    }
+    // =========================================================================
+    // 1. REAL-SCALE 2.54mm GRID DATA MODEL (1 unit = 2.54mm pitch)
+    // =========================================================================
+    const COLS = 24;
+    const ROWS = 30;
+    const CENTER_X = (COLS - 1) / 2;
+    const CENTER_Y = (ROWS - 1) / 2;
+    const BOARD_W = 26.8;
+    const BOARD_D = 34.4;
+    const BOARD_T = 0.64; // ~1.6mm FR4 thickness
+
+    const BUS_COLORS = {
+      '3V3': '#ef4444',
+      'GND': '#1c1917',
+      'SDA': '#eab308',
+      'SCL': '#38bdf8',
+      'NC':  '#a855f7',
+      'FREE':'#64748b'
+    };
+
+    const SOLDER_STEPS = [
+      {
+        title: "1. ESP32-C3 SuperMini",
+        desc: (ru?"Установите плату слева вверху в столбцы 3 и 9, USB-C вверх. Припаяйте отдельно все 16 выводов. Проверьте перемычки между 5V–G–3V и 5–6–7–8.":"Fit the board at top left, columns 3 and 9, USB-C up. Solder all 16 pins separately. Check for bridges across 5V–G–3V and 5–6–7–8."),
+        preset: 'isoTop',
+        bus: 'all',
+        focusModules: ['esp32']
+      },
+      {
+        title: "2. OLED 0.91″",
+        desc: (ru?"Оставьте четыре ряда (≈1 см) под антенной. Изолируйте OLED снизу. Припаяйте GND, VCC, SCK, SDA в ряду 15, столбцы 4–7.":"Leave four rows (≈1 cm) below the antenna. Tape the OLED underside. Solder GND, VCC, SCK, SDA in row 15, columns 4–7."),
+        preset: 'isoTop',
+        bus: 'warn',
+        focusModules: ['esp32', 'oled']
+      },
+      {
+        title: "3. VEML7700 · 3V0 NC",
+        desc: (ru?"Y 23, столбцы 15–19: VIN, 3V0, GND, SCL, SDA. Оставьте 3V0 изолированным.":"Row 23, columns 15–19: VIN, 3V0, GND, SCL, SDA. Keep 3V0 electrically isolated."),
+        preset: 'isoTop',
+        bus: 'warn',
+        focusModules: ['veml']
+      },
+      {
+        title: "4. AHT20 + BMP280",
+        desc: (ru?"Обрежьте и залудите один конец четырёх проводов Dupont. Впаяйте VDD, SDA, GND, SCL в столбец 19, ряды 6–9. Подключите модуль в 12–18 см от ESP32.":"Cut and tin one end of four Dupont leads. Solder VDD, SDA, GND, SCL in column 19, rows 6–9. Connect the module 12–18 cm from the ESP32."),
+        preset: 'isoTop',
+        bus: 'all',
+        focusModules: ['aht']
+      },
+      {
+        title: "5. 3V3 + GND",
+        desc: (ru?"Переверните слева направо, USB-C вверху. Проложите красный 3V3 и чёрный GND (26 AWG) в обход антенны.":"Flip left to right, keeping USB-C up. Route red 3V3 and black GND (26 AWG) away from the antenna."),
+        preset: 'bottomFlat',
+        bus: 'power',
+        focusModules: ['esp32', 'oled', 'veml', 'aht']
+      },
+      {
+        title: "6. I²C",
+        desc: (ru?"Припаяйте жёлтый SDA (GPIO6) и голубой SCL (GPIO7). До USB-C проверьте отсутствие замыканий: 3V3↔GND, 5V↔GND, SDA↔SCL.":"Solder yellow SDA (GPIO6) and blue SCL (GPIO7). Before USB-C check for shorts: 3V3↔GND, 5V↔GND, SDA↔SCL."),
+        preset: 'bottomFlat',
+        bus: 'i2c',
+        focusModules: ['esp32', 'oled', 'veml', 'aht']
+      }
+    ];
+
+    // Key pins in grid coordinates (col 0..23, row 0..29)
+    // Note: shifted by +1 from 0-indexed margin so col 1..22 have clean edge margin
+    function getPinsData(ahtOnBoard) {
+      const ahtCol = ahtOnBoard ? 18 : 19;
+      return [
+        // ESP32-C3 Left column (col = 3, rows 2..9)
+        { id: 'esp_g5',  mod: 'esp32', name: 'GPIO5', col: 3, row: 2, bus: 'FREE', info: (ru?"GPIO5 (ADC2) · Свободен":"GPIO5 (ADC2) · Free") },
+        { id: 'esp_sda', mod: 'esp32', name: 'GPIO6 (SDA)', col: 3, row: 3, bus: 'SDA', info: "I²C SDA → ×3" },
+        { id: 'esp_scl', mod: 'esp32', name: 'GPIO7 (SCL)', col: 3, row: 4, bus: 'SCL', info: "I²C SCL → ×3" },
+        { id: 'esp_g8',  mod: 'esp32', name: 'GPIO8 (LED)', col: 3, row: 5, bus: 'FREE', info: (ru?"Синий LED · ОС":"Blue LED · OS") },
+        { id: 'esp_g9',  mod: 'esp32', name: 'GPIO9 (BOOT)', col: 3, row: 6, bus: 'FREE', info: (ru?"BOOT · Меню ОС":"BOOT · OS menu") },
+        { id: 'esp_g10', mod: 'esp32', name: 'GPIO10', col: 3, row: 7, bus: 'FREE', info: (ru?"GPIO10 · Свободен":"GPIO10 · Free") },
+        { id: 'esp_g20', mod: 'esp32', name: 'GPIO20 (RX)', col: 3, row: 8, bus: 'FREE', info: (ru?"UART0 RX · Резерв":"UART0 RX · Reserved") },
+        { id: 'esp_g21', mod: 'esp32', name: 'GPIO21 (TX)', col: 3, row: 9, bus: 'FREE', info: (ru?"UART0 TX · Резерв":"UART0 TX · Reserved") },
+
+        // ESP32-C3 Right column (col = 9, rows 2..9)
+        { id: 'esp_5v',  mod: 'esp32', name: "5V (NC)", col: 9, row: 2, bus: 'NC', info: (ru?"Вход 5V только без USB. Датчики не подключать!":"5V input without USB only. No sensors!") },
+        { id: 'esp_gnd', mod: 'esp32', name: 'G (GND)', col: 9, row: 3, bus: 'GND', info: (ru?"GND → 26 AWG чёрный":"GND → 26 AWG black") },
+        { id: 'esp_3v3', mod: 'esp32', name: '3V (3.3V)', col: 9, row: 4, bus: '3V3', info: (ru?"3.3V → 26 AWG красный ×3":"3.3V → 26 AWG red ×3") },
+        { id: 'esp_g4',  mod: 'esp32', name: 'GPIO4 (ADC1)', col: 9, row: 5, bus: 'FREE', info: (ru?"ADC1 · Свободен":"ADC1 · Free") },
+        { id: 'esp_g3',  mod: 'esp32', name: 'GPIO3 (ADC1)', col: 9, row: 6, bus: 'FREE', info: (ru?"ADC1 · Свободен":"ADC1 · Free") },
+        { id: 'esp_g2',  mod: 'esp32', name: 'GPIO2 (Strap)', col: 9, row: 7, bus: 'FREE', info: (ru?"Strapping · не нагружать":"Strapping · avoid loads") },
+        { id: 'esp_g1',  mod: 'esp32', name: 'GPIO1 (ADC1)', col: 9, row: 8, bus: 'FREE', info: (ru?"ADC1 · Свободен":"ADC1 · Free") },
+        { id: 'esp_g0',  mod: 'esp32', name: 'GPIO0 (ADC1)', col: 9, row: 9, bus: 'FREE', info: (ru?"ADC1 · Свободен":"ADC1 · Free") },
+
+        // 0.91" OLED (row = 15, cols 4..7)
+        { id: 'oled_gnd', mod: 'oled', name: 'OLED GND', col: 4, row: 15, bus: 'GND', info: "OLED 1 → GND" },
+        { id: 'oled_vcc', mod: 'oled', name: 'OLED VCC', col: 5, row: 15, bus: '3V3', info: "OLED 2 → 3V3 (5V ✕)" },
+        { id: 'oled_sck', mod: 'oled', name: 'OLED SCK (SCL)', col: 6, row: 15, bus: 'SCL', info: "OLED 3 → SCL (GPIO7)" },
+        { id: 'oled_sda', mod: 'oled', name: 'OLED SDA', col: 7, row: 15, bus: 'SDA', info: "OLED 4 → SDA (GPIO6)" },
+
+        // VEML7700 SM-55 (row = 23, cols 15..19)
+        { id: 'veml_vin', mod: 'veml', name: 'VEML VIN', col: 15, row: 23, bus: '3V3', info: "VEML7700 1 → 3V3" },
+        { id: 'veml_3v0', mod: 'veml', name: "VEML 3V0 (NC)", col: 16, row: 23, bus: 'NC', info: (ru?"Выход стабилизатора 3,3 В. Изолировать!":"3.3V regulator output. Leave isolated!") },
+        { id: 'veml_gnd', mod: 'veml', name: 'VEML GND', col: 17, row: 23, bus: 'GND', info: "VEML7700 3 → GND" },
+        { id: 'veml_scl', mod: 'veml', name: 'VEML SCL', col: 18, row: 23, bus: 'SCL', info: "VEML7700 4 → SCL (GPIO7)" },
+        { id: 'veml_sda', mod: 'veml', name: 'VEML SDA', col: 19, row: 23, bus: 'SDA', info: "VEML7700 5 → SDA (GPIO6)" },
+
+        // AHT20 + BMP280 solder pads on protoboard (col = ahtCol, rows 6..9)
+        { id: 'aht_vdd', mod: 'aht', name: 'AHT20 VDD', col: ahtCol, row: 6, bus: '3V3', info: "AHT20+BMP280 1 → 3V3" },
+        { id: 'aht_sda', mod: 'aht', name: 'AHT20 SDA', col: ahtCol, row: 7, bus: 'SDA', info: "AHT20+BMP280 2 (VDD ↔ GND) → SDA (GPIO6)" },
+        { id: 'aht_gnd', mod: 'aht', name: 'AHT20 GND', col: ahtCol, row: 8, bus: 'GND', info: "AHT20+BMP280 3 → GND" },
+        { id: 'aht_scl', mod: 'aht', name: 'AHT20 SCL', col: ahtCol, row: 9, bus: 'SCL', info: "AHT20+BMP280 4 → SCL (GPIO7)" },
+      ];
+    }
+
+    // Underside wire paths in grid (col, row, zLayer)
+    // zLayer offsets avoid coplanar clipping when insulated wires cross
+    function getUnderWires(ahtOnBoard) {
+      const ahtCol = ahtOnBoard ? 18 : 19;
+      return [
+        // 3V3 (Red 26 AWG)
+        { bus: '3V3', thick: 0.24, zOff: -0.44, pts: [[9,4], [11,4], [11,6], [ahtCol,6]] },
+        { bus: '3V3', thick: 0.24, zOff: -0.44, pts: [[11,6], [11,16], [5,16], [5,15]] },
+        { bus: '3V3', thick: 0.24, zOff: -0.44, pts: [[11,16], [11,21], [15,21], [15,23]] },
+
+        // GND (Black 26 AWG)
+        { bus: 'GND', thick: 0.24, zOff: -0.56, pts: [[9,3], [12,3], [12,8], [ahtCol,8]] },
+        { bus: 'GND', thick: 0.24, zOff: -0.56, pts: [[12,8], [12,19], [4,19], [4,15]] },
+        { bus: 'GND', thick: 0.24, zOff: -0.56, pts: [[12,19], [12,22], [17,22], [17,23]] },
+
+        // SDA (Yellow thin wire)
+        { bus: 'SDA', thick: 0.16, zOff: -0.26, pts: [[3,3], [1,3], [1,17], [7,17], [7,15]] },
+        { bus: 'SDA', thick: 0.16, zOff: -0.26, pts: [[7,17], [19,17], [19,23]] },
+        { bus: 'SDA', thick: 0.16, zOff: -0.26, pts: [[13,17], [13,7], [ahtCol,7]] },
+
+        // SCL (Blue thin wire)
+        { bus: 'SCL', thick: 0.16, zOff: -0.35, pts: [[3,4], [2,4], [2,18], [6,18], [6,15]] },
+        { bus: 'SCL', thick: 0.16, zOff: -0.35, pts: [[6,18], [18,18], [18,23]] },
+        { bus: 'SCL', thick: 0.16, zOff: -0.35, pts: [[14,18], [14,9], [ahtCol,9]] }
+      ];
+    }
+
+    const MODULE_INFOS = {
+      esp32: {
+        title: 'ESP32-C3 SuperMini (HW-466AB)',
+        sub: 'RISC-V 160MHz · Wi-Fi / BLE 5.0 · USB-C',
+        notes: [
+          (ru?"Питание только от 3V (3,3 В).":"Use 3V (3.3V) only."),
+          "GPIO6 = SDA · GPIO7 = SCL",
+          "GPIO9 (BOOT) + GPIO8 (LED) → OS",
+          (ru?"Под антенной (ряды 10–13) проводов быть не должно.":"No wires under the antenna (rows 10–13).")
+        ]
+      },
+      oled: {
+        title: "0.91″ OLED (SSD1306, 128×32)",
+        sub: "I²C 0x3C · ~15 mA",
+        notes: [
+          "GND → VCC → SCK → SDA",
+          "SCK → SCL (GPIO7)",
+          (ru?"Изолируйте OLED снизу.":"Tape the OLED underside."),
+          (ru?"Зазор от антенны ≥ 4 ряда (≈1 см).":"Antenna clearance ≥ 4 rows (≈1 cm).")
+        ]
+      },
+      veml: {
+        title: 'VEML7700 (SM-55 SAMIROB)',
+        sub: "I²C 0x10 · 0–120 000 lx",
+        notes: [
+          "VIN → 3V0 → GND → SCL → SDA",
+          (ru?"Пин 2 (3V0) — выход. Не подключать!":"Pin 2 (3V0) is an output. Leave disconnected!"),
+          (ru?"Стабилизатор + MOSFET · VIN = 3.3V":"Regulator + MOSFET · VIN = 3.3V"),
+          (ru?"Вдали от света OLED.":"Keep away from OLED light.")
+        ]
+      },
+      aht: {
+        title: "AHT20 + BMP280",
+        sub: "I²C AHT20 = 0x38 · BMP280 = 0x77 / 0x76",
+        notes: [
+          "VDD → SDA → GND → SCL",
+          (ru?"Шлейф 15 см уменьшает нагрев от ESP32-C3.":"A 15 cm cable limits heat from the ESP32-C3."),
+          (ru?"Подтяжки 4,7 кОм (472)":"4.7 kΩ (472) pull-ups")
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. 3D MATH & CAMERA ENGINE (3x3 orthonormal rotation matrix)
+    // =========================================================================
+    const state = {
+      // Rotation matrix (columns = world basis in camera coords, Z toward viewer)
+      mat: [
+        1, 0, 0,
+        0, 1, 0,
+        0, 0, 1
+      ],
+      targetMat: null,
+      zoom: 1.0,
+      targetZoom: 1.0,
+      explode: 0.0,
+      xray: false,
+      activeBus: 'all',
+      ahtOnBoard: false,
+      step: 0,
+      hoverId: null,
+      selectedMod: null,
+      selectedPin: null,
+      hitTargets: []
+    };
+
+    function mulMat3(A, B) {
+      const C = new Array(9);
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          C[r*3 + c] = A[r*3]*B[c] + A[r*3+1]*B[3+c] + A[r*3+2]*B[6+c];
+        }
+      }
+      return C;
+    }
+
+    function rotX(a) {
+      const c = Math.cos(a), s = Math.sin(a);
+      return [1, 0, 0,  0, c, -s,  0, s, c];
+    }
+    function rotY(a) {
+      const c = Math.cos(a), s = Math.sin(a);
+      return [c, 0, s,  0, 1, 0,  -s, 0, c];
+    }
+    function rotZ(a) {
+      const c = Math.cos(a), s = Math.sin(a);
+      return [c, -s, 0,  s, c, 0,  0, 0, 1];
+    }
+
+    // Notice our board lies in X (right), Y (down = positive row), Z (up towards top components)
+    // In screen coords: +X = right, +Y = down, +Z_cam = towards camera
+    function presetMatrix(name) {
+      const deg = Math.PI / 180;
+      if (name === 'topFlat') {
+        // Looking straight at top: X->right, Y->down, Z->toward camera
+        return [1,0,0, 0,1,0, 0,0,1];
+      }
+      if (name === 'isoTop') {
+        // Tilt forward around X so top edge tilts back, slight yaw around Z
+        return mulMat3(rotX(-42 * deg), rotZ(-22 * deg));
+      }
+      if (name === 'bottomFlat') {
+        // Flip horizontally around Y axis (like turning a page): USB-C stays TOP, Left/Right MIRRORED!
+        return rotY(180 * deg);
+      }
+      if (name === 'isoBottom') {
+        return mulMat3(rotX(40 * deg), mulMat3(rotZ(22 * deg), rotY(180 * deg)));
+      }
+      return [1,0,0, 0,1,0, 0,0,1];
+    }
+
+    // Initialize default 3D view
+    state.mat = presetMatrix('isoTop');
+
+    function orthonormalize(m) {
+      let x = [m[0], m[3], m[6]];
+      let y = [m[1], m[4], m[7]];
+      const norm = v => { const l = Math.hypot(v[0],v[1],v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; };
+      const dot = (a,b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+      const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+      x = norm(x);
+      const d = dot(x, y);
+      y = norm([y[0]-d*x[0], y[1]-d*x[1], y[2]-d*x[2]]);
+      const z = cross(x, y);
+      return [x[0], y[0], z[0],  x[1], y[1], z[1],  x[2], y[2], z[2]];
+    }
+
+    function lerpMat(A, B, t) {
+      const M = A.map((v, i) => v + (B[i] - v) * t);
+      return orthonormalize(M);
+    }
+
+    function toWorld(col, row, z) {
+      return [col - CENTER_X, row - CENTER_Y, z];
+    }
+
+    function transformPt(x, y, z, M) {
+      return [
+        M[0]*x + M[1]*y + M[2]*z,
+        M[3]*x + M[4]*y + M[5]*z,
+        M[6]*x + M[7]*y + M[8]*z
+      ];
+    }
+
+    function projectPt(p, cx, cy, scale) {
+      const camDist = 92;
+      const denom = Math.max(12, camDist - p[2]);
+      const f = (camDist / denom) * scale;
+      return {
+        x: cx + p[0] * f,
+        y: cy + p[1] * f,
+        z: p[2],
+        f
+      };
+    }
+
+    // =========================================================================
+    // 3. SHADING & PRIMITIVE DRAWING HELPERS
+    // =========================================================================
+    function shadeHex(hex, factor) {
+      let c = hex.replace('#', '');
+      if (c.length === 3) c = c[0]+c[0]+c[1]+c[1]+c[2]+c[2];
+      const n = parseInt(c, 16);
+      const r = Math.min(255, Math.max(0, Math.round(((n >> 16) & 255) * factor)));
+      const g = Math.min(255, Math.max(0, Math.round(((n >> 8) & 255) * factor)));
+      const b = Math.min(255, Math.max(0, Math.round((n & 255) * factor)));
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function computeFaceLight(normalCam) {
+      // Light from top-left-front
+      const lx = -0.35, ly = -0.48, lz = 0.80;
+      const len = Math.hypot(lx, ly, lz);
+      const d = Math.max(0, (normalCam[0]*lx + normalCam[1]*ly + normalCam[2]*lz) / len);
+      return 0.56 + 0.48 * d;
+    }
+
+    function drawBox3D(ctx, cx, cy, scale, M, x0, y0, z0, w, d, h, color, alpha = 1, strokeColor = null) {
+      const corners = [
+        [x0,   y0,   z0],
+        [x0+w, y0,   z0],
+        [x0+w, y0+d, z0],
+        [x0,   y0+d, z0],
+        [x0,   y0,   z0+h],
+        [x0+w, y0,   z0+h],
+        [x0+w, y0+d, z0+h],
+        [x0,   y0+d, z0+h]
+      ];
+      const tPts = corners.map(c => transformPt(c[0], c[1], c[2], M));
+      const pPts = tPts.map(p => projectPt(p, cx, cy, scale));
+
+      const faces = [
+        { idx: [4,5,6,7], n: [0,0,1],  tint: 1.0 },   // +Z top
+        { idx: [3,2,1,0], n: [0,0,-1], tint: 0.96 },  // -Z bottom
+        { idx: [0,1,5,4], n: [0,-1,0], tint: 0.82 },  // -Y back
+        { idx: [2,3,7,6], n: [0,1,0],  tint: 0.84 },  // +Y front
+        { idx: [1,2,6,5], n: [1,0,0],  tint: 0.88 },  // +X right
+        { idx: [3,0,4,7], n: [-1,0,0], tint: 0.80 }   // -X left
+      ];
+
+      const visible = [];
+      for (const f of faces) {
+        const nc = transformPt(f.n[0], f.n[1], f.n[2], M);
+        // Perspective camera at (0, 0, camDist)
+        const cPt = f.idx.reduce((acc, i) => [acc[0]+tPts[i][0]/4, acc[1]+tPts[i][1]/4, acc[2]+tPts[i][2]/4], [0,0,0]);
+        const viewVec = [-cPt[0], -cPt[1], 92 - cPt[2]];
+        if (nc[0]*viewVec[0] + nc[1]*viewVec[1] + nc[2]*viewVec[2] > 0) {
+          visible.push({ f, nc, zAvg: cPt[2] });
+        }
+      }
+      visible.sort((a, b) => a.zAvg - b.zAvg);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      for (const item of visible) {
+        const light = computeFaceLight(item.nc) * item.f.tint;
+        ctx.fillStyle = shadeHex(color, light);
+        ctx.beginPath();
+        item.f.idx.forEach((vi, k) => {
+          const p = pPts[vi];
+          if (k === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.closePath();
+        ctx.fill();
+        if (strokeColor) {
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = 0.75;
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+      return pPts;
+    }
+
+    function drawQuad3D(ctx, cx, cy, scale, M, pts3d, fillStyle, strokeStyle = null, lw = 1) {
+      const pPts = pts3d.map(p => {
+        const t = transformPt(p[0], p[1], p[2], M);
+        return projectPt(t, cx, cy, scale);
+      });
+      ctx.beginPath();
+      pPts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.closePath();
+      if (fillStyle) {
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+      }
+      if (strokeStyle) {
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+      }
+    }
+
+    function drawText3D(ctx, cx, cy, scale, M, x, y, z, text, color, pxSize = 10, bold = true, align = 'center') {
+      const t = transformPt(x, y, z, M);
+      const p = projectPt(t, cx, cy, scale);
+      ctx.save();
+      ctx.font = `${bold ? '600' : '500'} ${Math.max(8, Math.round(pxSize * (p.f / 20)))}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.fillStyle = color;
+      ctx.textAlign = align;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, p.x, p.y);
+      ctx.restore();
+    }
+
+    function drawWire3D(ctx, cx, cy, scale, M, pts3d, color, widthUnits, alpha = 1, glow = false) {
+      if (pts3d.length < 2) return;
+      const proj = pts3d.map(pt => projectPt(transformPt(pt[0], pt[1], pt[2], M), cx, cy, scale));
+      const avgF = proj.reduce((s, p) => s + p.f, 0) / proj.length;
+      const pxWidth = Math.max(1.8, widthUnits * avgF);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (glow) {
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 10;
+      }
+
+      // Outer dark rim for contrast against green/dark backgrounds
+      ctx.strokeStyle = shadeHex(color, 0.45);
+      ctx.lineWidth = pxWidth + 1.6;
+      ctx.beginPath();
+      proj.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.stroke();
+
+      // Main insulated jacket
+      ctx.strokeStyle = color;
+      ctx.lineWidth = pxWidth;
+      ctx.beginPath();
+      proj.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.stroke();
+
+      // Specular highlight along top of cylinder
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = Math.max(0.8, pxWidth * 0.28);
+      ctx.beginPath();
+      proj.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 4. MAIN 3D SCENE RENDERER
+    // =========================================================================
+    const canvas = document.getElementById('sceneCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function getThemeColors() {
+      const cs = getComputedStyle(document.documentElement);
+      const isLight = document.documentElement.classList.contains('light');
+      return {
+        isLight,
+        bg: cs.getPropertyValue('--card').trim() || (isLight ? '#ffffff' : '#111827'),
+        fg: cs.getPropertyValue('--foreground').trim() || (isLight ? '#0f172a' : '#f8fafc'),
+        muted: cs.getPropertyValue('--muted-foreground').trim() || '#94a3b8',
+        border: cs.getPropertyValue('--border').trim() || '#334155',
+        warning: cs.getPropertyValue('--warning').trim() || '#f59e0b',
+        success: cs.getPropertyValue('--success').trim() || '#22c55e',
+        error: cs.getPropertyValue('--error').trim() || '#ef4444'
+      };
+    }
+
+    function drawScene() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(320, Math.floor(rect.height));
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const theme = getThemeColors();
+      ctx.fillStyle = theme.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle technical grid backdrop
+      ctx.strokeStyle = theme.isLight ? 'rgba(15,23,42,0.04)' : 'rgba(255,255,255,0.035)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 28) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 28) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
+      const M = state.mat;
+      const cx = w * (state.ahtOnBoard ? 0.50 : 0.44);
+      const cy = h * 0.51;
+      const baseScale = Math.min(w / (state.ahtOnBoard ? 38 : 44), h / 40) * state.zoom * (location.search==='?preview' ? .82 : 1);
+
+      const explode = state.explode; // 0..1
+      const zModLift = explode * 6.5;
+      const zWireDrop = explode * 3.8;
+
+      // Determine which side of protoboard Z-normal faces camera
+      const zAxisCam = transformPt(0, 0, 1, M);
+      const topFacing = zAxisCam[2] >= 0;
+
+      // Update orientation badge
+      const sideBadgeDot = document.getElementById('sideDot');
+      const sideText = document.getElementById('sideText');
+      if (topFacing) {
+        sideBadgeDot.style.background = '#22c55e';
+        sideText.textContent = (ru?"Сверху · компоненты":"Top · components");
+      } else {
+        sideBadgeDot.style.background = '#f59e0b';
+        sideText.textContent = (ru?"Снизу · зеркально":"Bottom · mirrored");
+      }
+
+      state.hitTargets = [];
+      const pins = getPinsData(state.ahtOnBoard);
+      const underWires = getUnderWires(state.ahtOnBoard);
+      const halfZ = BOARD_T / 2;
+
+      const stepObj = state.step > 0 ? SOLDER_STEPS[state.step - 1] : null;
+      const modAlpha = (modId) => {
+        if (stepObj && stepObj.focusModules && !stepObj.focusModules.includes(modId)) return 0.35;
+        return 1.0;
+      };
+      const busMatches = (b) => {
+        if (state.activeBus === 'all') return true;
+        if (state.activeBus === 'power') return b === '3V3' || b === 'GND';
+        if (state.activeBus === 'i2c') return b === 'SDA' || b === 'SCL';
+        if (state.activeBus === 'warn') return b === 'NC';
+        return state.activeBus === b;
+      };
+
+      // Helper to render Underside Solder Wires & Solder Cones
+      const renderUndersideWires = (alphaScale = 1) => {
+        for (const wire of underWires) {
+          const isBusMatch = busMatches(wire.bus);
+          const a = (isBusMatch ? 0.98 : 0.12) * alphaScale;
+          const pts3d = [];
+          const wz = -halfZ + wire.zOff - zWireDrop;
+          wire.pts.forEach((pt, idx) => {
+            const [wx, wy] = toWorld(pt[0], pt[1], 0);
+            // At ends, bend gently up into the solder pad
+            if (idx === 0 || idx === wire.pts.length - 1) {
+              if (idx === 0) pts3d.push([wx, wy, -halfZ - zWireDrop * 0.25]);
+              pts3d.push([wx, wy, wz]);
+              if (idx === wire.pts.length - 1) pts3d.push([wx, wy, -halfZ - zWireDrop * 0.25]);
+            } else {
+              pts3d.push([wx, wy, wz]);
+            }
+          });
+          drawWire3D(
+            ctx, cx, cy, baseScale, M,
+            pts3d,
+            BUS_COLORS[wire.bus],
+            wire.thick,
+            a,
+            state.activeBus !== 'all' && isBusMatch
+          );
+        }
+
+        // Solder pads & pin stubs sticking through bottom
+        for (const pin of pins) {
+          if (pin.mod === 'aht' && !state.ahtOnBoard && pin.bus === 'FREE') continue;
+          const [px, py] = toWorld(pin.col, pin.row, 0);
+          const pCam = projectPt(transformPt(px, py, -halfZ - 0.12, M), cx, cy, baseScale);
+          const matchBus = busMatches(pin.bus);
+          const radius = Math.max(2.6, 0.34 * pCam.f);
+
+          ctx.save();
+          ctx.globalAlpha = (matchBus ? 0.98 : 0.25) * alphaScale;
+          // Solder blob
+          ctx.beginPath();
+          ctx.arc(pCam.x, pCam.y, radius, 0, Math.PI * 2);
+          ctx.fillStyle = pin.bus === 'NC' ? '#c084fc' : '#cbd5e1';
+          ctx.fill();
+          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = BUS_COLORS[pin.bus] || '#94a3b8';
+          ctx.stroke();
+
+          // Tiny pin tip dot
+          ctx.beginPath();
+          ctx.arc(pCam.x, pCam.y, radius * 0.36, 0, Math.PI * 2);
+          ctx.fillStyle = BUS_COLORS[pin.bus] || '#475569';
+          ctx.fill();
+          ctx.restore();
+
+          if (!topFacing) {
+            state.hitTargets.push({ kind: 'pin', data: pin, x: pCam.x, y: pCam.y, r: Math.max(9, radius + 4), z: pCam.z });
+          }
+        }
+
+        // Bottom-side clear mirrored labels on connected pins when viewing bottom
+        if (!topFacing) {
+          for (const pin of pins) {
+            if (pin.bus === 'FREE') continue;
+            const [px, py] = toWorld(pin.col, pin.row, -halfZ - 0.22);
+            let shortLbl = pin.name.split(' ')[0];
+            if (pin.id === 'esp_sda') shortLbl = '6:SDA';
+            if (pin.id === 'esp_scl') shortLbl = '7:SCL';
+            if (pin.id === 'esp_3v3') shortLbl = '3V3';
+            if (pin.id === 'esp_gnd') shortLbl = 'GND';
+            if (pin.id === 'esp_5v') shortLbl = '5V(X)';
+            if (pin.id === 'veml_3v0') shortLbl = '3V0(NC!)';
+            if (pin.mod === 'oled') shortLbl = pin.name.replace('OLED ', '').replace(' (SCL)', '');
+            if (pin.mod === 'veml' && pin.id !== 'veml_3v0') shortLbl = pin.name.replace('VEML ', '');
+            if (pin.mod === 'aht') shortLbl = pin.name.replace('AHT20 ', '');
+
+            const yOff = (pin.mod === 'oled')
+              ? (pin.col % 2 === 0 ? -0.75 : -1.55)
+              : (pin.mod === 'veml' ? (pin.col % 2 === 0 ? 1.50 : 0.75) : 0);
+            const xOff = (pin.mod === 'esp32' && pin.col === 3) ? -1.05 : ((pin.mod === 'esp32' && pin.col === 9) ? 1.05 : (pin.mod === 'aht' ? 1.25 : 0));
+            drawText3D(ctx, cx, cy, baseScale, M, px + xOff, py + yOff, -halfZ - 0.35, shortLbl, pin.bus === 'NC' ? '#e879f9' : '#f8fafc', 8, true);
+          }
+        }
+      };
+
+      // Helper to render the 7x9cm Green FR4 Protoboard + 24x30 Grid Pads
+      const renderProtoboard = () => {
+        const boardAlpha = state.xray ? 0.42 : 0.98;
+        drawBox3D(
+          ctx, cx, cy, baseScale, M,
+          -BOARD_W/2, -BOARD_D/2, -halfZ,
+          BOARD_W, BOARD_D, BOARD_T,
+          '#15693d', boardAlpha, '#0c3f24'
+        );
+
+        const padZ = topFacing ? halfZ + 0.02 : -halfZ - 0.02;
+        // Draw 24x30 copper pads efficiently
+        ctx.save();
+        ctx.globalAlpha = state.xray ? 0.45 : 0.92;
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const [hx, hy] = toWorld(c, r, 0);
+            const hp = projectPt(transformPt(hx, hy, padZ, M), cx, cy, baseScale);
+            const rad = Math.max(1.3, 0.25 * hp.f);
+            ctx.fillStyle = '#ca9e52';
+            ctx.beginPath();
+            ctx.arc(hp.x, hp.y, rad, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = state.xray ? 'rgba(20,30,25,0.4)' : '#0f291c';
+            ctx.beginPath();
+            ctx.arc(hp.x, hp.y, rad * 0.48, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        // Corner mounting holes
+        const mOffsets = [[-BOARD_W/2 + 1.1, -BOARD_D/2 + 1.1], [BOARD_W/2 - 1.1, -BOARD_D/2 + 1.1], [-BOARD_W/2 + 1.1, BOARD_D/2 - 1.1], [BOARD_W/2 - 1.1, BOARD_D/2 - 1.1]];
+        for (const [mx, my] of mOffsets) {
+          const mp = projectPt(transformPt(mx, my, padZ, M), cx, cy, baseScale);
+          const mr = Math.max(2.5, 0.55 * mp.f);
+          ctx.beginPath(); ctx.arc(mp.x, mp.y, mr, 0, Math.PI*2);
+          ctx.fillStyle = theme.bg; ctx.fill();
+          ctx.strokeStyle = '#ca9e52'; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+
+        // Keep-out zone highlight below C3 antenna (cols 2..9, rows 10..13)
+        if (state.activeBus === 'warn' || state.step === 2 || state.step === 5) {
+          const [kx0, ky0] = toWorld(2, 10, padZ);
+          const [kx1, ky1] = toWorld(10, 13.8, padZ);
+          drawQuad3D(
+            ctx, cx, cy, baseScale, M,
+            [[kx0,ky0,padZ],[kx1,ky0,padZ],[kx1,ky1,padZ],[kx0,ky1,padZ]],
+            'rgba(245, 158, 11, 0.22)', '#f59e0b', 1.6
+          );
+          drawText3D(ctx, cx, cy, baseScale, M, (kx0+kx1)/2, (ky0+ky1)/2, padZ + (topFacing ? 0.05 : -0.05), (ru?"АНТЕННА C3 · БЕЗ ПРОВОДОВ":"C3 ANTENNA · NO WIRES"), '#fbbf24', 8, true);
+        }
+
+        // Column index numbers along top/bottom edges
+        for (let c = 0; c < COLS; c += 3) {
+          const [tx, ty] = toWorld(c, -1.1, padZ);
+          drawText3D(ctx, cx, cy, baseScale, M, tx, ty, padZ, String(c + 1), '#a7f3d0', 7, false);
+        }
+        for (let r = 0; r < ROWS; r += 3) {
+          const [tx, ty] = toWorld(-1.15, r, padZ);
+          drawText3D(ctx, cx, cy, baseScale, M, tx, ty, padZ, String(r + 1), '#a7f3d0', 7, false);
+        }
+      };
+
+      // Helper to render Top Modules & Exploded Pin Columns
+      const renderTopModules = () => {
+        const modZ = halfZ + 1.15 + zModLift;
+
+        // Draw pin columns connecting protoboard to modules
+        for (const pin of pins) {
+          if (pin.mod === 'aht' && !state.ahtOnBoard) continue;
+          const [px, py] = toWorld(pin.col, pin.row, 0);
+          const pBot = projectPt(transformPt(px, py, halfZ, M), cx, cy, baseScale);
+          const pTop = projectPt(transformPt(px, py, modZ, M), cx, cy, baseScale);
+          const matchBus = busMatches(pin.bus);
+          ctx.save();
+          ctx.globalAlpha = matchBus ? 0.95 : 0.25;
+          ctx.strokeStyle = pin.bus === 'FREE' ? '#94a3b8' : BUS_COLORS[pin.bus];
+          ctx.lineWidth = Math.max(1.8, 0.22 * pBot.f);
+          ctx.beginPath();
+          ctx.moveTo(pBot.x, pBot.y);
+          ctx.lineTo(pTop.x, pTop.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Build sortable modules array (sort back-to-front by transformed Z)
+        const modules = [];
+
+        // 1. ESP32-C3 SuperMini
+        modules.push({
+          id: 'esp32',
+          cx: (3 + 9)/2 - CENTER_X,
+          cy: (2 + 9)/2 - CENTER_Y,
+          cz: modZ,
+          draw: () => {
+            const a = modAlpha('esp32');
+            const [x0, y0] = toWorld(2.5, 1.3, modZ);
+            const mw = 7.0, md = 8.9, mh = 0.45;
+            // Black PCB
+            const pPts = drawBox3D(ctx, cx, cy, baseScale, M, x0, y0, modZ, mw, md, mh, '#1a1c22', a, '#334155');
+            // USB-C metal shell at top
+            drawBox3D(ctx, cx, cy, baseScale, M, x0 + 1.85, y0 - 0.55, modZ + mh, 3.3, 2.4, 1.1, '#94a3b8', a, '#475569');
+            // BOOT & RST buttons
+            drawBox3D(ctx, cx, cy, baseScale, M, x0 + 1.6, y0 + 2.4, modZ + mh, 1.1, 1.1, 0.42, '#64748b', a);
+            drawBox3D(ctx, cx, cy, baseScale, M, x0 + 4.3, y0 + 2.4, modZ + mh, 1.1, 1.1, 0.42, '#64748b', a);
+            // QFN ESP32-C3 chip (center)
+            drawBox3D(ctx, cx, cy, baseScale, M, x0 + 2.4, y0 + 4.2, modZ + mh, 2.2, 2.2, 0.3, '#0f172a', a, '#475569');
+            // 40MHz Crystal
+            drawBox3D(ctx, cx, cy, baseScale, M, x0 + 1.2, y0 + 6.4, modZ + mh, 1.3, 0.95, 0.25, '#cbd5e1', a);
+            // RED Ceramic Antenna C3
+            drawBox3D(ctx, cx, cy, baseScale, M, x0 + 2.1, y0 + 7.6, modZ + mh, 2.8, 1.1, 0.42, '#dc2626', a, '#7f1d1d');
+
+            if (topFacing) {
+              drawText3D(ctx, cx, cy, baseScale, M, x0 + 3.5, y0 + 8.15, modZ + mh + 0.45, 'C3 ANT', '#ffffff', 8, true);
+              drawText3D(ctx, cx, cy, baseScale, M, x0 + 3.5, y0 + 0.65, modZ + mh + 1.15, 'USB-C', '#0f172a', 8, true);
+              drawText3D(ctx, cx, cy, baseScale, M, x0 + 3.5, y0 + 5.3, modZ + mh + 0.35, 'ESP32-C3', '#94a3b8', 8, true);
+            }
+            const center2D = projectPt(transformPt(x0 + mw/2, y0 + md/2, modZ + mh, M), cx, cy, baseScale);
+            state.hitTargets.push({ kind: 'mod', id: 'esp32', x: center2D.x, y: center2D.y, r: 28 * (center2D.f/20), z: center2D.z });
+          }
+        });
+
+        // 2. 0.91" OLED
+        modules.push({
+          id: 'oled',
+          cx: 5.5 - CENTER_X,
+          cy: 21.8 - CENTER_Y,
+          cz: modZ,
+          draw: () => {
+            const a = modAlpha('oled');
+            const [x0, y0] = toWorld(3.15, 14.3, modZ);
+            const mw = 4.7, md = 15.0, mh = 0.42;
+            // Yellow insulation pad underneath OLED PCB
+            drawBox3D(ctx, cx, cy, baseScale, M, x0 + 0.2, y0 + 1.5, halfZ + 0.05, mw - 0.4, md - 2.0, 0.14, '#d97706', a * 0.85);
+            // Blue OLED PCB
+            drawBox3D(ctx, cx, cy, baseScale, M, x0, y0, modZ, mw, md, mh, '#124691', a, '#0b2b5c');
+            // Glass OLED screen
+            drawBox3D(ctx, cx, cy, baseScale, M, x0 + 0.35, y0 + 2.3, modZ + mh, mw - 0.7, md - 3.0, 0.35, '#090d16', a, '#334155');
+            if (topFacing) {
+              drawText3D(ctx, cx, cy, baseScale, M, x0 + mw/2, y0 + 0.65, modZ + mh + 0.1, 'GND VCC SCK SDA', '#f8fafc', 6, true);
+              drawText3D(ctx, cx, cy, baseScale, M, x0 + mw/2, y0 + 6.2, modZ + mh + 0.4, '24.6°C', '#38bdf8', 10, true);
+              drawText3D(ctx, cx, cy, baseScale, M, x0 + mw/2, y0 + 8.6, modZ + mh + 0.4, '48%  420lx', '#e2e8f0', 8, false);
+              drawText3D(ctx, cx, cy, baseScale, M, x0 + mw/2, y0 + 11.2, modZ + mh + 0.4, '1013 hPa', '#94a3b8', 7, false);
+            }
+            const center2D = projectPt(transformPt(x0 + mw/2, y0 + md/2, modZ + mh, M), cx, cy, baseScale);
+            state.hitTargets.push({ kind: 'mod', id: 'oled', x: center2D.x, y: center2D.y, r: 28 * (center2D.f/20), z: center2D.z });
+          }
+        });
+
+        // 3. VEML7700 SM-55
+        modules.push({
+          id: 'veml',
+          cx: 17 - CENTER_X,
+          cy: 19.5 - CENTER_Y,
+          cz: modZ,
+          draw: () => {
+            const a = modAlpha('veml');
+            const [x0, y0] = toWorld(13.6, 16.6, modZ);
+            const mw = 6.8, md = 7.0, mh = 0.42;
+            drawBox3D(ctx, cx, cy, baseScale, M, x0, y0, modZ, mw, md, mh, '#1a56a8', a, '#0f366e');
+            // Transparent VEML7700 optical IC in center
+            drawBox3D(ctx, cx, cy, baseScale, M, x0 + 2.5, y0 + 2.3, modZ + mh, 1.8, 2.3, 0.45, '#e2e8f0', a, '#94a3b8');
+            // LDO on left & MOSFET shifter on right
+            drawBox3D(ctx, cx, cy, baseScale, M, x0 + 0.8, y0 + 2.8, modZ + mh, 1.1, 1.2, 0.35, '#1e293b', a);
+            drawBox3D(ctx, cx, cy, baseScale, M, x0 + 4.9, y0 + 2.0, modZ + mh, 1.2, 0.7, 0.25, '#0f172a', a);
+            if (topFacing) {
+              drawText3D(ctx, cx, cy, baseScale, M, x0 + mw/2, y0 + 1.1, modZ + mh + 0.1, 'VEML7700', '#f8fafc', 8, true);
+              drawText3D(ctx, cx, cy, baseScale, M, x0 + mw/2, y0 + 5.75, modZ + mh + 0.1, 'VIN 3V0 GND SCL SDA', '#f8fafc', 6, true);
+            }
+            const center2D = projectPt(transformPt(x0 + mw/2, y0 + md/2, modZ + mh, M), cx, cy, baseScale);
+            state.hitTargets.push({ kind: 'mod', id: 'veml', x: center2D.x, y: center2D.y, r: 24 * (center2D.f/20), z: center2D.z });
+          }
+        });
+
+        // 4. AHT20 + BMP280 (Either Remote 15cm or On-Board)
+        modules.push({
+          id: 'aht',
+          cx: (state.ahtOnBoard ? 20.5 : 27.5) - CENTER_X,
+          cy: 7.5 - CENTER_Y,
+          cz: modZ,
+          draw: () => {
+            const a = modAlpha('aht');
+            if (!state.ahtOnBoard) {
+              // 4-pin solder header terminal block on protoboard (col 19, rows 6..9)
+              const [hx, hy] = toWorld(18.5, 5.4, halfZ);
+              drawBox3D(ctx, cx, cy, baseScale, M, hx, hy, halfZ, 1.0, 4.2, 0.85, '#1e293b', a);
+
+              // Remote floating purple AHT20+BMP280 outside right edge
+              const [ax, ay] = toWorld(25.8, 4.5, modZ);
+              // 4-wire Dupont ribbon cable arcing from (19, 6..9) to (26.2, 6..9)
+              const ribbonCols = [
+                { r: 6, col: '#ef4444' }, // VDD
+                { r: 7, col: '#eab308' }, // SDA
+                { r: 8, col: '#1c1917' }, // GND
+                { r: 9, col: '#38bdf8' }  // SCL
+              ];
+              for (const rc of ribbonCols) {
+                const [sx, sy] = toWorld(19, rc.r, halfZ + 0.9);
+                const [ex, ey] = toWorld(26.3, rc.r - 0.1, modZ + 0.1);
+                const midX = (sx + ex) / 2;
+                const curve = [
+                  [sx, sy, halfZ + 0.9],
+                  [sx + 1.5, sy, modZ + 2.3],
+                  [midX, sy, modZ + 2.8],
+                  [ex - 1.2, ey, modZ + 1.6],
+                  [ex, ey, modZ + 0.1]
+                ];
+                drawWire3D(ctx, cx, cy, baseScale, M, curve, rc.col, 0.2, a * 0.95, false);
+              }
+
+              // Purple AHT20+BMP280 board
+              const mw = 6.4, md = 6.4, mh = 0.42;
+              drawBox3D(ctx, cx, cy, baseScale, M, ax, ay, modZ, mw, md, mh, '#6b21a8', a, '#3b0764');
+              // BMP280 & AHT20 metallic chips
+              drawBox3D(ctx, cx, cy, baseScale, M, ax + 4.4, ay + 1.5, modZ + mh, 1.1, 1.1, 0.35, '#cbd5e1', a);
+              drawBox3D(ctx, cx, cy, baseScale, M, ax + 4.2, ay + 3.6, modZ + mh, 1.4, 1.4, 0.38, '#94a3b8', a);
+              if (topFacing) {
+                drawText3D(ctx, cx, cy, baseScale, M, ax + 3.2, ay - 0.85, modZ + mh + 0.2, "15 cm · OK", theme.success, 8, true);
+                drawText3D(ctx, cx, cy, baseScale, M, ax + 1.4, ay + 1.5, modZ + mh + 0.1, 'VDD', '#f8fafc', 6, true);
+                drawText3D(ctx, cx, cy, baseScale, M, ax + 1.4, ay + 2.5, modZ + mh + 0.1, 'SDA', '#fde047', 6, true);
+                drawText3D(ctx, cx, cy, baseScale, M, ax + 1.4, ay + 3.5, modZ + mh + 0.1, 'GND', '#f8fafc', 6, true);
+                drawText3D(ctx, cx, cy, baseScale, M, ax + 1.4, ay + 4.5, modZ + mh + 0.1, 'SCL', '#7dd3fc', 6, true);
+              }
+              const center2D = projectPt(transformPt(ax + mw/2, ay + md/2, modZ + mh, M), cx, cy, baseScale);
+              state.hitTargets.push({ kind: 'mod', id: 'aht', x: center2D.x, y: center2D.y, r: 24 * (center2D.f/20), z: center2D.z });
+            } else {
+              // On-board placement at col 18 (right corner)
+              const [ax, ay] = toWorld(17.5, 4.5, modZ);
+              const mw = 6.2, md = 6.2, mh = 0.42;
+              drawBox3D(ctx, cx, cy, baseScale, M, ax, ay, modZ, mw, md, mh, '#6b21a8', a, '#3b0764');
+              drawBox3D(ctx, cx, cy, baseScale, M, ax + 4.3, ay + 1.5, modZ + mh, 1.1, 1.1, 0.35, '#cbd5e1', a);
+              drawBox3D(ctx, cx, cy, baseScale, M, ax + 4.1, ay + 3.5, modZ + mh, 1.4, 1.4, 0.38, '#94a3b8', a);
+              if (topFacing) {
+                drawText3D(ctx, cx, cy, baseScale, M, ax + 3.1, ay - 0.85, modZ + mh + 0.2, "ESP32 +2..5°C!", theme.warning, 8, true);
+                drawText3D(ctx, cx, cy, baseScale, M, ax + 3.1, ay + 5.4, modZ + mh + 0.1, 'AHT20+BMP280', '#f8fafc', 6, true);
+              }
+              const center2D = projectPt(transformPt(ax + mw/2, ay + md/2, modZ + mh, M), cx, cy, baseScale);
+              state.hitTargets.push({ kind: 'mod', id: 'aht', x: center2D.x, y: center2D.y, r: 24 * (center2D.f/20), z: center2D.z });
+            }
+          }
+        });
+
+        // Sort modules back-to-front by camera Z
+        modules.sort((a, b) => transformPt(a.cx, a.cy, a.cz, M)[2] - transformPt(b.cx, b.cy, b.cz, M)[2]);
+        for (const m of modules) m.draw();
+
+        // Top-side interactive pin dots (visible on hover / filter)
+        if (topFacing) {
+          for (const pin of pins) {
+            if (pin.mod === 'aht' && state.ahtOnBoard === false && pin.bus === 'FREE') continue;
+            const [px, py] = toWorld(pin.col, pin.row, 0);
+            const pt2 = projectPt(transformPt(px, py, modZ + 0.48, M), cx, cy, baseScale);
+            const matchBus = busMatches(pin.bus);
+            const isHovered = state.hoverId === pin.id;
+            const rad = Math.max(2.6, (isHovered ? 0.42 : 0.28) * pt2.f);
+            if (pin.bus !== 'FREE' || isHovered) {
+              ctx.save();
+              ctx.globalAlpha = matchBus ? 0.95 : 0.2;
+              ctx.beginPath();
+              ctx.arc(pt2.x, pt2.y, rad, 0, Math.PI * 2);
+              ctx.fillStyle = BUS_COLORS[pin.bus];
+              ctx.fill();
+              ctx.lineWidth = isHovered ? 2.2 : 1.1;
+              ctx.strokeStyle = '#ffffff';
+              ctx.stroke();
+              ctx.restore();
+            }
+            state.hitTargets.push({ kind: 'pin', data: pin, x: pt2.x, y: pt2.y, r: Math.max(9, rad + 4), z: pt2.z });
+          }
+
+          // Pulsing NC warning ring on VEML 3V0
+          const v3 = pins.find(p => p.id === 'veml_3v0');
+          if (v3 && (state.activeBus === 'warn' || state.step === 3)) {
+            const [vx, vy] = toWorld(v3.col, v3.row, modZ + 0.55);
+            const vp = projectPt(transformPt(vx, vy, modZ + 0.55, M), cx, cy, baseScale);
+            ctx.beginPath();
+            ctx.arc(vp.x, vp.y, 11, 0, Math.PI * 2);
+            ctx.strokeStyle = '#e879f9';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            drawText3D(ctx, cx, cy, baseScale, M, vx, vy + 1.1, modZ + 0.65, "3V0 · NC!", '#f0abfc', 8, true);
+          }
+        }
+      };
+
+      // Painter's Layer Order based on which side faces the camera!
+      if (topFacing) {
+        if (state.xray) renderUndersideWires(0.85);
+        else renderUndersideWires(0.14);
+        renderProtoboard();
+        renderTopModules();
+      } else {
+        renderTopModules();
+        renderProtoboard();
+        renderUndersideWires(1.0);
+      }
+    }
+
+    // =========================================================================
+    // 5. ANIMATION LOOP & INTERACTION HANDLERS
+    // =========================================================================
+    let animId = null;
+    function tick() {
+      let dirty = false;
+      if (state.targetMat) {
+        state.mat = lerpMat(state.mat, state.targetMat, 0.16);
+        const diff = state.mat.reduce((s, v, i) => s + Math.abs(v - state.targetMat[i]), 0);
+        if (diff < 0.004) {
+          state.mat = state.targetMat;
+          state.targetMat = null;
+        }
+        dirty = true;
+      }
+      if (Math.abs(state.zoom - state.targetZoom) > 0.002) {
+        state.zoom += (state.targetZoom - state.zoom) * 0.2;
+        dirty = true;
+      }
+      drawScene();
+      if (dirty) animId = requestAnimationFrame(tick);
+      else animId = null;
+    }
+
+    function requestDraw() {
+      if (!animId) animId = requestAnimationFrame(tick);
+    }
+
+    // Mouse & Touch Orbit Dragging
+    let dragging = false, dragMoved = false, lastX = 0, lastY = 0;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      dragMoved = false;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      state.targetMat = null;
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      if (dragging) {
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        if (Math.hypot(dx, dy) > 2) dragMoved = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        // Screen-space incremental orbit
+        state.mat = orthonormalize(mulMat3(rotY(dx * 0.008), mulMat3(rotX(-dy * 0.008), state.mat)));
+        requestDraw();
+        document.getElementById('hoverTip').classList.add('hidden');
+        return;
+      }
+
+      // Hit testing for pins & modules (closest to front first)
+      const sortedHits = [...state.hitTargets].sort((a, b) => b.z - a.z);
+      let found = null;
+      for (const h of sortedHits) {
+        if (Math.hypot(mx - h.x, my - h.y) <= h.r) {
+          found = h;
+          break;
+        }
+      }
+
+      const tip = document.getElementById('hoverTip');
+      if (found) {
+        const id = found.kind === 'pin' ? found.data.id : found.id;
+        if (state.hoverId !== id) {
+          state.hoverId = id;
+          requestDraw();
+        }
+        canvas.style.cursor = 'pointer';
+        if (found.kind === 'pin') {
+          const p = found.data;
+          tip.innerHTML = `<div class="font-semibold">${p.name}</div><div class="text-[var(--muted-foreground)]">X ${p.col+1}, Y ${p.row+1} · Bus: <b>${p.bus}</b></div><div class="mt-0.5">${p.info}</div>`;
+        } else {
+          const m = MODULE_INFOS[found.id];
+          tip.innerHTML = `<div class="font-semibold">${m.title}</div><div class="text-[var(--muted-foreground)]">${m.sub}</div><div class="mt-0.5 text-[var(--primary)]">ⓘ</div>`;
+        }
+        tip.style.left = `${Math.min(rect.width - 265, Math.max(8, mx + 14))}px`;
+        tip.style.top = `${Math.min(rect.height - 85, Math.max(8, my + 14))}px`;
+        tip.classList.remove('hidden');
+      } else {
+        if (state.hoverId !== null) {
+          state.hoverId = null;
+          requestDraw();
+        }
+        canvas.style.cursor = 'grab';
+        tip.classList.add('hidden');
+      }
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      if (!dragging) return;
+      dragging = false;
+      try { canvas.releasePointerCapture(e.pointerId); } catch {}
+      if (!dragMoved) {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const sortedHits = [...state.hitTargets].sort((a, b) => b.z - a.z);
+        const found = sortedHits.find(h => Math.hypot(mx - h.x, my - h.y) <= h.r);
+        if (found) updateInspector(found);
+      }
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.1 : 0.91;
+      state.targetZoom = Math.min(2.4, Math.max(0.55, state.targetZoom * factor));
+      requestDraw();
+    }, { passive: false });
+
+    function updateInspector(hit) {
+      const box = document.getElementById('inspectorBox');
+      if (hit.kind === 'pin') {
+        const p = hit.data;
+        const m = MODULE_INFOS[p.mod];
+        box.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-semibold">${p.name}</span>
+            <span class="px-1.5 py-0.5 rounded font-mono text-xs border border-[var(--border)]" style="color:${BUS_COLORS[p.bus]}">${p.bus}</span>
+          </div>
+          <div class="text-[var(--muted-foreground)]"> ${m.title} · X ${p.col+1}, Y ${p.row+1}</div>
+          <p class="leading-relaxed">${p.info}</p>
+        `;
+      } else {
+        const m = MODULE_INFOS[hit.id];
+        box.innerHTML = `
+          <div class="font-semibold">${m.title}</div>
+          <div class="font-mono text-[var(--muted-foreground)]">${m.sub}</div>
+          <ul class="list-disc pl-4 space-y-0.5 pt-1">
+            ${m.notes.map(n => `<li>${n}</li>`).join('')}
+          </ul>
+        `;
+      }
+    }
+
+    // Preset Buttons
+    function setPreset(name) {
+      state.targetMat = presetMatrix(name);
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        const active = b.dataset.preset === name;
+        b.classList.toggle('bg-[var(--primary)]', active);
+        b.classList.toggle('text-[var(--primary-foreground)]', active);
+        b.classList.toggle('border-[var(--primary)]', active);
+        b.classList.toggle('bg-[var(--background)]', !active);
+      });
+      requestDraw();
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => setPreset(btn.dataset.preset));
+    });
+
+    document.getElementById('btnZoomIn').addEventListener('click', () => {
+      state.targetZoom = Math.min(2.4, state.targetZoom * 1.18);
+      requestDraw();
+    });
+    document.getElementById('btnZoomOut').addEventListener('click', () => {
+      state.targetZoom = Math.max(0.55, state.targetZoom * 0.85);
+      requestDraw();
+    });
+
+    // Bus Filter Buttons
+    function setBus(bus) {
+      state.activeBus = bus;
+      document.querySelectorAll('.bus-btn').forEach(b => {
+        const active = b.dataset.bus === bus;
+        b.classList.toggle('bg-[var(--primary)]', active);
+        b.classList.toggle('text-[var(--primary-foreground)]', active);
+        b.classList.toggle('border-[var(--primary)]', active);
+        b.classList.toggle('bg-[var(--background)]', !active);
+      });
+      requestDraw();
+    }
+    document.querySelectorAll('.bus-btn').forEach(btn => {
+      btn.addEventListener('click', () => setBus(btn.dataset.bus));
+    });
+
+    // Explode & X-Ray & AHT Mode
+    document.getElementById('rngExplode').addEventListener('input', (e) => {
+      state.explode = Number(e.target.value) / 100;
+      requestDraw();
+    });
+    document.getElementById('chkXray').addEventListener('change', (e) => {
+      state.xray = e.target.checked;
+      requestDraw();
+    });
+    document.getElementById('btnAhtMode').addEventListener('click', () => {
+      state.ahtOnBoard = !state.ahtOnBoard;
+      const lbl = document.getElementById('lblAhtMode');
+      if (state.ahtOnBoard) {
+        lbl.textContent = (ru?"На плате (+2..5°C)":"On board (+2..5°C)");
+        lbl.className = 'text-[var(--warning)]';
+      } else {
+        lbl.textContent = (ru?"Вынос · 15 см":"Remote · 15 cm");
+        lbl.className = 'text-[var(--success)]';
+      }
+      requestDraw();
+    });
+
+    // Step-by-step Walkthrough
+    function applyStep(n) {
+      state.step = n;
+      document.getElementById('stepCounter').textContent = `${n} / ${SOLDER_STEPS.length}`;
+      const titleEl = document.getElementById('stepTitle');
+      const descEl = document.getElementById('stepDesc');
+      if (n === 0) {
+        titleEl.textContent = (ru?"Обзор сборки":"Assembly overview");
+        descEl.textContent = (ru?"Нажмите «Далее», чтобы повернуть плату и подсветить соединения для каждого шага.":"Select Next to rotate the board and highlight the connections for each step.");
+        setBus('all');
+        setPreset('isoTop');
+        return;
+      }
+      const s = SOLDER_STEPS[n - 1];
+      titleEl.textContent = s.title;
+      descEl.textContent = s.desc;
+      setBus(s.bus);
+      setPreset(s.preset);
+    }
+
+    document.getElementById('btnStepAll').addEventListener('click', () => applyStep(0));
+    document.getElementById('btnStepPrev').addEventListener('click', () => {
+      applyStep(state.step <= 1 ? SOLDER_STEPS.length : state.step - 1);
+    });
+    document.getElementById('btnStepNext').addEventListener('click', () => {
+      applyStep(state.step >= SOLDER_STEPS.length ? 1 : state.step + 1);
+    });
+
+    // Resize & Live Theme Sync
+    window.addEventListener('resize', requestDraw);
+    window.addEventListener('themechange', requestDraw);
+
+    // Initial render
+    setPreset('isoTop');
+    drawScene();
+  </script>
+</body>
+</html>

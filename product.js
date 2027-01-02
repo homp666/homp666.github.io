@@ -1,4 +1,4 @@
-import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=141'
+import { mountDemo } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=143'
 import { observeCorners } from './corners.js?v=116'
 
 
@@ -14,13 +14,16 @@ if (document.querySelector('body.store > main.store-page')) {
   document.querySelector('.back-apps').addEventListener('click', e => {
     if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
     e.preventDefault()
-    location.replace('./#apps')
+    location.replace(e.currentTarget.href)
   })
 }
 
 export function bindProduct(root) {
   observeCorners(root)
   const viewer = root.querySelector('#viewer')
+  if (viewer) {
+  if (viewer) {
+  if (viewer) {
   const full = viewer.querySelector('img')
   viewer.querySelector('button').onclick = () => viewer.close()
   viewer.addEventListener('click', event => {
@@ -67,6 +70,9 @@ export function bindProduct(root) {
 
 
 
+  }
+  }
+  }
   const share = root.querySelector('.share')
   const label = share.querySelector('span')
   label.setAttribute('aria-live', 'polite')

@@ -1,4 +1,4 @@
-import { mountDemo, glassOptions } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=141'
+import { mountDemo, glassOptions } from './vendor/liquid-glass-surfaces/website/glass-demo.js?v=143'
 import { renderTabs, glyph } from './vendor/liquid-glass-surfaces/website/page.js?v=141'
 import './corners.js?v=116'
 import './winter.js?v=140'
@@ -12,10 +12,18 @@ const panels = [...document.querySelectorAll('main > [role="tabpanel"]')]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const rootURL = location.pathname + location.search
 const apps = document.getElementById('apps')
-const productLinks = new Set([...apps.querySelectorAll('a.details')].map(a => a.pathname))
+const productLinks = new Set([...apps.querySelectorAll('#softwareApps a.details')].map(a => a.pathname))
 const products = new Map()
 const positions = new WeakMap()
-let current = panels.find(panel => '#' + panel.id === location.hash) || panels[0]
+function catalog() {
+  const hardware = location.hash === '#hardware'
+  document.getElementById('boards').hidden = !hardware
+  document.getElementById('softwareApps').hidden = hardware
+  for (const link of apps.querySelectorAll('.catalog a'))
+    link.setAttribute('aria-current', String(link.hash === (hardware ? '#hardware' : '#apps')))
+  return hardware
+}
+let current = catalog() ? apps : panels.find(panel => '#' + panel.id === location.hash) || panels[0]
 let product, revision = 0
 panels.forEach(panel => { panel.hidden = panel !== current })
 history.scrollRestoration = 'manual'
@@ -84,6 +92,9 @@ const nav = mountDemo(document.querySelector('.glass-stage'), panels, panel => {
 function go(panel, restoring = false) {
   revision++
   if (!restoring) history.replaceState(null, '', rootURL + (panel.id === 'home' ? '' : '#' + panel.id))
+  catalog()
+  catalog()
+  catalog()
   nav.select(panels.indexOf(panel), false)
   render(panel)
 }
@@ -91,7 +102,7 @@ function go(panel, restoring = false) {
 // Keep one tab bar and one WebGL context while visiting product documents.
 // Only the main content and image viewer are imported from our static pages.
 async function loadProduct(path) {
-  const [response, module] = await Promise.all([fetch(path), import('./product.js?v=141')])
+  const [response, module] = await Promise.all([fetch(path), import('./product.js?v=143')])
   if (!response.ok) throw new Error(response.status)
   const doc = new DOMParser().parseFromString(await response.text(), 'text/html')
   const container = document.createElement('div')
@@ -147,7 +158,7 @@ for (const button of document.querySelectorAll('main button[aria-controls]:not([
 }
 function restore() {
   if (productLinks.has(location.pathname)) return openProduct(location.pathname, true)
-  go(panels.find(p => location.hash === '#' + p.id) || panels[0], true)
+  go(catalog() ? apps : panels.find(p => location.hash === '#' + p.id) || panels[0], true)
 }
 window.addEventListener('popstate',restore)
 document.addEventListener('navigate', event => {
